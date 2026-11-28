@@ -1142,7 +1142,7 @@ type CreateCharacterProRequest struct {
 	ConceptImage BaseImage `json:"concept_image,omitzero"`
 	// Optional reference image (max 168x168). Used as style reference for `create_with_style` / `create_from_concept`, or as the character to rotate for `rotate_character`.
 	ReferenceImage BaseImage `json:"reference_image,omitzero"`
-	// ID of one of your existing 8-direction characters to use as the style reference. Its 8 directional sprites guide the new character's style in every direction; its south sprite becomes the center style image unless `reference_image` is also provided. The character must be completed with 8 directions, and `image_size` must be at least its sprite content size (cropped to visible pixels) — the job fails fast with the required size otherwise. Not supported with `method=rotate_character`.
+	// ID of one of your existing 8-direction or 4-direction characters to use as the style reference. Its directional sprites guide the new character's style in each direction it has (all 8, or south, west, east and north); its south sprite becomes the center style image unless `reference_image` is also provided. The character must be completed with 8 or 4 directions, and `image_size` must be at least its sprite content size (cropped to visible pixels) — the job fails fast with the required size otherwise. Not supported with `method=rotate_character`.
 	StyleCharacterID string `json:"style_character_id,omitzero"`
 	// Free-text style hint to layer on top of the description.
 	StyleDescription string `json:"style_description,omitzero"`

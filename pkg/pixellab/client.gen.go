@@ -1242,9 +1242,10 @@ func (c *Client) CreateCharacter(ctx context.Context, body CreateCharacterReques
 // - `rotate_character`: rotate an existing character image into 8 directions.
 //
 // **Style character** (`style_character_id`): pass the id of one of your existing
-// 8-direction characters to use it as the style reference — its 8 directional sprites
-// guide the new character's style in every direction. Combine with `create_with_style`
-// (text-driven) or `create_from_concept` (concept image in that character's style).
+// 8-direction or 4-direction characters to use it as the style reference — its
+// directional sprites guide the new character's style in each direction it has. Combine
+// with `create_with_style` (text-driven) or `create_from_concept` (concept image in that
+// character's style).
 //
 // **Sizes:**
 //   - `image_size`: 32-168 pixels (requested output frame). The persisted rotations share
@@ -10375,11 +10376,17 @@ func (c *Client) DeleteRoom(ctx context.Context, roomID uuid.UUID) (*DeleteRoomR
 }
 
 // A ZIP of the building kit the room was built from: the kit painting (every
-// wall, corner, door and floor tile of its look), and for a top-down room the same tiles as a
-// tileset-15 sheet (32 px, 4 x 8) with its metadata, which the website's tileset import takes as
-// it is; for an oblique room its 16 corner tiles (72 px frames on a 32 px grid) on one sheet with
-// a JSON of which frame is which (made the first time it is asked for: up to half a minute). 409
-// while the room is being made, and for a room not built from a kit (`building_kit` false).
+// wall, corner, door and floor tile of its look), and the same walls and floor as tiles: for a
+// top-down room a tileset-15 sheet (32 px, 4 x 8) with its metadata, which the website's tileset
+// import takes as it is; for an oblique room its 16 corner tiles (72 px frames on a 32 px grid), for
+// an isometric room its 16 corner tiles (32 x 64 px frames), each on one sheet with a JSON of which
+// frame is which and how they are drawn (made the first time it is asked for: up to half a
+// minute). Its doors come as sprites on a doors sheet with a JSON of where each goes over the tiles
+// (a top-down room's back door; an oblique or isometric room's north and west doors), and as the tiles
+// they lie on with the door drawn in, on a door tiles sheet, to put in place of the plain ones (an
+// isometric room's as one piece per door, the wall round it, both the same size). Side and front
+// doorways are openings: the floor painted through the wall. 409 while the room is being made, and
+// for a room not built from a kit (`building_kit` false).
 //
 //	GET /rooms/{room_id}/kit.zip
 func (c *Client) GetRoomKitZip(ctx context.Context, roomID uuid.UUID) (io.ReadCloser, error) {
@@ -13872,6 +13879,11 @@ func (c *Client) NormalMap(ctx context.Context, body NormalMapRequest) (*JobResp
 // - Init image
 // - Forced palette
 // - Transparent background
+//
+// **Cost: 1 generation per call, at every supported size** — the price does not
+// scale with the source or target canvas. On credits (pay-as-you-go) the charge is
+// based on GPU time: typically about $0.0096, 9 in 10 calls under $0.013, and up to
+// $0.022.
 //
 // **Best practices:**
 // - For best results, resize iteratively in small steps
