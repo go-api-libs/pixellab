@@ -2491,6 +2491,14 @@ func (c *Client) GetCharacterZip(ctx context.Context, characterID uuid.UUID, par
 // individual frame PNGs or every state of a character group — the spritesheet
 // covers the requested character only.
 //
+// **Equipment:** `outfit=worn` gives the sheet of the character wearing its
+// outfit, `outfit=<item_id>` that item alone in the same cells (a transparent
+// sheet that goes straight over the character's), and the JSON then names the
+// items drawn in each row (`rows[].items`) and the outfit's items (`outfit`).
+// The worn items' sheets laid over the character's in slot order make the worn
+// sheet, except that the worn sheet hides hair above the rim of headwear with
+// `covers_hair`.
+//
 // **Authentication:**
 // No authentication required - the random character ID serves as the access key.
 //
@@ -2501,8 +2509,18 @@ func (c *Client) GetCharacterZip(ctx context.Context, characterID uuid.UUID, par
 // - 404: Character not found
 //
 //	GET /characters/{character_id}/spritesheet
-func (c *Client) GetCharacterSpritesheet(ctx context.Context, characterID uuid.UUID) (io.ReadCloser, error) {
+func (c *Client) GetCharacterSpritesheet(ctx context.Context, characterID uuid.UUID, params *GetCharacterSpritesheetParams) (io.ReadCloser, error) {
 	u := c.baseURL.JoinPath("characters", characterID.String(), "spritesheet")
+	if params != nil {
+		q := make(url.Values, 1)
+
+		if params.Outfit != "" {
+			q["outfit"] = []string{params.Outfit}
+		}
+
+		u.RawQuery = q.Encode()
+	}
+
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent": []string{c.userAgent},
@@ -2539,8 +2557,9 @@ func (c *Client) GetCharacterSpritesheet(ctx context.Context, characterID uuid.U
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusNotFound, http.StatusLocked:
-		// Character not found
+	case http.StatusNotFound, http.StatusConflict, http.StatusLocked:
+		// Character not found, or no such equipment item
+		// outfit=worn with nothing worn, or an item not made yet
 		// Character or animations still being generated
 		return nil, fmt.Errorf("GetCharacterSpritesheet: status %s", rsp.Status)
 	case http.StatusUnprocessableEntity:
@@ -10981,6 +11000,729 @@ func (c *Client) CreateObjectCanva(ctx context.Context, objectID uuid.UUID, body
 	}
 }
 
+// The character's equipment (Experimental): its items with each one's transparent layer per direction (aligned with the rotations), which are worn, which animations each item is on, and what is still being made. Free. As a spritesheet or GIF: `GET /characters/{character_id}/spritesheet` or `/gif` with `outfit=worn` (wearing it) or `outfit=<item_id>` (that item alone, in the character's own cells).
+//
+//	GET /characters/{character_id}/equipment
+func (c *Client) GetCharacterEquipment(ctx context.Context, characterID uuid.UUID) error {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
+		// Invalid API token
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		return fmt.Errorf("GetCharacterEquipment: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Draw a new item on every rotation of the character, cut out as its own layer per direction; it is worn once made. Hair, headwear and back items first get room above the head (the canvas grows about the pivot, nothing scaled). Works best on a paperdoll base (create-character-state with paperdoll_base). Tier 1+; returns a job id and the cost, charged when the item is on the character. Poll GET /background-jobs/{job_id} or GET .../equipment.
+//
+//	POST /characters/{character_id}/equipment/items
+func (c *Client) CreateCharacterEquipmentItem(ctx context.Context, characterID uuid.UUID, body CreateCharacterEquipmentItemRequest) error {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "items")
+	pr, pw := io.Pipe()
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:          u.Host,
+		Method:        http.MethodPost,
+		Proto:         "HTTP/1.1",
+		ProtoMajor:    1,
+		ProtoMinor:    1,
+		URL:           u,
+		Body:          pr,
+		ContentLength: -1,
+	}).WithContext(ctx)
+
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	defer pr.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusForbidden, http.StatusNotFound, http.StatusConflict, http.StatusLocked, http.StatusTooManyRequests:
+		// Invalid API token
+		// Insufficient balance
+		// Equipment generation needs a tier 1+ subscription
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		// Every background slot of the plan is in use
+		return fmt.Errorf("CreateCharacterEquipmentItem: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Wear an item in its slot (what it replaces comes off: a dress takes the top and pants off) or take it off. Free.
+//
+//	POST /characters/{character_id}/equipment/items/{item_id}/wear
+func (c *Client) SetCharacterEquipmentItemWear(ctx context.Context, characterID uuid.UUID, itemID string, body SetCharacterEquipmentItemWearRequest) error {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "items", escapePathSegment(itemID), "wear")
+	pr, pw := io.Pipe()
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:          u.Host,
+		Method:        http.MethodPost,
+		Proto:         "HTTP/1.1",
+		ProtoMajor:    1,
+		ProtoMinor:    1,
+		URL:           u,
+		Body:          pr,
+		ContentLength: -1,
+	}).WithContext(ctx)
+
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	defer pr.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
+		// Invalid API token
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		return fmt.Errorf("SetCharacterEquipmentItemWear: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Delete an item from the equipment and every animation it is on. Free.
+//
+//	DELETE /characters/{character_id}/equipment/items/{item_id}
+func (c *Client) DeleteCharacterEquipmentItem(ctx context.Context, characterID uuid.UUID, itemID string) error {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "items", escapePathSegment(itemID))
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodDelete,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
+		// Invalid API token
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		return fmt.Errorf("DeleteCharacterEquipmentItem: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Call an item by a name instead of its description (what it is drawn from, which stays as it is); hair drawn again under headwear from it takes the name too. An empty name takes it off. Free.
+//
+//	PATCH /characters/{character_id}/equipment/items/{item_id}
+func (c *Client) UpdateCharacterEquipmentItem(ctx context.Context, characterID uuid.UUID, itemID string, body UpdateCharacterEquipmentItemRequest) error {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "items", escapePathSegment(itemID))
+	pr, pw := io.Pipe()
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:          u.Host,
+		Method:        http.MethodPatch,
+		Proto:         "HTTP/1.1",
+		ProtoMajor:    1,
+		ProtoMinor:    1,
+		URL:           u,
+		Body:          pr,
+		ContentLength: -1,
+	}).WithContext(ctx)
+
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	defer pr.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
+		// Invalid API token
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		return fmt.Errorf("UpdateCharacterEquipmentItem: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// The item in another colour, kept as a new item and worn in its place: its rotations and every animation it is on, recoloured with one colour map, nothing drawn again. Free.
+//
+//	POST /characters/{character_id}/equipment/items/{item_id}/recolour
+func (c *Client) SetCharacterEquipmentItemRecolour(ctx context.Context, characterID uuid.UUID, itemID string, body SetCharacterEquipmentItemRecolourRequest) error {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "items", escapePathSegment(itemID), "recolour")
+	pr, pw := io.Pipe()
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:          u.Host,
+		Method:        http.MethodPost,
+		Proto:         "HTTP/1.1",
+		ProtoMajor:    1,
+		ProtoMinor:    1,
+		URL:           u,
+		Body:          pr,
+		ContentLength: -1,
+	}).WithContext(ctx)
+
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	defer pr.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
+		// Invalid API token
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		return fmt.Errorf("SetCharacterEquipmentItemRecolour: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Draw the worn hair again under the worn headwear (it comes out below the rim instead of through it), as its own hair item worn while that headwear is. Tier 1+; returns a job id and the cost.
+//
+//	POST /characters/{character_id}/equipment/fit-hair
+func (c *Client) FitCharacterEquipmentHair(ctx context.Context, characterID uuid.UUID, body FitCharacterEquipmentHairRequest) error {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "fit-hair")
+	pr, pw := io.Pipe()
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:          u.Host,
+		Method:        http.MethodPost,
+		Proto:         "HTTP/1.1",
+		ProtoMajor:    1,
+		ProtoMinor:    1,
+		URL:           u,
+		Body:          pr,
+		ContentLength: -1,
+	}).WithContext(ctx)
+
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	defer pr.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusForbidden, http.StatusNotFound, http.StatusConflict, http.StatusLocked, http.StatusTooManyRequests:
+		// Invalid API token
+		// Insufficient balance
+		// Equipment generation needs a tier 1+ subscription
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		// Every background slot of the plan is in use
+		return fmt.Errorf("FitCharacterEquipmentHair: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Put items (default: every worn item) on every direction of one of the character's animations they are missing from: one dressing picture per item, each item cut out as its own layer per frame. Tier 1+; returns a job id and the cost.
+//
+//	POST /characters/{character_id}/equipment/animations/{animation_group_id}
+func (c *Client) CharacterEquipmentAnimation(ctx context.Context, characterID uuid.UUID, animationGroupID uuid.UUID, body CharacterEquipmentAnimationRequest) error {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "animations", animationGroupID.String())
+	pr, pw := io.Pipe()
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:          u.Host,
+		Method:        http.MethodPost,
+		Proto:         "HTTP/1.1",
+		ProtoMajor:    1,
+		ProtoMinor:    1,
+		URL:           u,
+		Body:          pr,
+		ContentLength: -1,
+	}).WithContext(ctx)
+
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	defer pr.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusForbidden, http.StatusNotFound, http.StatusConflict, http.StatusLocked, http.StatusTooManyRequests:
+		// Invalid API token
+		// Insufficient balance
+		// Equipment generation needs a tier 1+ subscription
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		// Every background slot of the plan is in use
+		return fmt.Errorf("CharacterEquipmentAnimation: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// This paperdoll base (create-character-state with paperdoll_base) takes the outfit of the clothed character it was made from apart into its own items, each piece in its slot, all worn. Tier 1+; returns a job id and the cost.
+//
+//	POST /characters/{character_id}/equipment/take-apart
+func (c *Client) TakeCharacterEquipmentApart(ctx context.Context, characterID uuid.UUID, body TakeCharacterEquipmentApartRequest) error {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "take-apart")
+	pr, pw := io.Pipe()
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:          u.Host,
+		Method:        http.MethodPost,
+		Proto:         "HTTP/1.1",
+		ProtoMajor:    1,
+		ProtoMinor:    1,
+		URL:           u,
+		Body:          pr,
+		ContentLength: -1,
+	}).WithContext(ctx)
+
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	defer pr.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusForbidden, http.StatusNotFound, http.StatusConflict, http.StatusLocked, http.StatusTooManyRequests:
+		// Invalid API token
+		// Insufficient balance
+		// Equipment generation needs a tier 1+ subscription
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		// Every background slot of the plan is in use
+		return fmt.Errorf("TakeCharacterEquipmentApart: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// The character dressed (rotations and every animation frame, worn items on), bare, and every item as its own layer, aligned pixel for pixel; outfit.json gives the order to stack them. Free. For sheets, the spritesheet and GIF exports take `outfit`.
+//
+//	GET /characters/{character_id}/equipment/export
+func (c *Client) GetCharacterEquipmentExport(ctx context.Context, characterID uuid.UUID) (io.ReadCloser, error) {
+	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "export")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+
+	// the body is left open only when it is handed to the caller
+	streaming := false
+	defer func() {
+		if !streaming {
+			rsp.Body.Close()
+		}
+	}()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/zip":
+			streaming = true
+
+			return rsp.Body, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
+		// Invalid API token
+		// Character, item or animation not found
+		// The equipment isn't in a state for this (still being made...)
+		// The character is still generating
+		return nil, fmt.Errorf("GetCharacterEquipmentExport: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
 // Create the missing opposite direction of an animation by flipping `source_direction` horizontally, the website's Mirror. The new direction joins the same `animation_group_id`. Refused when the target direction already exists (delete it first). Diagonals need an 8-direction character. Free: nothing is generated.
 //
 //	POST /characters/{character_id}/animations/{animation_group_id}/mirror
@@ -11213,7 +11955,7 @@ func (c *Client) GetCharacterAseprite(ctx context.Context, characterID uuid.UUID
 func (c *Client) GetCharacterGif(ctx context.Context, characterID uuid.UUID, params *GetCharacterGifParams) (io.ReadCloser, error) {
 	u := c.baseURL.JoinPath("characters", characterID.String(), "gif")
 	if params != nil {
-		q := make(url.Values, 2)
+		q := make(url.Values, 3)
 
 		if params.AnimationGroupID != uuid.Nil() {
 			q["animation_group_id"] = []string{params.AnimationGroupID.String()}
@@ -11221,6 +11963,10 @@ func (c *Client) GetCharacterGif(ctx context.Context, characterID uuid.UUID, par
 
 		if params.Direction != "" {
 			q["direction"] = []string{string(params.Direction)}
+		}
+
+		if params.Outfit != "" {
+			q["outfit"] = []string{params.Outfit}
 		}
 
 		u.RawQuery = q.Encode()
@@ -11263,11 +12009,12 @@ func (c *Client) GetCharacterGif(ctx context.Context, characterID uuid.UUID, par
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusConflict:
 		// Not completed, or a bad parameter combination
 		// Invalid API token
 		// Belongs to another user
 		// Not found
+		// outfit=worn with nothing worn, or not on that animation
 		return nil, fmt.Errorf("GetCharacterGif: status %s", rsp.Status)
 	case http.StatusUnprocessableEntity:
 		// Validation Error

@@ -47,6 +47,12 @@ type GetCharacterZipParams struct {
 	States string
 }
 
+// GetCharacterSpritesheetParams holds the query parameters for GetCharacterSpritesheet.
+type GetCharacterSpritesheetParams struct {
+	// Characters with equipment: `worn` = the character wearing its outfit; an item's `item_id` (from `GET /characters/{character_id}/equipment`) = that item alone, on a transparent background in the same cells as the character, so it stacks over the character's own export. Leave it out for the character as it is.
+	Outfit string
+}
+
 // DeleteObjectAnimationsParams holds the query parameters for DeleteObjectAnimations.
 type DeleteObjectAnimationsParams struct {
 	AnimationType    string
@@ -146,6 +152,8 @@ type GetCharacterGifParams struct {
 	AnimationGroupID uuid.UUID
 	// Which direction of the animation (e.g. `south`). May be omitted when the animation has only one direction.
 	Direction Direction
+	// Characters with equipment: `worn` = the character wearing its outfit; an item's `item_id` (from `GET /characters/{character_id}/equipment`) = that item alone, on a transparent background in the same cells as the character, so it stacks over the character's own export. Leave it out for the character as it is.
+	Outfit string
 }
 
 // GetObjectGifParams holds the query parameters for GetObjectGif.
@@ -714,6 +722,14 @@ func (v *CancelBackgroundJobResponse) unknownEnum() bool {
 	return v.Usage != nil && v.Usage.unknownEnum()
 }
 
+// CharacterEquipmentAnimationRequest defines a model
+type CharacterEquipmentAnimationRequest struct {
+	// The items to put on it (default: every worn item).
+	ItemIDs []string `json:"item_ids,omitzero"`
+	// Only return what it would cost.
+	Estimate bool `json:"estimate,omitzero"`
+}
+
 // CharacterJobResponse defines a model
 type CharacterJobResponse struct {
 	Usage *Usage `json:"usage,omitzero"`
@@ -1079,6 +1095,48 @@ func (v *CreateCharacterAnimationResponse) unknownEnum() bool {
 		v.EnhanceUsage != nil && v.EnhanceUsage.unknownEnum()
 }
 
+// CreateCharacterEquipmentItemRequest defines a model
+type CreateCharacterEquipmentItemRequest struct {
+	// The body part. A person: head, hair, top (shirts, dresses), bottoms (pants, with knee guards), shoes, shoulders, back, arms, hands, waist. Four legs (bear, cat, dog, horse, lion): tack, saddle, barding, legwear.
+	Slot CreateCharacterEquipmentItemRequestSlot `json:"slot"`
+	// The item alone, e.g. 'a steel knight helmet with a visor'.
+	Description string `json:"description"`
+	// What the item is called instead of its description (optional). The description stays what it is drawn from.
+	Name string `json:"name,omitzero"`
+	// Only return what it would cost.
+	Estimate bool `json:"estimate,omitzero"`
+}
+
+// The body part. A person: head, hair, top (shirts, dresses), bottoms (pants, with knee guards), shoes, shoulders, back, arms, hands, waist. Four legs (bear, cat, dog, horse, lion): tack, saddle, barding, legwear.
+type CreateCharacterEquipmentItemRequestSlot string
+
+const (
+	CreateCharacterEquipmentItemRequestSlotHead      CreateCharacterEquipmentItemRequestSlot = "head"
+	CreateCharacterEquipmentItemRequestSlotHair      CreateCharacterEquipmentItemRequestSlot = "hair"
+	CreateCharacterEquipmentItemRequestSlotTop       CreateCharacterEquipmentItemRequestSlot = "top"
+	CreateCharacterEquipmentItemRequestSlotBottoms   CreateCharacterEquipmentItemRequestSlot = "bottoms"
+	CreateCharacterEquipmentItemRequestSlotShoes     CreateCharacterEquipmentItemRequestSlot = "shoes"
+	CreateCharacterEquipmentItemRequestSlotShoulders CreateCharacterEquipmentItemRequestSlot = "shoulders"
+	CreateCharacterEquipmentItemRequestSlotBack      CreateCharacterEquipmentItemRequestSlot = "back"
+	CreateCharacterEquipmentItemRequestSlotArms      CreateCharacterEquipmentItemRequestSlot = "arms"
+	CreateCharacterEquipmentItemRequestSlotHands     CreateCharacterEquipmentItemRequestSlot = "hands"
+	CreateCharacterEquipmentItemRequestSlotWaist     CreateCharacterEquipmentItemRequestSlot = "waist"
+	CreateCharacterEquipmentItemRequestSlotTack      CreateCharacterEquipmentItemRequestSlot = "tack"
+	CreateCharacterEquipmentItemRequestSlotSaddle    CreateCharacterEquipmentItemRequestSlot = "saddle"
+	CreateCharacterEquipmentItemRequestSlotBarding   CreateCharacterEquipmentItemRequestSlot = "barding"
+	CreateCharacterEquipmentItemRequestSlotLegwear   CreateCharacterEquipmentItemRequestSlot = "legwear"
+)
+
+// Valid indicates whether the value is a known member of the CreateCharacterEquipmentItemRequestSlot enum.
+func (e CreateCharacterEquipmentItemRequestSlot) Valid() bool {
+	switch e {
+	case CreateCharacterEquipmentItemRequestSlotHead, CreateCharacterEquipmentItemRequestSlotHair, CreateCharacterEquipmentItemRequestSlotTop, CreateCharacterEquipmentItemRequestSlotBottoms, CreateCharacterEquipmentItemRequestSlotShoes, CreateCharacterEquipmentItemRequestSlotShoulders, CreateCharacterEquipmentItemRequestSlotBack, CreateCharacterEquipmentItemRequestSlotArms, CreateCharacterEquipmentItemRequestSlotHands, CreateCharacterEquipmentItemRequestSlotWaist, CreateCharacterEquipmentItemRequestSlotTack, CreateCharacterEquipmentItemRequestSlotSaddle, CreateCharacterEquipmentItemRequestSlotBarding, CreateCharacterEquipmentItemRequestSlotLegwear:
+		return true
+	default:
+		return false
+	}
+}
+
 // Generate an eight-direction character, optionally reusing its first image.
 type CreateCharacterProFlashRequest struct {
 	// Optional owned south-facing image ID. Reuses its pixels without another image charge.
@@ -1241,10 +1299,11 @@ func (v *CreateCharacterResponse) unknownEnum() bool {
 // Request to produce a state (variant) of an existing character.
 type CreateCharacterStateRequest struct {
 	// ID of the source character
-	CharacterID     uuid.UUID `json:"character_id"`
-	EditDescription string    `json:"edit_description"`
-	NoBackground    *bool     `json:"no_background,omitzero"`
-	Seed            *int      `json:"seed,omitzero"`
+	CharacterID uuid.UUID `json:"character_id"`
+	// What the state changes. Leave empty with paperdoll_base.
+	EditDescription string `json:"edit_description,omitzero"`
+	NoBackground    *bool  `json:"no_background,omitzero"`
+	Seed            *int   `json:"seed,omitzero"`
 	// Optional larger canvas for the state, for edits that add something big (a weapon, wings) needing room beyond the character's tight canvas. Width/height must be multiples of 4 and no smaller than the source character's size. Omit to keep the source size.
 	// Width: 32-256 px. Height: 32-256 px.
 	OverrideFrameSize ImageSize `json:"override_frame_size,omitzero"`
@@ -1254,6 +1313,8 @@ type CreateCharacterStateRequest struct {
 	UseColorPaletteFromReference bool `json:"use_color_palette_from_reference,omitzero"`
 	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of every direction is one of them; max_colors (2-64) caps the colours of every direction.
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
+	// Make a paperdoll base for equipment (/characters/{id}/equipment): the same character bare (underwear, barefoot, bald; animals their natural coat) as a new character named '<name> (paperdoll)', and once it is ready its outfit taken apart into items it wears (a second job, charged when they land). edit_description stays empty.
+	PaperdollBase bool `json:"paperdoll_base,omitzero"`
 }
 
 // Request model for 4-directions character creation endpoint
@@ -3162,6 +3223,12 @@ type ExpandObjectRotationsResponse struct {
 // records.
 func (v *ExpandObjectRotationsResponse) unknownEnum() bool {
 	return v.Usage != nil && v.Usage.unknownEnum()
+}
+
+// FitCharacterEquipmentHairRequest defines a model
+type FitCharacterEquipmentHairRequest struct {
+	// Only return what it would cost.
+	Estimate bool `json:"estimate,omitzero"`
 }
 
 // Reference image with dimensions.
@@ -5648,6 +5715,18 @@ func (v *SetAnimationMirrorResponse) unknownEnum() bool {
 		v.TargetDirection != "" && !v.TargetDirection.Valid()
 }
 
+// SetCharacterEquipmentItemRecolourRequest defines a model
+type SetCharacterEquipmentItemRecolourRequest struct {
+	// A colour name (black, white, red, blue, steel, gold, auburn ...) or #rrggbb.
+	Colour string `json:"colour"`
+}
+
+// SetCharacterEquipmentItemWearRequest defines a model
+type SetCharacterEquipmentItemWearRequest struct {
+	// true: wear it in its slot; false: take it off.
+	Worn bool `json:"worn"`
+}
+
 // SetCharacterPortraitRequest defines a model
 type SetCharacterPortraitRequest struct {
 	// Portrait as base64 PNG/JPEG, 16-256px. A non-square image is centred on a transparent square canvas.
@@ -6154,6 +6233,14 @@ func (e SubscriptionStatus) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// TakeCharacterEquipmentApartRequest defines a model
+type TakeCharacterEquipmentApartRequest struct {
+	// The clothed character this paperdoll base was made from.
+	FromCharacterID uuid.UUID `json:"from_character_id"`
+	// Only return what it would cost.
+	Estimate bool `json:"estimate,omitzero"`
 }
 
 // TalkingGifRequest defines a model
@@ -7033,6 +7120,12 @@ type UpdateAnimationResponse struct {
 // records.
 func (v *UpdateAnimationResponse) unknownEnum() bool {
 	return v.Usage != nil && v.Usage.unknownEnum()
+}
+
+// UpdateCharacterEquipmentItemRequest defines a model
+type UpdateCharacterEquipmentItemRequest struct {
+	// What the item is called instead of its description; empty takes the name off. The description stays what it is drawn from.
+	Name string `json:"name"`
 }
 
 // UpdateCharacterRequest defines a model

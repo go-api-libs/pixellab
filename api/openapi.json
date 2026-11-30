@@ -755,6 +755,9 @@
       "parameters": [
         {
           "$ref": "#/components/parameters/character_id"
+        },
+        {
+          "$ref": "#/components/parameters/outfit"
         }
       ],
       "get": {
@@ -762,7 +765,7 @@
           "Character Library"
         ],
         "summary": "Export character as spritesheet",
-        "description": "Download a character as a single spritesheet image plus a layout JSON.\n\nThe response is a small ZIP holding two files named after the character:\n- `<name>.png` — one uniform-grid sheet: row 0 is the rotations (in the\n  standard direction order), then one row per animation-direction, columns are\n  frames in playback order. Every cell has the same size (the largest frame on\n  the sheet); frames are centred in their cell and never rescaled, so the\n  character's pivot is always the cell centre. Unused cells are transparent.\n- `<name>.json` — the layout: cell size, sheet size, column count, and a\n  row-by-row map saying which animation and direction each row shows.\n\nUse the ZIP export (`/characters/{character_id}/zip`) instead when you want\nindividual frame PNGs or every state of a character group — the spritesheet\ncovers the requested character only.\n\n**Authentication:**\nNo authentication required - the random character ID serves as the access key.\n\n**Status Codes:**\n- 200: ZIP file (sheet + layout JSON) ready for download\n- 422: Character generation failed (nothing to export)\n- 423: Character or animations still being generated (check status later)\n- 404: Character not found",
+        "description": "Download a character as a single spritesheet image plus a layout JSON.\n\nThe response is a small ZIP holding two files named after the character:\n- `<name>.png` — one uniform-grid sheet: row 0 is the rotations (in the\n  standard direction order), then one row per animation-direction, columns are\n  frames in playback order. Every cell has the same size (the largest frame on\n  the sheet); frames are centred in their cell and never rescaled, so the\n  character's pivot is always the cell centre. Unused cells are transparent.\n- `<name>.json` — the layout: cell size, sheet size, column count, and a\n  row-by-row map saying which animation and direction each row shows.\n\nUse the ZIP export (`/characters/{character_id}/zip`) instead when you want\nindividual frame PNGs or every state of a character group — the spritesheet\ncovers the requested character only.\n\n**Equipment:** `outfit=worn` gives the sheet of the character wearing its\noutfit, `outfit=<item_id>` that item alone in the same cells (a transparent\nsheet that goes straight over the character's), and the JSON then names the\nitems drawn in each row (`rows[].items`) and the outfit's items (`outfit`).\nThe worn items' sheets laid over the character's in slot order make the worn\nsheet, except that the worn sheet hides hair above the rim of headwear with\n`covers_hair`.\n\n**Authentication:**\nNo authentication required - the random character ID serves as the access key.\n\n**Status Codes:**\n- 200: ZIP file (sheet + layout JSON) ready for download\n- 422: Character generation failed (nothing to export)\n- 423: Character or animations still being generated (check status later)\n- 404: Character not found",
         "operationId": "GetCharacterSpritesheet",
         "responses": {
           "200": {
@@ -770,6 +773,9 @@
           },
           "404": {
             "$ref": "#/components/responses/GetCharacterSpritesheetNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/GetCharacterSpritesheetConflict"
           },
           "422": {
             "$ref": "#/components/responses/GetCharacterSpritesheetUnprocessableEntity"
@@ -4134,6 +4140,476 @@
         ]
       }
     },
+    "/characters/{character_id}/equipment": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/character_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Get a character's equipment",
+        "description": "The character's equipment (Experimental): its items with each one's transparent layer per direction (aligned with the rotations), which are worn, which animations each item is on, and what is still being made. Free. As a spritesheet or GIF: `GET /characters/{character_id}/spritesheet` or `/gif` with `outfit=worn` (wearing it) or `outfit=<item_id>` (that item alone, in the character's own cells).",
+        "operationId": "GetCharacterEquipment",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/GetCharacterEquipmentOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/GetCharacterEquipmentUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/GetCharacterEquipmentNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/GetCharacterEquipmentConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/GetCharacterEquipmentUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/GetCharacterEquipmentLocked"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/characters/{character_id}/equipment/items": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/character_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Make an equipment item",
+        "description": "Draw a new item on every rotation of the character, cut out as its own layer per direction; it is worn once made. Hair, headwear and back items first get room above the head (the canvas grows about the pivot, nothing scaled). Works best on a paperdoll base (create-character-state with paperdoll_base). Tier 1+; returns a job id and the cost, charged when the item is on the character. Poll GET /background-jobs/{job_id} or GET .../equipment.",
+        "operationId": "CreateCharacterEquipmentItem",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CreateCharacterEquipmentItem"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/CreateCharacterEquipmentItemOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/CreateCharacterEquipmentItemUnauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreateCharacterEquipmentItemPaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/CreateCharacterEquipmentItemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/CreateCharacterEquipmentItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/CreateCharacterEquipmentItemConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/CreateCharacterEquipmentItemUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/CreateCharacterEquipmentItemLocked"
+          },
+          "429": {
+            "$ref": "#/components/responses/CreateCharacterEquipmentItemTooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/characters/{character_id}/equipment/items/{item_id}/wear": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/character_id"
+        },
+        {
+          "$ref": "#/components/parameters/item_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Wear or take off an equipment item",
+        "description": "Wear an item in its slot (what it replaces comes off: a dress takes the top and pants off) or take it off. Free.",
+        "operationId": "SetCharacterEquipmentItemWear",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SetCharacterEquipmentItemWear"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemWearOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemWearUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemWearNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemWearConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemWearUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemWearLocked"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/characters/{character_id}/equipment/items/{item_id}": {
+      "delete": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Delete an equipment item",
+        "description": "Delete an item from the equipment and every animation it is on. Free.",
+        "operationId": "DeleteCharacterEquipmentItem",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/character_id"
+          },
+          {
+            "$ref": "#/components/parameters/item_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/DeleteCharacterEquipmentItemOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/DeleteCharacterEquipmentItemUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/DeleteCharacterEquipmentItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/DeleteCharacterEquipmentItemConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/DeleteCharacterEquipmentItemUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/DeleteCharacterEquipmentItemLocked"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Rename an equipment item",
+        "description": "Call an item by a name instead of its description (what it is drawn from, which stays as it is); hair drawn again under headwear from it takes the name too. An empty name takes it off. Free.",
+        "operationId": "UpdateCharacterEquipmentItem",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/character_id"
+          },
+          {
+            "$ref": "#/components/parameters/item_id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/UpdateCharacterEquipmentItem"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/UpdateCharacterEquipmentItemOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/UpdateCharacterEquipmentItemUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/UpdateCharacterEquipmentItemNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/UpdateCharacterEquipmentItemConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UpdateCharacterEquipmentItemUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/UpdateCharacterEquipmentItemLocked"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/characters/{character_id}/equipment/items/{item_id}/recolour": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/character_id"
+        },
+        {
+          "$ref": "#/components/parameters/item_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Recolour an equipment item",
+        "description": "The item in another colour, kept as a new item and worn in its place: its rotations and every animation it is on, recoloured with one colour map, nothing drawn again. Free.",
+        "operationId": "SetCharacterEquipmentItemRecolour",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SetCharacterEquipmentItemRecolour"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemRecolourOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemRecolourUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemRecolourNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemRecolourConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemRecolourUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/SetCharacterEquipmentItemRecolourLocked"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/characters/{character_id}/equipment/fit-hair": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/character_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Fit the worn hair under the worn headwear",
+        "description": "Draw the worn hair again under the worn headwear (it comes out below the rim instead of through it), as its own hair item worn while that headwear is. Tier 1+; returns a job id and the cost.",
+        "operationId": "FitCharacterEquipmentHair",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/FitCharacterEquipmentHair"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/FitCharacterEquipmentHairOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/FitCharacterEquipmentHairUnauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/FitCharacterEquipmentHairPaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/FitCharacterEquipmentHairForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/FitCharacterEquipmentHairNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/FitCharacterEquipmentHairConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/FitCharacterEquipmentHairUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/FitCharacterEquipmentHairLocked"
+          },
+          "429": {
+            "$ref": "#/components/responses/FitCharacterEquipmentHairTooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/characters/{character_id}/equipment/animations/{animation_group_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/character_id"
+        },
+        {
+          "$ref": "#/components/parameters/animation_group_id3"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Put equipment on an animation",
+        "description": "Put items (default: every worn item) on every direction of one of the character's animations they are missing from: one dressing picture per item, each item cut out as its own layer per frame. Tier 1+; returns a job id and the cost.",
+        "operationId": "CharacterEquipmentAnimation",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CharacterEquipmentAnimation"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/CharacterEquipmentAnimationOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/CharacterEquipmentAnimationUnauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CharacterEquipmentAnimationPaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/CharacterEquipmentAnimationForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/CharacterEquipmentAnimationNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/CharacterEquipmentAnimationConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/CharacterEquipmentAnimationUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/CharacterEquipmentAnimationLocked"
+          },
+          "429": {
+            "$ref": "#/components/responses/CharacterEquipmentAnimationTooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/characters/{character_id}/equipment/take-apart": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/character_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Take a character's outfit apart into items",
+        "description": "This paperdoll base (create-character-state with paperdoll_base) takes the outfit of the clothed character it was made from apart into its own items, each piece in its slot, all worn. Tier 1+; returns a job id and the cost.",
+        "operationId": "TakeCharacterEquipmentApart",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/TakeCharacterEquipmentApart"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/TakeCharacterEquipmentApartOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/TakeCharacterEquipmentApartUnauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/TakeCharacterEquipmentApartPaymentRequired"
+          },
+          "403": {
+            "$ref": "#/components/responses/TakeCharacterEquipmentApartForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/TakeCharacterEquipmentApartNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/TakeCharacterEquipmentApartConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/TakeCharacterEquipmentApartUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/TakeCharacterEquipmentApartLocked"
+          },
+          "429": {
+            "$ref": "#/components/responses/TakeCharacterEquipmentApartTooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/characters/{character_id}/equipment/export": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/character_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Character Equipment"
+        ],
+        "summary": "Download a character's equipment as ZIP",
+        "description": "The character dressed (rotations and every animation frame, worn items on), bare, and every item as its own layer, aligned pixel for pixel; outfit.json gives the order to stack them. Free. For sheets, the spritesheet and GIF exports take `outfit`.",
+        "operationId": "GetCharacterEquipmentExport",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/GetCharacterEquipmentExportOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/GetCharacterEquipmentExportUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/GetCharacterEquipmentExportNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/GetCharacterEquipmentExportConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/GetCharacterEquipmentExportUnprocessableEntity"
+          },
+          "423": {
+            "$ref": "#/components/responses/GetCharacterEquipmentExportLocked"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/characters/{character_id}/animations/{animation_group_id}/mirror": {
       "parameters": [
         {
@@ -4270,6 +4746,9 @@
         },
         {
           "$ref": "#/components/parameters/direction4"
+        },
+        {
+          "$ref": "#/components/parameters/outfit"
         }
       ],
       "get": {
@@ -4294,6 +4773,9 @@
           },
           "404": {
             "$ref": "#/components/responses/GetCharacterGifNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/GetCharacterGifConflict"
           },
           "422": {
             "$ref": "#/components/responses/GetCharacterGifUnprocessableEntity"
@@ -7232,6 +7714,34 @@
           "message"
         ]
       },
+      "CharacterEquipmentAnimationRequest": {
+        "title": "DressAnimationRequest",
+        "type": "object",
+        "properties": {
+          "item_ids": {
+            "title": "Item Ids",
+            "description": "The items to put on it (default: every worn item).",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimate": {
+            "title": "Estimate",
+            "description": "Only return what it would cost.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
       "CharacterJobResponse": {
         "title": "CreateCharacterProResponse",
         "type": "object",
@@ -8325,6 +8835,67 @@
         ],
         "additionalProperties": false
       },
+      "CreateCharacterEquipmentItemRequest": {
+        "title": "MakeItemRequest",
+        "type": "object",
+        "properties": {
+          "slot": {
+            "$ref": "#/components/schemas/CreateCharacterEquipmentItemRequestSlot"
+          },
+          "description": {
+            "title": "Description",
+            "description": "The item alone, e.g. 'a steel knight helmet with a visor'.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "name": {
+            "title": "Name",
+            "description": "What the item is called instead of its description (optional). The description stays what it is drawn from.",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimate": {
+            "title": "Estimate",
+            "description": "Only return what it would cost.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "slot",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "CreateCharacterEquipmentItemRequestSlot": {
+        "title": "Slot",
+        "description": "The body part. A person: head, hair, top (shirts, dresses), bottoms (pants, with knee guards), shoes, shoulders, back, arms, hands, waist. Four legs (bear, cat, dog, horse, lion): tack, saddle, barding, legwear.",
+        "type": "string",
+        "enum": [
+          "head",
+          "hair",
+          "top",
+          "bottoms",
+          "shoes",
+          "shoulders",
+          "back",
+          "arms",
+          "hands",
+          "waist",
+          "tack",
+          "saddle",
+          "barding",
+          "legwear"
+        ]
+      },
       "CreateCharacterProFlashRequest": {
         "title": "CreateCharacterProFlashRequest",
         "description": "Generate an eight-direction character, optionally reusing its first image.",
@@ -8909,9 +9480,10 @@
           },
           "edit_description": {
             "title": "Edit Description",
+            "description": "What the state changes. Leave empty with paperdoll_base.",
             "type": "string",
-            "minLength": 1,
-            "maxLength": 1000
+            "maxLength": 1000,
+            "default": ""
           },
           "no_background": {
             "title": "No Background",
@@ -8971,11 +9543,16 @@
                 "type": "null"
               }
             ]
+          },
+          "paperdoll_base": {
+            "title": "Paperdoll Base",
+            "description": "Make a paperdoll base for equipment (/characters/{id}/equipment): the same character bare (underwear, barefoot, bald; animals their natural coat) as a new character named '<name> (paperdoll)', and once it is ready its outfit taken apart into items it wears (a second job, charged when they land). edit_description stays empty.",
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
-          "character_id",
-          "edit_description"
+          "character_id"
         ],
         "additionalProperties": false,
         "example": {
@@ -14534,6 +15111,19 @@
           "min_generations",
           "max_generations"
         ]
+      },
+      "FitCharacterEquipmentHairRequest": {
+        "title": "EstimateOnly",
+        "type": "object",
+        "properties": {
+          "estimate": {
+            "title": "Estimate",
+            "description": "Only return what it would cost.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
       },
       "Generate8RotationsV2ReferenceImage": {
         "title": "ReferenceImage",
@@ -21013,6 +21603,38 @@
           "frames_created"
         ]
       },
+      "SetCharacterEquipmentItemRecolourRequest": {
+        "title": "RecolourRequest",
+        "type": "object",
+        "properties": {
+          "colour": {
+            "title": "Colour",
+            "description": "A colour name (black, white, red, blue, steel, gold, auburn ...) or #rrggbb.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "colour"
+        ],
+        "additionalProperties": false
+      },
+      "SetCharacterEquipmentItemWearRequest": {
+        "title": "WearRequest",
+        "type": "object",
+        "properties": {
+          "worn": {
+            "title": "Worn",
+            "description": "true: wear it in its slot; false: take it off.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "worn"
+        ],
+        "additionalProperties": false
+      },
       "SetCharacterPortraitRequest": {
         "title": "SetPortraitRequest",
         "type": "object",
@@ -22232,6 +22854,28 @@
           "none",
           "enterprise"
         ]
+      },
+      "TakeCharacterEquipmentApartRequest": {
+        "title": "TakeApartRequest",
+        "type": "object",
+        "properties": {
+          "from_character_id": {
+            "title": "From Character Id",
+            "description": "The clothed character this paperdoll base was made from.",
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimate": {
+            "title": "Estimate",
+            "description": "Only return what it would cost.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "from_character_id"
+        ],
+        "additionalProperties": false
       },
       "TalkingGifRequest": {
         "title": "TalkingGifRequest",
@@ -24179,6 +24823,22 @@
           "directions_renamed"
         ]
       },
+      "UpdateCharacterEquipmentItemRequest": {
+        "title": "RenameRequest",
+        "type": "object",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "description": "What the item is called instead of its description; empty takes the name off. The description stays what it is drawn from.",
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
       "UpdateCharacterRequest": {
         "title": "RenameCharacterRequest",
         "type": "object",
@@ -25009,6 +25669,49 @@
           }
         }
       },
+      "CharacterEquipmentAnimationConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "CharacterEquipmentAnimationForbidden": {
+        "description": "Equipment generation needs a tier 1+ subscription"
+      },
+      "CharacterEquipmentAnimationLocked": {
+        "description": "The character is still generating"
+      },
+      "CharacterEquipmentAnimationNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "CharacterEquipmentAnimationOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Response Dress Animation Characters  Character Id  Equipment Animations  Animation Group Id  Post",
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "CharacterEquipmentAnimationPaymentRequired": {
+        "description": "Insufficient balance"
+      },
+      "CharacterEquipmentAnimationTooManyRequests": {
+        "description": "Every background slot of the plan is in use"
+      },
+      "CharacterEquipmentAnimationUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "CharacterEquipmentAnimationUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
       "CorrectPixelartOk": {
         "description": "Successfully corrected",
         "content": {
@@ -25156,6 +25859,49 @@
         "description": "Invalid API token"
       },
       "CreateCharacterCanvaUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
+      "CreateCharacterEquipmentItemConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "CreateCharacterEquipmentItemForbidden": {
+        "description": "Equipment generation needs a tier 1+ subscription"
+      },
+      "CreateCharacterEquipmentItemLocked": {
+        "description": "The character is still generating"
+      },
+      "CreateCharacterEquipmentItemNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "CreateCharacterEquipmentItemOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Response Make Item Characters  Character Id  Equipment Items Post",
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "CreateCharacterEquipmentItemPaymentRequired": {
+        "description": "Insufficient balance"
+      },
+      "CreateCharacterEquipmentItemTooManyRequests": {
+        "description": "Every background slot of the plan is in use"
+      },
+      "CreateCharacterEquipmentItemUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "CreateCharacterEquipmentItemUnprocessableEntity": {
         "description": "Validation Error",
         "content": {
           "application/json": {
@@ -26517,6 +27263,40 @@
           }
         }
       },
+      "DeleteCharacterEquipmentItemConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "DeleteCharacterEquipmentItemLocked": {
+        "description": "The character is still generating"
+      },
+      "DeleteCharacterEquipmentItemNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "DeleteCharacterEquipmentItemOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Response Delete Item Characters  Character Id  Equipment Items  Item Id  Delete",
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "DeleteCharacterEquipmentItemUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "DeleteCharacterEquipmentItemUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
       "DeleteCharacterOk": {
         "description": "Successful Response",
         "content": {
@@ -27295,6 +28075,49 @@
           }
         }
       },
+      "FitCharacterEquipmentHairConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "FitCharacterEquipmentHairForbidden": {
+        "description": "Equipment generation needs a tier 1+ subscription"
+      },
+      "FitCharacterEquipmentHairLocked": {
+        "description": "The character is still generating"
+      },
+      "FitCharacterEquipmentHairNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "FitCharacterEquipmentHairOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Response Fit Hair Characters  Character Id  Equipment Fit Hair Post",
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "FitCharacterEquipmentHairPaymentRequired": {
+        "description": "Insufficient balance"
+      },
+      "FitCharacterEquipmentHairTooManyRequests": {
+        "description": "Every background slot of the plan is in use"
+      },
+      "FitCharacterEquipmentHairUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "FitCharacterEquipmentHairUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
       "Generate8RotationsV2Accepted": {
         "description": "8 rotations job accepted and processing",
         "content": {
@@ -27633,11 +28456,76 @@
           }
         }
       },
+      "GetCharacterEquipmentConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "GetCharacterEquipmentExportConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "GetCharacterEquipmentExportLocked": {
+        "description": "The character is still generating"
+      },
+      "GetCharacterEquipmentExportNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "GetCharacterEquipmentExportOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/zip": {}
+        }
+      },
+      "GetCharacterEquipmentExportUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "GetCharacterEquipmentExportUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
+      "GetCharacterEquipmentLocked": {
+        "description": "The character is still generating"
+      },
+      "GetCharacterEquipmentNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "GetCharacterEquipmentOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Response Get Equipment Characters  Character Id  Equipment Get",
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "GetCharacterEquipmentUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "GetCharacterEquipmentUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
       "GetCharacterForbidden": {
         "description": "Character belongs to another user"
       },
       "GetCharacterGifBadRequest": {
         "description": "Not completed, or a bad parameter combination"
+      },
+      "GetCharacterGifConflict": {
+        "description": "outfit=worn with nothing worn, or not on that animation"
       },
       "GetCharacterGifForbidden": {
         "description": "Belongs to another user"
@@ -27711,11 +28599,14 @@
           }
         }
       },
+      "GetCharacterSpritesheetConflict": {
+        "description": "outfit=worn with nothing worn, or an item not made yet"
+      },
       "GetCharacterSpritesheetLocked": {
         "description": "Character or animations still being generated"
       },
       "GetCharacterSpritesheetNotFound": {
-        "description": "Character not found"
+        "description": "Character not found, or no such equipment item"
       },
       "GetCharacterSpritesheetOk": {
         "description": "ZIP file containing the sheet PNG and layout JSON",
@@ -29293,6 +30184,74 @@
           }
         }
       },
+      "SetCharacterEquipmentItemRecolourConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "SetCharacterEquipmentItemRecolourLocked": {
+        "description": "The character is still generating"
+      },
+      "SetCharacterEquipmentItemRecolourNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "SetCharacterEquipmentItemRecolourOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Response Recolour Item Characters  Character Id  Equipment Items  Item Id  Recolour Post",
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "SetCharacterEquipmentItemRecolourUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "SetCharacterEquipmentItemRecolourUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
+      "SetCharacterEquipmentItemWearConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "SetCharacterEquipmentItemWearLocked": {
+        "description": "The character is still generating"
+      },
+      "SetCharacterEquipmentItemWearNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "SetCharacterEquipmentItemWearOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Response Wear Item Characters  Character Id  Equipment Items  Item Id  Wear Post",
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "SetCharacterEquipmentItemWearUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "SetCharacterEquipmentItemWearUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
       "SetCharacterPortraitNotFound": {
         "description": "Character not found"
       },
@@ -29571,6 +30530,49 @@
           }
         }
       },
+      "TakeCharacterEquipmentApartConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "TakeCharacterEquipmentApartForbidden": {
+        "description": "Equipment generation needs a tier 1+ subscription"
+      },
+      "TakeCharacterEquipmentApartLocked": {
+        "description": "The character is still generating"
+      },
+      "TakeCharacterEquipmentApartNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "TakeCharacterEquipmentApartOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Response Take Apart Characters  Character Id  Equipment Take Apart Post",
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "TakeCharacterEquipmentApartPaymentRequired": {
+        "description": "Insufficient balance"
+      },
+      "TakeCharacterEquipmentApartTooManyRequests": {
+        "description": "Every background slot of the plan is in use"
+      },
+      "TakeCharacterEquipmentApartUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "TakeCharacterEquipmentApartUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
       "TalkingGifBadRequest": {
         "description": "Character has no mouth positions, or unknown mood"
       },
@@ -29714,6 +30716,40 @@
       },
       "UpdateCharacterConflict": {
         "description": "Character has no state group to carry a name"
+      },
+      "UpdateCharacterEquipmentItemConflict": {
+        "description": "The equipment isn't in a state for this (still being made...)"
+      },
+      "UpdateCharacterEquipmentItemLocked": {
+        "description": "The character is still generating"
+      },
+      "UpdateCharacterEquipmentItemNotFound": {
+        "description": "Character, item or animation not found"
+      },
+      "UpdateCharacterEquipmentItemOk": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Response Rename Item Characters  Character Id  Equipment Items  Item Id  Patch",
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "UpdateCharacterEquipmentItemUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "UpdateCharacterEquipmentItemUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
       },
       "UpdateCharacterNotFound": {
         "description": "Character not found"
@@ -30217,6 +31253,15 @@
           "exclusiveMinimum": 0
         }
       },
+      "item_id": {
+        "name": "item_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "title": "Item Id",
+          "type": "string"
+        }
+      },
       "job_id": {
         "name": "job_id",
         "in": "path",
@@ -30424,6 +31469,23 @@
           "$ref": "#/components/schemas/Operation"
         }
       },
+      "outfit": {
+        "name": "outfit",
+        "in": "query",
+        "description": "Characters with equipment: `worn` = the character wearing its outfit; an item's `item_id` (from `GET /characters/{character_id}/equipment`) = that item alone, on a transparent background in the same cells as the character, so it stacks over the character's own export. Leave it out for the character as it is.",
+        "schema": {
+          "title": "Outfit",
+          "description": "Characters with equipment: `worn` = the character wearing its outfit; an item's `item_id` (from `GET /characters/{character_id}/equipment`) = that item alone, on a transparent background in the same cells as the character, so it stacks over the character's own export. Leave it out for the character as it is.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "room_id": {
         "name": "room_id",
         "in": "path",
@@ -30592,6 +31654,16 @@
           }
         }
       },
+      "CharacterEquipmentAnimation": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CharacterEquipmentAnimationRequest"
+            }
+          }
+        }
+      },
       "CorrectPixelart": {
         "required": true,
         "content": {
@@ -30648,6 +31720,16 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/CreateCharacterCanvaRequest"
+            }
+          }
+        }
+      },
+      "CreateCharacterEquipmentItem": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateCharacterEquipmentItemRequest"
             }
           }
         }
@@ -31124,6 +32206,16 @@
           }
         }
       },
+      "FitCharacterEquipmentHair": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FitCharacterEquipmentHairRequest"
+            }
+          }
+        }
+      },
       "Generate8RotationsV2": {
         "required": true,
         "content": {
@@ -31364,6 +32456,26 @@
           }
         }
       },
+      "SetCharacterEquipmentItemRecolour": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SetCharacterEquipmentItemRecolourRequest"
+            }
+          }
+        }
+      },
+      "SetCharacterEquipmentItemWear": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SetCharacterEquipmentItemWearRequest"
+            }
+          }
+        }
+      },
       "SetCharacterPortrait": {
         "required": true,
         "content": {
@@ -31431,6 +32543,16 @@
           }
         }
       },
+      "TakeCharacterEquipmentApart": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TakeCharacterEquipmentApartRequest"
+            }
+          }
+        }
+      },
       "TalkingGif": {
         "required": true,
         "content": {
@@ -31477,6 +32599,16 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/UpdateAnimationRequest"
+            }
+          }
+        }
+      },
+      "UpdateCharacterEquipmentItem": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateCharacterEquipmentItemRequest"
             }
           }
         }
@@ -31607,6 +32739,10 @@
       "description": "Read, rename, tag, copy, resize, export and delete characters you have already created. Exports come as a ZIP of rotations plus keypoint metadata, a single packed spritesheet, an .aseprite file or a GIF."
     },
     {
+      "name": "Character Equipment",
+      "description": "Clothes, armour and gear drawn onto a character as items it can take off again: make an item, wear or take it off, rename or recolour it, put the outfit on an animation, or take apart what the character already wears. The spritesheet and GIF exports take `outfit` to show it worn or one item alone."
+    },
+    {
       "name": "Object Creation",
       "description": "Props, items and scenery — the non-character counterpart to Characters. Pick `create-1-direction-object` for anything seen from one angle, `create-8-direction-object` when it has to turn."
     },
@@ -31714,7 +32850,8 @@
       "name": "Characters",
       "tags": [
         "Character Creation",
-        "Character Library"
+        "Character Library",
+        "Character Equipment"
       ]
     },
     {

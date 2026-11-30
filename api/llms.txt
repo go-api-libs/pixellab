@@ -91,6 +91,19 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 - [`GET /characters/{character_id}/aseprite`](https://api.pixellab.ai/v2/redoc#operation/export_character_aseprite_characters__character_id__aseprite_get): Export character as Aseprite
 - [`GET /characters/{character_id}/gif`](https://api.pixellab.ai/v2/redoc#operation/export_character_gif_characters__character_id__gif_get): Export character as GIF
 
+#### Character Equipment
+
+- [`GET /characters/{character_id}/equipment`](https://api.pixellab.ai/v2/redoc#operation/get_equipment_characters__character_id__equipment_get): Get a character's equipment
+- [`POST /characters/{character_id}/equipment/items`](https://api.pixellab.ai/v2/redoc#operation/make_item_characters__character_id__equipment_items_post): Make an equipment item
+- [`POST /characters/{character_id}/equipment/items/{item_id}/wear`](https://api.pixellab.ai/v2/redoc#operation/wear_item_characters__character_id__equipment_items__item_id__wear_post): Wear or take off an equipment item
+- [`DELETE /characters/{character_id}/equipment/items/{item_id}`](https://api.pixellab.ai/v2/redoc#operation/delete_item_characters__character_id__equipment_items__item_id__delete): Delete an equipment item
+- [`PATCH /characters/{character_id}/equipment/items/{item_id}`](https://api.pixellab.ai/v2/redoc#operation/rename_item_characters__character_id__equipment_items__item_id__patch): Rename an equipment item
+- [`POST /characters/{character_id}/equipment/items/{item_id}/recolour`](https://api.pixellab.ai/v2/redoc#operation/recolour_item_characters__character_id__equipment_items__item_id__recolour_post): Recolour an equipment item
+- [`POST /characters/{character_id}/equipment/fit-hair`](https://api.pixellab.ai/v2/redoc#operation/fit_hair_characters__character_id__equipment_fit_hair_post): Fit the worn hair under the worn headwear
+- [`POST /characters/{character_id}/equipment/animations/{animation_group_id}`](https://api.pixellab.ai/v2/redoc#operation/dress_animation_characters__character_id__equipment_animations__animation_group_id__post): Put equipment on an animation
+- [`POST /characters/{character_id}/equipment/take-apart`](https://api.pixellab.ai/v2/redoc#operation/take_apart_characters__character_id__equipment_take_apart_post): Take a character's outfit apart into items
+- [`GET /characters/{character_id}/equipment/export`](https://api.pixellab.ai/v2/redoc#operation/export_equipment_characters__character_id__equipment_export_get): Download a character's equipment as ZIP
+
 ### Objects
 
 #### Object Creation

@@ -102,6 +102,16 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("CreateCharacterAnimationRequestMode(%v): valid, though no member", "not a member")
 	}
 
+	for _, v := range []CreateCharacterEquipmentItemRequestSlot{CreateCharacterEquipmentItemRequestSlotHead, CreateCharacterEquipmentItemRequestSlotHair, CreateCharacterEquipmentItemRequestSlotTop, CreateCharacterEquipmentItemRequestSlotBottoms, CreateCharacterEquipmentItemRequestSlotShoes, CreateCharacterEquipmentItemRequestSlotShoulders, CreateCharacterEquipmentItemRequestSlotBack, CreateCharacterEquipmentItemRequestSlotArms, CreateCharacterEquipmentItemRequestSlotHands, CreateCharacterEquipmentItemRequestSlotWaist, CreateCharacterEquipmentItemRequestSlotTack, CreateCharacterEquipmentItemRequestSlotSaddle, CreateCharacterEquipmentItemRequestSlotBarding, CreateCharacterEquipmentItemRequestSlotLegwear} {
+		if !v.Valid() {
+			t.Errorf("CreateCharacterEquipmentItemRequestSlot %v: not valid", v)
+		}
+	}
+
+	if CreateCharacterEquipmentItemRequestSlot("not a member").Valid() {
+		t.Errorf("CreateCharacterEquipmentItemRequestSlot(%v): valid, though no member", "not a member")
+	}
+
 	for _, v := range []CreateCharacterProRequestMethod{CreateCharacterProRequestMethodCreateWithStyle, CreateCharacterProRequestMethodCreateFromConcept, CreateCharacterProRequestMethodRotateCharacter} {
 		if !v.Valid() {
 			t.Errorf("CreateCharacterProRequestMethod %v: not valid", v)
