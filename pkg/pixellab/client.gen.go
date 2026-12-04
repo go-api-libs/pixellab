@@ -14095,7 +14095,7 @@ func (c *Client) GetGenerateFontProJob(ctx context.Context, jobID uuid.UUID) (*G
 // `image-to-pixelart` or any endpoint taking a style/reference image.
 //
 // Constraints:
-//   - Minimum 256x256 — grid detection needs enough pixels to find the lattice
+//   - Minimum 256x256 in area, every side 32+ (a 1280x220 strip is fine)
 //   - Maximum area 2048x2048
 //   - **The result is opaque**: transparency is composited onto white. Run
 //     `/remove-background` on the result if you need a cut-out.

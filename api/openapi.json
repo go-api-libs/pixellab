@@ -5677,7 +5677,7 @@
           "Cleanup"
         ],
         "summary": "Unzoom pixel art",
-        "description": "Recover native-resolution pixel art from an upscaled image.\n\nPixel art posted online is almost always scaled up — a 32x32 sprite saved at\n512x512. Feeding that to a generation endpoint as a reference wastes detail and\nconfuses the models, because every art pixel is a 16x16 block. This endpoint\ndetects the underlying pixel grid and downsamples back onto it, so you get the\n32x32 sprite the artist actually drew.\n\nUse it before sending user-supplied artwork to `create-image-bitforge`,\n`image-to-pixelart` or any endpoint taking a style/reference image.\n\nConstraints:\n- Minimum 256x256 — grid detection needs enough pixels to find the lattice\n- Maximum area 2048x2048\n- **The result is opaque**: transparency is composited onto white. Run\n  `/remove-background` on the result if you need a cut-out.\n\nWorks best on exact nearest-neighbour upscales; uneven grids (e.g. AI renders)\ncan come back at the wrong size.\n\n```bash\ncurl -X POST https://api.pixellab.ai/v2/unzoom \\\n    -H \"Authorization: Bearer YOUR_API_TOKEN\" \\\n    -H \"Content-Type: application/json\" \\\n    -d '{\"image\": {\"base64\": \"iVBORw0KGgoAAAANS...\"}}'\n```",
+        "description": "Recover native-resolution pixel art from an upscaled image.\n\nPixel art posted online is almost always scaled up — a 32x32 sprite saved at\n512x512. Feeding that to a generation endpoint as a reference wastes detail and\nconfuses the models, because every art pixel is a 16x16 block. This endpoint\ndetects the underlying pixel grid and downsamples back onto it, so you get the\n32x32 sprite the artist actually drew.\n\nUse it before sending user-supplied artwork to `create-image-bitforge`,\n`image-to-pixelart` or any endpoint taking a style/reference image.\n\nConstraints:\n- Minimum 256x256 in area, every side 32+ (a 1280x220 strip is fine)\n- Maximum area 2048x2048\n- **The result is opaque**: transparency is composited onto white. Run\n  `/remove-background` on the result if you need a cut-out.\n\nWorks best on exact nearest-neighbour upscales; uneven grids (e.g. AI renders)\ncan come back at the wrong size.\n\n```bash\ncurl -X POST https://api.pixellab.ai/v2/unzoom \\\n    -H \"Authorization: Bearer YOUR_API_TOKEN\" \\\n    -H \"Content-Type: application/json\" \\\n    -d '{\"image\": {\"base64\": \"iVBORw0KGgoAAAANS...\"}}'\n```",
         "operationId": "Unzoom",
         "requestBody": {
           "$ref": "#/components/requestBodies/Unzoom"
@@ -10520,7 +10520,7 @@
           },
           "no_background": {
             "title": "No Background",
-            "description": "Remove the background. Up to 200x200 of AREA (40,000px; 128x256 and 192x192 also fit) it comes back transparent. Above that area it comes back a flat single colour, not transparent, charged the same: key it out client-side by flood-filling the corner colour to alpha.",
+            "description": "Remove the background. It comes back transparent at any canvas size. Rarely, above 200x200 of AREA (40,000px), a cut-out that comes out near-empty or blank falls back to the flat generated background (no transparent pixels), charged the same: key it out client-side by flood-filling the corner colour to alpha.",
             "type": "boolean",
             "default": false
           },

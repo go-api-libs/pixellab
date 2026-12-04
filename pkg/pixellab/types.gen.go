@@ -1611,7 +1611,7 @@ type CreateImagePixfluxRequest struct {
 	Direction Direction `json:"direction,omitzero"`
 	// Generate in isometric view (weakly guiding)
 	Isometric bool `json:"isometric,omitzero"`
-	// Remove the background. Up to 200x200 of AREA (40,000px; 128x256 and 192x192 also fit) it comes back transparent. Above that area it comes back a flat single colour, not transparent, charged the same: key it out client-side by flood-filling the corner colour to alpha.
+	// Remove the background. It comes back transparent at any canvas size. Rarely, above 200x200 of AREA (40,000px), a cut-out that comes out near-empty or blank falls back to the flat generated background (no transparent pixels), charged the same: key it out client-side by flood-filling the corner colour to alpha.
 	NoBackground bool `json:"no_background,omitzero"`
 	// Background removal complexity. 'remove_simple_background' is faster, 'remove_complex_background' handles complex edges better
 	BackgroundRemovalTask BackgroundRemovalTask `json:"background_removal_task,omitzero"`
