@@ -51,6 +51,46 @@ var freeForms = map[string]func() *openapi.Schema{
 
 		return s
 	},
+	// What POST /vfx documents of its job's result: "`files`: download links (no auth needed): `<name>.gif`, the
+	// spritesheet `<name>.png` + `<name>.json`", "`effect_id`, `name`, `edit_url`, `message` (what the artist made)",
+	// "`canvas` {w, h}, `frames`, `fps`, `loop`, `anchor` {kind, x, y}, `parts`" and "`conversation`". The links are
+	// read as an object keyed by file name, which the words allow and no recorded effect has shown yet; `parts` is
+	// left out, its shape being nowhere said. A job's result stays open besides: the interactions add what the other
+	// endpoints' jobs answer.
+	"BackgroundJobResponse.last_response": func() *openapi.Schema {
+		s := &openapi.Schema{Type: openapi.TypeObject, AdditionalProperties: &openapi.AdditionalProperties{Allowed: true}}
+
+		files := mapOf(&openapi.Schema{Type: openapi.TypeString, Format: openapi.FormatURI})
+		files.Description = "An effect's download links, by file name: its GIF, its spritesheet PNG and that sheet's JSON."
+		s.Properties.Set("files", files)
+
+		for _, text := range [][2]string{
+			{"effect_id", "The effect's id in My effects."},
+			{"name", "The effect's name in My effects and in its file names."},
+			{"edit_url", "Opens the effect in the website's VFX creator."},
+			{"message", "What the effects artist made."},
+			{"conversation", "Passed back with effect_id, a change to the effect is priced as a change."},
+		} {
+			s.Properties.Set(text[0], &openapi.Schema{Type: openapi.TypeString, Description: text[1]})
+		}
+
+		canvas := &openapi.Schema{Type: openapi.TypeObject, Required: []string{"w", "h"}, Description: "An effect's canvas."}
+		canvas.Properties.Set("w", &openapi.Schema{Type: openapi.TypeInteger, Description: "Width in pixels"})
+		canvas.Properties.Set("h", &openapi.Schema{Type: openapi.TypeInteger, Description: "Height in pixels"})
+		s.Properties.Set("canvas", canvas)
+
+		s.Properties.Set("frames", &openapi.Schema{Type: openapi.TypeInteger, Description: "How many frames an effect has."})
+		s.Properties.Set("fps", &openapi.Schema{Type: openapi.TypeInteger, Description: "An effect's frames per second."})
+		s.Properties.Set("loop", &openapi.Schema{Type: openapi.TypeBoolean, Description: "An effect loops (else plays once)."})
+
+		anchor := &openapi.Schema{Type: openapi.TypeObject, Description: "Where an effect's anchor is on its canvas."}
+		anchor.Properties.Set("kind", &openapi.Schema{Type: openapi.TypeString, Description: "What the anchor is."})
+		anchor.Properties.Set("x", &openapi.Schema{Type: openapi.TypeNumber, Description: "From the canvas's left, in pixels"})
+		anchor.Properties.Set("y", &openapi.Schema{Type: openapi.TypeNumber, Description: "From the canvas's top, in pixels"})
+		s.Properties.Set("anchor", anchor)
+
+		return s
+	},
 }
 
 // jsonStrings is the strings as JSON, as an enum holds them.

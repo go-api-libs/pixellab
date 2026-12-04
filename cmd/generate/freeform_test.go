@@ -20,6 +20,9 @@ func TestTypeFreeForms(t *testing.T) {
 				"GetTilesProResponse": {"type": "object", "properties": {
 					"storage_urls": `+storageURLs+`,
 					"tile_rules": {"anyOf": [{"type": "object", "additionalProperties": true}, {"type": "null"}]}
+				}},
+				"BackgroundJobResponse": {"type": "object", "properties": {
+					"last_response": {"anyOf": [{"type": "object", "additionalProperties": true}, {"type": "null"}]}
 				}}
 			}}
 		}`), &doc); err != nil {
@@ -53,6 +56,17 @@ func TestTypeFreeForms(t *testing.T) {
 
 	if len(props["tile_rules"].AnyOf) != 2 {
 		t.Error("tile_rules may still be null")
+	}
+
+	// a job's result holds what an effect's documentation names, and stays open for what other jobs answer
+	result := nonNull(doc.Components.Schemas["BackgroundJobResponse"].Properties["last_response"])
+	if links := result.Properties["files"]; links == nil || links.AdditionalProperties.Schema.Format != openapi.FormatURI {
+		t.Errorf("an effect's files are %+v, want links by file name", links)
+	}
+
+	if result.Properties["canvas"] == nil || result.Properties["anchor"] == nil || result.AdditionalProperties == nil ||
+		!result.AdditionalProperties.Allowed {
+		t.Errorf("a job's result is %+v, want an effect's members and whatever else a job answers", result)
 	}
 
 	if err := typeFreeForms(load(`{"type": "object", "additionalProperties": {"type": "string"}}`)); err == nil {
