@@ -4467,53 +4467,75 @@ type KeypointsList []Keypoints
 
 // Latest response data from the job
 type LastResponse struct {
-	Code                  *int              `json:"code,omitzero"`
-	Type                  string            `json:"type,omitzero"`
-	View                  CameraView        `json:"view,omitzero"`
-	Trace                 *struct{}         `json:"trace,omitzero"`
-	Detail                string            `json:"detail,omitzero"`
-	Status                JobStage          `json:"status,omitzero"`
-	Progress              *float64          `json:"progress,omitzero"`
-	LimitType             *struct{}         `json:"limit_type,omitzero"`
-	TemplateID            BodyTemplate      `json:"template_id,omitzero"`
-	CharacterID           uuid.UUID         `json:"character_id,omitzero"`
-	NDirections           *int              `json:"n_directions,omitzero"`
-	CharacterName         string            `json:"character_name,omitzero"`
-	DirectionsType        string            `json:"directions_type,omitzero"`
-	NumberOfFrames        *int              `json:"number_of_frames,omitzero"`
-	CharacterDescription  string            `json:"character_description,omitzero"`
-	GenerationStartedAt   time.Time         `json:"generation_started_at,omitzero"`
-	QueuePosition         *int              `json:"queue_position,omitzero"`
-	EstimatedWaitSeconds  *int              `json:"estimated_wait_seconds,omitzero"`
-	GenerationID          uuid.UUID         `json:"generation_id,omitzero"`
-	Seed                  *int              `json:"seed,omitzero"`
-	Usage                 LastResponseUsage `json:"usage,omitzero"`
-	Images                JobImages         `json:"images,omitzero"`
-	ImageWidth            *int              `json:"image_width,omitzero"`
-	ImageHeight           *int              `json:"image_height,omitzero"`
-	StorageURLs           *StorageURLs      `json:"storage_urls,omitzero"`
-	BillingUsage          BillingUsage      `json:"billing_usage,omitzero"`
-	BillingCharged        *bool             `json:"billing_charged,omitzero"`
-	DirectionsCount       *int              `json:"directions_count,omitzero"`
-	QuantizedImages       DirectionalImages `json:"quantized_images,omitzero"`
-	SavedToStorage        *bool             `json:"saved_to_storage,omitzero"`
-	UploadedDirections    []string          `json:"uploaded_directions,omitzero"`
-	OriginalImageNColors  *int              `json:"original_image_n_colors,omitzero"`
-	QuantizedImageNColors *int              `json:"quantized_image_n_colors,omitzero"`
-	Err                   string            `json:"error,omitzero"`
-	GenerationMode        string            `json:"generation_mode,omitzero"`
-	SkeletonFramesDone    *int              `json:"skeleton_frames_done,omitzero"`
-	SkeletonFramesTotal   *int              `json:"skeleton_frames_total,omitzero"`
-	Action                string            `json:"action,omitzero"`
-	Direction             Direction         `json:"direction,omitzero"`
-	FrameCount            *int              `json:"frame_count,omitzero"`
-	AnimationName         string            `json:"animation_name,omitzero"`
-	GenerationModel       string            `json:"generation_model,omitzero"`
-	AnimationGroupID      uuid.UUID         `json:"animation_group_id,omitzero"`
-	AnimationID           uuid.UUID         `json:"animation_id,omitzero"`
-	TargetPalette         *struct{}         `json:"target_palette,omitzero"`
-	MotionAdjustments     MotionAdjustments `json:"motion_adjustments,omitzero"`
-	AnimationDescription  string            `json:"animation_description,omitzero"`
+	// An effect's download links, by file name: its GIF, its spritesheet PNG and that sheet's JSON.
+	Files map[string]url.URL `json:"files,omitzero"`
+	// The effect's id in My effects.
+	EffectID uuid.UUID `json:"effect_id,omitzero"`
+	// The effect's name in My effects and in its file names.
+	Name string `json:"name,omitzero"`
+	// Opens the effect in the website's VFX creator.
+	EditURL string `json:"edit_url,omitzero"`
+	// What the effects artist made.
+	Message string `json:"message,omitzero"`
+	// Passed back with effect_id, a change to the effect is priced as a change.
+	Conversation string `json:"conversation,omitzero"`
+	// An effect's canvas.
+	Canvas VfxEffectCanvas `json:"canvas,omitzero"`
+	// How many frames an effect has.
+	Frames *int `json:"frames,omitzero"`
+	// An effect's frames per second.
+	Fps *int `json:"fps,omitzero"`
+	// An effect loops (else plays once).
+	Loop *bool `json:"loop,omitzero"`
+	// Where an effect's anchor is on its canvas.
+	Anchor                *LastResponseAnchor `json:"anchor,omitzero"`
+	Code                  *int                `json:"code,omitzero"`
+	Type                  string              `json:"type,omitzero"`
+	View                  CameraView          `json:"view,omitzero"`
+	Trace                 *struct{}           `json:"trace,omitzero"`
+	Detail                string              `json:"detail,omitzero"`
+	Status                JobStage            `json:"status,omitzero"`
+	Progress              *float64            `json:"progress,omitzero"`
+	LimitType             *struct{}           `json:"limit_type,omitzero"`
+	TemplateID            BodyTemplate        `json:"template_id,omitzero"`
+	CharacterID           uuid.UUID           `json:"character_id,omitzero"`
+	NDirections           *int                `json:"n_directions,omitzero"`
+	CharacterName         string              `json:"character_name,omitzero"`
+	DirectionsType        string              `json:"directions_type,omitzero"`
+	NumberOfFrames        *int                `json:"number_of_frames,omitzero"`
+	CharacterDescription  string              `json:"character_description,omitzero"`
+	GenerationStartedAt   time.Time           `json:"generation_started_at,omitzero"`
+	QueuePosition         *int                `json:"queue_position,omitzero"`
+	EstimatedWaitSeconds  *int                `json:"estimated_wait_seconds,omitzero"`
+	GenerationID          uuid.UUID           `json:"generation_id,omitzero"`
+	Seed                  *int                `json:"seed,omitzero"`
+	Usage                 LastResponseUsage   `json:"usage,omitzero"`
+	Images                JobImages           `json:"images,omitzero"`
+	ImageWidth            *int                `json:"image_width,omitzero"`
+	ImageHeight           *int                `json:"image_height,omitzero"`
+	StorageURLs           *StorageURLs        `json:"storage_urls,omitzero"`
+	BillingUsage          BillingUsage        `json:"billing_usage,omitzero"`
+	BillingCharged        *bool               `json:"billing_charged,omitzero"`
+	DirectionsCount       *int                `json:"directions_count,omitzero"`
+	QuantizedImages       DirectionalImages   `json:"quantized_images,omitzero"`
+	SavedToStorage        *bool               `json:"saved_to_storage,omitzero"`
+	UploadedDirections    []string            `json:"uploaded_directions,omitzero"`
+	OriginalImageNColors  *int                `json:"original_image_n_colors,omitzero"`
+	QuantizedImageNColors *int                `json:"quantized_image_n_colors,omitzero"`
+	Err                   string              `json:"error,omitzero"`
+	GenerationMode        string              `json:"generation_mode,omitzero"`
+	SkeletonFramesDone    *int                `json:"skeleton_frames_done,omitzero"`
+	SkeletonFramesTotal   *int                `json:"skeleton_frames_total,omitzero"`
+	Action                string              `json:"action,omitzero"`
+	Direction             Direction           `json:"direction,omitzero"`
+	FrameCount            *int                `json:"frame_count,omitzero"`
+	AnimationName         string              `json:"animation_name,omitzero"`
+	GenerationModel       string              `json:"generation_model,omitzero"`
+	AnimationGroupID      uuid.UUID           `json:"animation_group_id,omitzero"`
+	AnimationID           uuid.UUID           `json:"animation_id,omitzero"`
+	TargetPalette         *struct{}           `json:"target_palette,omitzero"`
+	MotionAdjustments     MotionAdjustments   `json:"motion_adjustments,omitzero"`
+	AnimationDescription  string              `json:"animation_description,omitzero"`
 	// Not every BodyTemplate takes every AnimationTemplate. Each takes these, as the API answers one it does not take:
 	//
 	// - mannequin: backflip, breathing-idle, cross-punch, crouched-walking, crouching, drinking, falling-back-death, fight-stance-idle-8-frames, fireball, flying-kick, front-flip, getting-up, high-kick, hurricane-kick, jumping-1, jumping-2, lead-jab, leg-sweep, picking-up, pull-heavy-object, pushing, roundhouse-kick, running-4-frames, running-6-frames, running-8-frames, running-jump, running-slide, sad-walk, scary-walk, surprise-uppercut, taking-punch, throw-object, two-footed-jump, walk, walk-1, walk-2, walking, walking-10, walking-2, walking-3, walking-4, walking-4-frames, walking-5, walking-6, walking-6-frames, walking-7, walking-8, walking-8-frames, walking-9
@@ -4542,6 +4564,16 @@ func (v *LastResponse) unknownEnum() bool {
 		v.TemplateID != "" && !v.TemplateID.Valid() ||
 		v.Direction != "" && !v.Direction.Valid() ||
 		v.TemplateAnimationID != "" && !v.TemplateAnimationID.Valid()
+}
+
+// Where an effect's anchor is on its canvas.
+type LastResponseAnchor struct {
+	// What the anchor is.
+	Kind string `json:"kind,omitzero"`
+	// From the canvas's left, in pixels
+	X *float64 `json:"x,omitzero"`
+	// From the canvas's top, in pixels
+	Y *float64 `json:"y,omitzero"`
 }
 
 // LastResponseUsage defines a model

@@ -22,7 +22,9 @@ specification in five steps:
    `string`. This runs again after the passes, for what the interactions show.
    Give each free-form object `freeForms` (`freeform.go`) names its shape, so
    the library has a map or a struct, not an empty struct that drops every
-   key.
+   key. A job's result is one that stays open: it is given what an operation
+   documents of it and no interaction shows yet, an effect's files, canvas,
+   timing and anchor, and the interactions add the rest.
    Make an enum of every string `declaredEnums` (`enums.go`) names, or picks
    by a rule, with the values upstream documents, as a template animation, a
    job's status, by what upstream writes of it, or a subscription's status:

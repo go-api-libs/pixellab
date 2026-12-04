@@ -18655,6 +18655,54 @@
         "description": "Latest response data from the job",
         "type": "object",
         "properties": {
+          "files": {
+            "description": "An effect's download links, by file name: its GIF, its spritesheet PNG and that sheet's JSON.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "effect_id": {
+            "description": "The effect's id in My effects.",
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "description": "The effect's name in My effects and in its file names.",
+            "type": "string"
+          },
+          "edit_url": {
+            "description": "Opens the effect in the website's VFX creator.",
+            "type": "string"
+          },
+          "message": {
+            "description": "What the effects artist made.",
+            "type": "string"
+          },
+          "conversation": {
+            "description": "Passed back with effect_id, a change to the effect is priced as a change.",
+            "type": "string"
+          },
+          "canvas": {
+            "description": "An effect's canvas.",
+            "$ref": "#/components/schemas/VfxEffectCanvas"
+          },
+          "frames": {
+            "description": "How many frames an effect has.",
+            "type": "integer"
+          },
+          "fps": {
+            "description": "An effect's frames per second.",
+            "type": "integer"
+          },
+          "loop": {
+            "description": "An effect loops (else plays once).",
+            "type": "boolean"
+          },
+          "anchor": {
+            "$ref": "#/components/schemas/LastResponseAnchor"
+          },
           "code": {
             "type": "integer",
             "example": 3007
@@ -18873,6 +18921,24 @@
           }
         },
         "additionalProperties": true
+      },
+      "LastResponseAnchor": {
+        "description": "Where an effect's anchor is on its canvas.",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "What the anchor is.",
+            "type": "string"
+          },
+          "x": {
+            "description": "From the canvas's left, in pixels",
+            "type": "number"
+          },
+          "y": {
+            "description": "From the canvas's top, in pixels",
+            "type": "number"
+          }
+        }
       },
       "LastResponseUsage": {
         "type": "object",
