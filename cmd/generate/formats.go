@@ -71,7 +71,7 @@ func typeStrings(doc *openapi.Document, final bool) error {
 
 	for name, s := range doc.Components.Schemas.ByIndex() {
 		for prop, p := range s.Properties.ByIndex() {
-			if f, ok := format(prop, name+"."+prop, prop); ok && !(final && disproved(p)) {
+			if f, ok := format(prop, name+"."+prop, prop); ok && (!final || !disproved(p)) {
 				if err := setFormat(p, f); err != nil {
 					return fmt.Errorf("%s.%s: %w", name, prop, err)
 				}
@@ -86,7 +86,7 @@ func typeStrings(doc *openapi.Document, final bool) error {
 					continue
 				}
 
-				if f, ok := format(p.Value.Name, p.Value.Name); ok && !(final && disproved(p.Value.Schema)) {
+				if f, ok := format(p.Value.Name, p.Value.Name); ok && (!final || !disproved(p.Value.Schema)) {
 					if err := setFormat(p.Value.Schema, f); err != nil {
 						return fmt.Errorf("parameter %s: %w", p.Value.Name, err)
 					}
