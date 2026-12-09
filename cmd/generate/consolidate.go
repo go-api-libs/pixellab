@@ -294,7 +294,7 @@ func sizeBounds(w, h *openapi.Schema) string {
 }
 
 func bounds(p *openapi.Schema) string {
-	text := ""
+	var text string
 
 	switch lo, hi := p.Min, p.Max; {
 	case lo != nil && hi != nil && *lo == *hi:

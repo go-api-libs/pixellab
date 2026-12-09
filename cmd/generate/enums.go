@@ -4,8 +4,10 @@ import (
 	"cmp"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"errors"
 	"fmt"
 	"maps"
+	"net/http"
 	"regexp"
 	"slices"
 	"strings"
@@ -180,7 +182,7 @@ func (r *rejection) accepted(ias cassette.Interactions) map[string][]string {
 	byFor := map[string][]string{}
 
 	for _, ia := range ias {
-		if ia.Response.StatusCode != 422 {
+		if ia.Response.StatusCode != http.StatusUnprocessableEntity {
 			continue
 		}
 
@@ -462,7 +464,7 @@ func declareEnum(s *openapi.Schema, values []string, mark jsontext.Value) error 
 	case s.Type != openapi.TypeString:
 		return fmt.Errorf("not a string, but %q", s.Type)
 	case s.Ref != nil || s.Format != "" || len(s.Const) > 0:
-		return fmt.Errorf("not a plain string")
+		return errors.New("not a plain string")
 	case len(s.Extensions) > 0:
 		return fmt.Errorf("already has extensions: %s", s.Extensions)
 	}
