@@ -671,19 +671,19 @@ func TestUnions_RoundTrip(t *testing.T) {
 		apitest.RoundTrip(t, CreateMapObjectRequestInpainting{RectangleInpainting: &v}, func(u CreateMapObjectRequestInpainting) bool { return u.RectangleInpainting != nil }, jsonOpts)
 	})
 
-	t.Run("CreateUIAssetRequestPiecesItem/UIPieceRect", func(t *testing.T) {
+	t.Run("CreateUIAssetRequestPiece/UIPieceRect", func(t *testing.T) {
 		v := UIPieceRect{Kind: "rounded_rect"}
-		apitest.RoundTrip(t, CreateUIAssetRequestPiecesItem{UIPieceRect: &v}, func(u CreateUIAssetRequestPiecesItem) bool { return u.UIPieceRect != nil }, jsonOpts)
+		apitest.RoundTrip(t, CreateUIAssetRequestPiece{UIPieceRect: &v}, func(u CreateUIAssetRequestPiece) bool { return u.UIPieceRect != nil }, jsonOpts)
 	})
 
-	t.Run("CreateUIAssetRequestPiecesItem/UIPieceCircle", func(t *testing.T) {
+	t.Run("CreateUIAssetRequestPiece/UIPieceCircle", func(t *testing.T) {
 		v := UIPieceCircle{Kind: "circle"}
-		apitest.RoundTrip(t, CreateUIAssetRequestPiecesItem{UIPieceCircle: &v}, func(u CreateUIAssetRequestPiecesItem) bool { return u.UIPieceCircle != nil }, jsonOpts)
+		apitest.RoundTrip(t, CreateUIAssetRequestPiece{UIPieceCircle: &v}, func(u CreateUIAssetRequestPiece) bool { return u.UIPieceCircle != nil }, jsonOpts)
 	})
 
-	t.Run("CreateUIAssetRequestPiecesItem/UIPiecePolygon", func(t *testing.T) {
+	t.Run("CreateUIAssetRequestPiece/UIPiecePolygon", func(t *testing.T) {
 		v := UIPiecePolygon{Kind: "polygon"}
-		apitest.RoundTrip(t, CreateUIAssetRequestPiecesItem{UIPiecePolygon: &v}, func(u CreateUIAssetRequestPiecesItem) bool { return u.UIPiecePolygon != nil }, jsonOpts)
+		apitest.RoundTrip(t, CreateUIAssetRequestPiece{UIPiecePolygon: &v}, func(u CreateUIAssetRequestPiece) bool { return u.UIPiecePolygon != nil }, jsonOpts)
 	})
 
 	t.Run("HTTPValidationErrorDetail/String", func(t *testing.T) {
@@ -722,7 +722,7 @@ func TestUnions_RoundTrip(t *testing.T) {
 func TestUnions_Null(t *testing.T) {
 	apitest.Null[CreateCharacterWithDirectionsProportions](t, jsonOpts)
 	apitest.Null[CreateMapObjectRequestInpainting](t, jsonOpts)
-	apitest.Null[CreateUIAssetRequestPiecesItem](t, jsonOpts)
+	apitest.Null[CreateUIAssetRequestPiece](t, jsonOpts)
 	apitest.Null[HTTPValidationErrorDetail](t, jsonOpts)
 	apitest.Null[JobImages](t, jsonOpts)
 	apitest.Null[ValidationErrorLocItem](t, jsonOpts)

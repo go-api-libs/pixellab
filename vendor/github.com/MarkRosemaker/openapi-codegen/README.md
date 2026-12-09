@@ -47,7 +47,8 @@ rest of the family before generating anything:
 
 - **types** — structs, enums, and type aliases for all referenced schemas
 - **client** — typed HTTP client with per-operation methods
-- **server** — `http.Handler`-based server scaffold
+- **server** — `http.Handler`-based server scaffold. Once a status is sent, a body
+  that cannot be written, as when the client has left, is logged and the status stands.
 - **tests** — round-trip and cassette-backed tests, generated from recorded traffic.
   The replay test plays every recorded call back with `cassette.Replay` from
   [cassette](https://github.com/MarkRosemaker/cassette), in order, with its method, URL (its query in any order),

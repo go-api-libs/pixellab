@@ -2335,7 +2335,7 @@ type CreateUIAssetRequest struct {
 	// Width: 192-688 px, 256 by default. Height: 192-688 px, 256 by default.
 	ImageSize ImageSize `json:"image_size,omitzero"`
 	// Optional shape template (validated). Each piece needs a unique `id`, a `kind`, and an optional `label`. Allowed kinds: rounded_rect {x,y,w,h,radius} — x,y is its TOP-LEFT corner; circle {x,y,r} and polygon {x,y,r,sides,phase} — x,y is the CENTRE and r a radius. Coords are on a virtual editor canvas, never the output size: the longer side spans 0–512 and the shorter side is round(512 * shorter / longer) of the OUTPUT, so the 16:9 688x384 panel is authored on 512x286 and 600x448 on 512x382. Coords past the grid are clipped, not refused. `label` steers what is DRAWN inside a piece (a label containing 'icon' gets a pictogram); an UNLABELLED piece is drawn as a plain empty container frame — no icon, text or artwork, and its label is drawn across the guide image rather than clipped to the shape, so a long one bleeds over its neighbours. Omit `pieces` AND `elements` for a default full-canvas rounded-rect panel; with `elements` alone you get those elements, not a panel.
-	Pieces CreateUIAssetRequestPiecesItems `json:"pieces,omitzero"`
+	Pieces CreateUIAssetRequestPieces `json:"pieces,omitzero"`
 	// Optional named UI element types to scaffold the panel from (auto-positioned, no coords needed). Available: button, icon_button, toolbar, tab, panel, window, health_bar, avatar, triangle, pentagon, hexagon, octagon. Combine with `pieces` for custom shapes; omit both for a default full-canvas panel.
 	Elements []string `json:"elements,omitzero"`
 	// Optional style reference image (PNG/JPEG base64)
@@ -2354,9 +2354,9 @@ type CreateUIAssetRequest struct {
 	ProjectID uuid.UUID `json:"project_id,omitzero"`
 }
 
-// CreateUIAssetRequestPiecesItem defines a model
-// CreateUIAssetRequestPiecesItem is an untagged anyOf union: at least one field is set after unmarshaling.
-type CreateUIAssetRequestPiecesItem struct {
+// CreateUIAssetRequestPiece defines a model
+// CreateUIAssetRequestPiece is an untagged anyOf union: at least one field is set after unmarshaling.
+type CreateUIAssetRequestPiece struct {
 	UIPieceRect    *UIPieceRect
 	UIPieceCircle  *UIPieceCircle
 	UIPiecePolygon *UIPiecePolygon
@@ -2364,8 +2364,8 @@ type CreateUIAssetRequestPiecesItem struct {
 
 // UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Its member kind names the alternative, which then
 // decodes each further member as it is read. With kind first, nothing is read twice. Null sets no alternative.
-func (v *CreateUIAssetRequestPiecesItem) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	*v = CreateUIAssetRequestPiecesItem{}
+func (v *CreateUIAssetRequestPiece) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	*v = CreateUIAssetRequestPiece{}
 
 	if dec.PeekKind() == 'n' {
 		_, err := dec.ReadToken()
@@ -2408,7 +2408,7 @@ func (v *CreateUIAssetRequestPiecesItem) UnmarshalJSONFrom(dec *jsontext.Decoder
 
 // MarshalJSONTo implements [json.MarshalerTo]. It emits the first non-nil variant, with kind first, as decoding wants it, and set to the variant's value, or null
 // where none is set.
-func (v *CreateUIAssetRequestPiecesItem) MarshalJSONTo(enc *jsontext.Encoder) error {
+func (v *CreateUIAssetRequestPiece) MarshalJSONTo(enc *jsontext.Encoder) error {
 	var (
 		variant any
 		tag     string
@@ -2438,7 +2438,7 @@ func (v *CreateUIAssetRequestPiecesItem) MarshalJSONTo(enc *jsontext.Encoder) er
 }
 
 // Optional shape template (validated). Each piece needs a unique `id`, a `kind`, and an optional `label`. Allowed kinds: rounded_rect {x,y,w,h,radius} — x,y is its TOP-LEFT corner; circle {x,y,r} and polygon {x,y,r,sides,phase} — x,y is the CENTRE and r a radius. Coords are on a virtual editor canvas, never the output size: the longer side spans 0–512 and the shorter side is round(512 * shorter / longer) of the OUTPUT, so the 16:9 688x384 panel is authored on 512x286 and 600x448 on 512x382. Coords past the grid are clipped, not refused. `label` steers what is DRAWN inside a piece (a label containing 'icon' gets a pictogram); an UNLABELLED piece is drawn as a plain empty container frame — no icon, text or artwork, and its label is drawn across the guide image rather than clipped to the shape, so a long one bleeds over its neighbours. Omit `pieces` AND `elements` for a default full-canvas rounded-rect panel; with `elements` alone you get those elements, not a panel.
-type CreateUIAssetRequestPiecesItems []CreateUIAssetRequestPiecesItem
+type CreateUIAssetRequestPieces []CreateUIAssetRequestPiece
 
 // CreateUIAssetResponse defines a model
 type CreateUIAssetResponse struct {
