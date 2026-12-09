@@ -71,6 +71,10 @@ rest of the family before generating anything:
   one; a variant whose minimal value another variant would take too is left out.
 - **JavaScript client** — optional `api.js` alongside the Go output. A relative
   server URL, such as `/api`, makes it call the server that serves the page.
+  A failed call answers `null` and fires a cancelable `<pkg>:api-error` event with
+  `{operationId, status, title, message}`, the message being the server's reason (a
+  problem's `detail`). Unless a listener cancels it, the page shows it, until dismissed, with
+  [webapp](https://github.com/MarkRosemaker/webapp)'s `Webapp.toast`, where it has that.
 
 Identifiers are sanitized into valid, idiomatic Go: leading digits are spelled out,
 punctuation only separates words (`S-3` → `S3`, `$ref` → `Ref`), acronyms are

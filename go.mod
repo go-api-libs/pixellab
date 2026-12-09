@@ -13,7 +13,7 @@ require (
 	github.com/MarkRosemaker/cassette v0.0.0-20261209150912-4d659c6f2546
 	github.com/MarkRosemaker/jsonutil v0.0.0-20261209150631-6517a100f848
 	github.com/MarkRosemaker/openapi v0.0.0-20261209133355-24b8278f641f
-	github.com/MarkRosemaker/openapi-codegen v0.0.0-20261209152234-417127a7633a
+	github.com/MarkRosemaker/openapi-codegen v0.0.0-20261209154614-88ac0efd5424
 	github.com/MarkRosemaker/openapi-compress v0.0.0-20261209151815-39100897b096
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261209151404-d955852322a7
 	github.com/MarkRosemaker/openapi-enrich v0.0.0-20261209151605-9f1da4c15583
@@ -35,7 +35,7 @@ require (
 	github.com/go-api-libs/types v0.0.0-20261209150618-07fd588e9b89 // indirect
 	github.com/spf13/afero v1.16.1 // indirect
 	golang.org/x/net v0.64.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/tools v0.53.1-0.20261126161324-9b1bd87ef490 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	mvdan.cc/gofumpt v0.12.0 // indirect
