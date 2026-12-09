@@ -13,10 +13,10 @@ require (
 	github.com/MarkRosemaker/cassette v0.0.0-20261208230654-9a7d4e59dea7
 	github.com/MarkRosemaker/jsonutil v0.0.0-20261208230331-2f513cafe4e7
 	github.com/MarkRosemaker/openapi v0.0.0-20261208231151-2c286d863049
-	github.com/MarkRosemaker/openapi-codegen v0.0.0-20261208232232-cf5748a06721
-	github.com/MarkRosemaker/openapi-compress v0.0.0-20261208231928-998edc04cefd
+	github.com/MarkRosemaker/openapi-codegen v0.0.0-20261209050852-9a3dd3100bcd
+	github.com/MarkRosemaker/openapi-compress v0.0.0-20261209050658-4aa5beee35c8
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261208231246-e4330259f993
-	github.com/MarkRosemaker/openapi-enrich v0.0.0-20261208231836-d7646e6b29b0
+	github.com/MarkRosemaker/openapi-enrich v0.0.0-20261209050541-73d65cdc8e26
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261208231553-c24f4e766bed
 	github.com/ettle/strcase v0.2.0
 	github.com/go-api-libs/api v0.0.0-20261208231319-8ed7fe703866
@@ -28,7 +28,7 @@ require (
 	github.com/MarkRosemaker/errpath v0.0.0-20261208230323-480d928a95e5 // indirect
 	github.com/MarkRosemaker/json2yaml v0.0.0-20261208230330-a7df0e008175 // indirect
 	github.com/MarkRosemaker/openapi-compare v0.0.0-20261208231241-4d6a6266818e // indirect
-	github.com/MarkRosemaker/openapi-merge v0.0.0-20261208231242-718d213b68f8 // indirect
+	github.com/MarkRosemaker/openapi-merge v0.0.0-20261209050448-04fd1b8ec396 // indirect
 	github.com/MarkRosemaker/ordmap v0.0.0-20261208230457-688dbc130e87 // indirect
 	github.com/MarkRosemaker/yaml v0.0.0-20261208230557-0fbef2093577 // indirect
 	github.com/MarkRosemaker/yaml2json v0.0.0-20261208230330-4cf6faaa1cd0 // indirect
