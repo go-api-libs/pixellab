@@ -5,6 +5,7 @@ import (
 	"go/format"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/MarkRosemaker/openapi"
@@ -185,7 +186,7 @@ func writeRule(b *strings.Builder, r sizeRule) {
 func orList(sides []int) string {
 	s := make([]string, len(sides))
 	for i, n := range sides {
-		s[i] = fmt.Sprint(n)
+		s[i] = strconv.Itoa(n)
 	}
 
 	if len(s) == 1 {
