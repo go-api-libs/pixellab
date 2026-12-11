@@ -8862,6 +8862,12 @@
               }
             ]
           },
+          "use_palette": {
+            "title": "Use Palette",
+            "description": "A character made with a palette gets the item in that palette, shaded like the character. false draws it in its own colours (for a colour the palette lacks). No effect on a character without a palette.",
+            "type": "boolean",
+            "default": true
+          },
           "estimate": {
             "title": "Estimate",
             "description": "Only return what it would cost.",

@@ -24393,6 +24393,12 @@
             "title": "Name",
             "description": "What the item is called instead of its description (optional). The description stays what it is drawn from."
           },
+          "use_palette": {
+            "type": "boolean",
+            "title": "Use Palette",
+            "description": "A character made with a palette gets the item in that palette, shaded like the character. false draws it in its own colours (for a colour the palette lacks). No effect on a character without a palette.",
+            "default": true
+          },
           "estimate": {
             "type": "boolean",
             "title": "Estimate",

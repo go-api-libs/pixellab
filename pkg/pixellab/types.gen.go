@@ -1103,6 +1103,8 @@ type CreateCharacterEquipmentItemRequest struct {
 	Description string `json:"description"`
 	// What the item is called instead of its description (optional). The description stays what it is drawn from.
 	Name string `json:"name,omitzero"`
+	// A character made with a palette gets the item in that palette, shaded like the character. false draws it in its own colours (for a colour the palette lacks). No effect on a character without a palette.
+	UsePalette *bool `json:"use_palette,omitzero"`
 	// Only return what it would cost.
 	Estimate bool `json:"estimate,omitzero"`
 }
