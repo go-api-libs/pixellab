@@ -55,7 +55,6 @@ var declaredEnums = map[string]declaredEnum{
 			"CreateCharacterProRequest.template_id",
 			"CreateCharacterV3Request.template_id",
 			"CreateCharacterWith4DirectionsRequest.template_id",
-			"CreateCharacterWith8DirectionsRequest.template_id",
 			"CharacterDetail.template_id",
 			"CharacterSummary.template_id",
 			"GET /background-jobs/{job_id} last_response.template_id",

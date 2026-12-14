@@ -998,13 +998,13 @@ type CreateCharacterAnimationRequest struct {
 	AnimationName string `json:"animation_name,omitzero"`
 	// Description of the character or object to animate (uses character's original if not specified)
 	Description string `json:"description,omitzero"`
-	// Action description (e.g., 'walking', 'running', 'jumping'). Required for custom mode (when template_animation_id is omitted). For template mode, defaults to a description based on the template.
+	// Action description (e.g., 'walking', 'running', 'jumping'). Required for custom mode (when template_animation_id is omitted). For a template clip, defaults to a description based on the template.
 	ActionDescription string `json:"action_description,omitzero"`
 	// Process in background (always true - no foreground processing yet)
 	AsyncMode bool `json:"async_mode,omitzero"`
-	// Animation mode. "template": skeleton-based from template_animation_id (1 gen/direction; canvases over ~100px run in batches billed 1 each, up to one per clip frame at 256px). "skeleton-v3": the same template_animation_id on the character's own skeleton. Every frame is still redrawn, so small details can shift, but colours hold closer to the character than in template mode. 2-4 generations and ~2-3 min per direction, beta. Without template_animation_id, "skeleton-v3" animates action_description instead: the action is written into one 3D motion (3-15 frames, ~15 s before the jobs start) that every direction of the animation is drawn from, so directions added later with animation_group_id move the same way (humanoid and four-legged characters). "v3": custom animation from action_description with frame_count control. "pixminimax": custom animation from action_description on PixMiniMax (beta) — up to 40 frames at any size, priced by size and frame count (64x64 at 8 frames = 1 generation, 40 frames = 6), ~1-7 min per direction. "pro" (legacy, prefer v3 or pixminimax): custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction). Auto-detected: template if template_animation_id is provided, v3 otherwise.
+	// Animation mode. "skeleton-v3" (default with template_animation_id): the clip on the character's own skeleton. Every frame is redrawn, so small details can shift, but colours hold close to the character. 2-4 generations (by the clip's length) and ~2-3 min per direction. Without template_animation_id, "skeleton-v3" animates action_description instead: the action is written into one 3D motion (3-15 frames, ~15 s before the jobs start) that every direction of the animation is drawn from, so directions added later with animation_group_id move the same way (humanoid and four-legged characters). "v3" (default without a template): custom animation from action_description with frame_count control. "pixminimax": custom animation from action_description on PixMiniMax (beta) — up to 40 frames at any size, priced by size and frame count (64x64 at 8 frames = 1 generation, 40 frames = 6), ~1-7 min per direction. "pro" (legacy, prefer v3 or pixminimax): custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction).
 	Mode CreateCharacterAnimationRequestMode `json:"mode,omitzero"`
-	// Animation template ID. Required for template mode. Available: `angry`, `attack`, `attack-back`, `attack-left`, `attack-right`, `backflip`, `bark`, `breathing-idle`, `cross-punch`, `crouched-walking`, ...
+	// Animation template ID: a template clip (skeleton-v3 by default). Available: `angry`, `attack`, `attack-back`, `attack-left`, `attack-right`, `backflip`, `bark`, `breathing-idle`, `cross-punch`, `crouched-walking`, ...
 	TemplateAnimationID AnimationTemplate `json:"template_animation_id,omitzero"`
 	// One of the website's template animations that run on `mode='pixminimax'` (the default here) or `mode='v3'`: the motion is written for each direction from the action, so leave `action_description` out. Every action with its frame count and engines: `walking` (Walking, 8 frames, v3 or pixminimax); `running` (Running, 8 frames, v3 or pixminimax); `full sprinting` (Full Sprint, 8 frames, v3 or pixminimax); `idle breathing` (Idle, 8 frames, pixminimax only); `punch` (Right Punch, 8 frames, pixminimax only); `left punch` (Left Punch, 8 frames, pixminimax only); `high kick` (High Kick, 8 frames, pixminimax only); `swoop kick` (Swoop Kick, 8 frames, pixminimax only); `two punch combo` (Two Punch Combo, 16 frames, pixminimax only); `uppercut` (Uppercut, 8 frames, pixminimax only). The frame count is the action's own (leave `frame_count` out). One job per direction (south by default), priced like a custom animation of that frame count on the character's canvas. Works on every character, four-legged ones included.
 	TemplateAction TemplateAction `json:"template_action,omitzero"`
@@ -1014,25 +1014,25 @@ type CreateCharacterAnimationRequest struct {
 	DirectionPrompts map[string]string `json:"direction_prompts,omitzero"`
 	// Number of animation frames. v3 mode: 4-16, even. pixminimax mode: a multiple of 4 from 4 to 40. skeleton-v3 with action_description: 3-15 (a later direction of the same animation keeps the animation's own count). Not used in other modes.
 	FrameCount int `json:"frame_count,omitzero"`
-	// Optional custom starting pose for the animation (`mode='v3'` or `mode='pixminimax'`). When omitted, the character's rotation image for the chosen direction is used as the start. Max 256x256. Requires exactly one direction (pass e.g. `directions=['south']`). Not compatible with `mode='template'` or `mode='pro'`.
+	// Optional custom starting pose for the animation (`mode='v3'` or `mode='pixminimax'`). When omitted, the character's rotation image for the chosen direction is used as the start. Max 256x256. Requires exactly one direction (pass e.g. `directions=['south']`). Not with a template clip or `mode='pro'`.
 	CustomStartFrame BaseImage `json:"custom_start_frame,omitzero"`
-	// Optional target pose to interpolate toward (`mode='v3'` or `mode='pixminimax'`). Providing this enables interpolation mode: the model animates between the start frame (rotation image or `custom_start_frame`) and this end frame. Dimensions must match the start frame. Requires exactly one direction. Not compatible with `mode='template'` or `mode='pro'`.
+	// Optional target pose to interpolate toward (`mode='v3'` or `mode='pixminimax'`). Providing this enables interpolation mode: the model animates between the start frame (rotation image or `custom_start_frame`) and this end frame. Dimensions must match the start frame. Requires exactly one direction. Not with a template clip or `mode='pro'`.
 	EndFrame BaseImage `json:"end_frame,omitzero"`
-	// Keep the reference frame as frame 0 of the stored animation (`mode='v3'` or `mode='pixminimax'`). Set `false` to store exactly `frame_count` generated frames — the reference start frame is stripped, so `frame_count=8` stores 8 frames instead of 9. Not compatible with `mode='template'` or `mode='pro'`.
+	// Keep the reference frame as frame 0 of the stored animation (`mode='v3'` or `mode='pixminimax'`). Set `false` to store exactly `frame_count` generated frames — the reference start frame is stripped, so `frame_count=8` stores 8 frames instead of 9. Not with a template clip or `mode='pro'`.
 	KeepFirstFrame *bool `json:"keep_first_frame,omitzero"`
 	// `mode='pixminimax'` only: what the character is, one noun phrase (e.g. 'a knight in silver plate armour'). Omit to have it read from the character's image.
 	SubjectDescription string `json:"subject_description,omitzero"`
 	// `mode='pixminimax'` only: the pose the first frame is in (e.g. 'standing upright with the sword lowered'). Omit to have it read from the image.
 	InitialPose string `json:"initial_pose,omitzero"`
-	// How closely to follow the text description (higher = more faithful). Template mode only.
+	// Legacy option; the current modes ignore it.
 	TextGuidanceScale float64 `json:"text_guidance_scale,omitzero"`
-	// Outline style (uses character's original if not specified). Template mode only.
+	// Legacy option; the current modes ignore it.
 	Outline Outline `json:"outline,omitzero"`
-	// Shading style (uses character's original if not specified). Template mode only.
+	// Legacy option; the current modes ignore it.
 	Shading Shading `json:"shading,omitzero"`
-	// Detail level (uses character's original if not specified). Template mode only.
+	// Legacy option; the current modes ignore it.
 	Detail Detail `json:"detail,omitzero"`
-	// List of directions to animate (south, north, east, west, etc.). Template mode: defaults to all character directions. Custom mode: defaults to south only.
+	// List of directions to animate (south, north, east, west, etc.). A template clip: defaults to all character directions. Custom mode: defaults to south only.
 	Directions CreateCharacterAnimationDirections `json:"directions,omitzero"`
 	// Generate in isometric view
 	Isometric bool `json:"isometric,omitzero"`
@@ -1048,11 +1048,10 @@ type CreateCharacterAnimationRequest struct {
 	EnhancePrompt bool `json:"enhance_prompt,omitzero"`
 }
 
-// Animation mode. "template": skeleton-based from template_animation_id (1 gen/direction; canvases over ~100px run in batches billed 1 each, up to one per clip frame at 256px). "skeleton-v3": the same template_animation_id on the character's own skeleton. Every frame is still redrawn, so small details can shift, but colours hold closer to the character than in template mode. 2-4 generations and ~2-3 min per direction, beta. Without template_animation_id, "skeleton-v3" animates action_description instead: the action is written into one 3D motion (3-15 frames, ~15 s before the jobs start) that every direction of the animation is drawn from, so directions added later with animation_group_id move the same way (humanoid and four-legged characters). "v3": custom animation from action_description with frame_count control. "pixminimax": custom animation from action_description on PixMiniMax (beta) — up to 40 frames at any size, priced by size and frame count (64x64 at 8 frames = 1 generation, 40 frames = 6), ~1-7 min per direction. "pro" (legacy, prefer v3 or pixminimax): custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction). Auto-detected: template if template_animation_id is provided, v3 otherwise.
+// Animation mode. "skeleton-v3" (default with template_animation_id): the clip on the character's own skeleton. Every frame is redrawn, so small details can shift, but colours hold close to the character. 2-4 generations (by the clip's length) and ~2-3 min per direction. Without template_animation_id, "skeleton-v3" animates action_description instead: the action is written into one 3D motion (3-15 frames, ~15 s before the jobs start) that every direction of the animation is drawn from, so directions added later with animation_group_id move the same way (humanoid and four-legged characters). "v3" (default without a template): custom animation from action_description with frame_count control. "pixminimax": custom animation from action_description on PixMiniMax (beta) — up to 40 frames at any size, priced by size and frame count (64x64 at 8 frames = 1 generation, 40 frames = 6), ~1-7 min per direction. "pro" (legacy, prefer v3 or pixminimax): custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction).
 type CreateCharacterAnimationRequestMode string
 
 const (
-	CreateCharacterAnimationRequestModeTemplate   CreateCharacterAnimationRequestMode = "template"
 	CreateCharacterAnimationRequestModeSkeletonV3 CreateCharacterAnimationRequestMode = "skeleton-v3"
 	CreateCharacterAnimationRequestModeV3         CreateCharacterAnimationRequestMode = "v3"
 	CreateCharacterAnimationRequestModePixminimax CreateCharacterAnimationRequestMode = "pixminimax"
@@ -1062,7 +1061,7 @@ const (
 // Valid indicates whether the value is a known member of the CreateCharacterAnimationRequestMode enum.
 func (e CreateCharacterAnimationRequestMode) Valid() bool {
 	switch e {
-	case CreateCharacterAnimationRequestModeTemplate, CreateCharacterAnimationRequestModeSkeletonV3, CreateCharacterAnimationRequestModeV3, CreateCharacterAnimationRequestModePixminimax, CreateCharacterAnimationRequestModePro:
+	case CreateCharacterAnimationRequestModeSkeletonV3, CreateCharacterAnimationRequestModeV3, CreateCharacterAnimationRequestModePixminimax, CreateCharacterAnimationRequestModePro:
 		return true
 	default:
 		return false
@@ -1083,7 +1082,7 @@ type CreateCharacterAnimationResponse struct {
 	EnhancedPrompt string `json:"enhanced_prompt,omitzero"`
 	// Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true.
 	EnhanceUsage *Usage `json:"enhance_usage,omitzero"`
-	// Set when directions were added to an animation with other frame_count or keep_first_frame values than it was made with: allowed, but its directions then differ in length.
+	// Set when directions were added to an animation with other frame_count or keep_first_frame values than it was made with: allowed, but its directions then differ in length. Also set when the request used a legacy option that will be removed.
 	Note string `json:"note,omitzero"`
 }
 
@@ -1347,7 +1346,7 @@ type CreateCharacterWith4DirectionsRequest struct {
 	// Force the use of colors from color_image
 	ForceColors bool `json:"force_colors,omitzero"`
 	// Character body proportions (preset or custom values). Only applies to humanoid characters.
-	Proportions CreateCharacterWithDirectionsProportions `json:"proportions,omitzero"`
+	Proportions CreateCharacterWith4DirectionsRequestProportions `json:"proportions,omitzero"`
 	// Template ID to use (e.g., 'mannequin' for humanoid, 'bear'/'cat'/'dog'/'horse'/'lion' for quadrupeds). Defaults to 'mannequin'.
 	TemplateID BodyTemplate `json:"template_id,omitzero"`
 	// Seed for reproducible generation
@@ -1359,61 +1358,17 @@ type CreateCharacterWith4DirectionsRequest struct {
 	OutputType string `json:"output_type,omitzero"`
 }
 
-// Request model for 8-directions character creation endpoint
-type CreateCharacterWith8DirectionsRequest struct {
-	// Description of the character or object to generate
-	Description string `json:"description"`
-	// Size of each rotation image
-	// Requested character size in pixels. Standard mode expands the generation canvas; Pro mode stores rotations on a shared square canvas at least max(width, height).
-	// Width: 16-128 px. Height: 16-128 px.
-	ImageSize ImageSize `json:"image_size"`
-	// Generation mode. "standard" uses template-based skeleton generation (1 generation). "pro" uses AI reference-based generation for higher quality (costs 10-25 generations depending on size). Pro mode ignores outline, shading, detail, proportions, and text_guidance_scale.
-	Mode CreateTilesetMode `json:"mode,omitzero"`
-	// Process asynchronously (always true - no synchronous processing yet)
-	AsyncMode bool `json:"async_mode,omitzero"`
-	// How closely to follow the text description (higher = more faithful)
-	TextGuidanceScale float64 `json:"text_guidance_scale,omitzero"`
-	// Outline style hint (soft guidance — the model may not follow exactly). Options: single color black outline, single color outline, selective outline, lineless
-	Outline Outline `json:"outline,omitzero"`
-	// Shading style hint (soft guidance — the model may not follow exactly). Options: flat shading, basic shading, medium shading, detailed shading
-	Shading Shading `json:"shading,omitzero"`
-	// Detail level hint (soft guidance — the model may not follow exactly). Options: low detail, medium detail, high detail
-	Detail Detail `json:"detail,omitzero"`
-	// Camera view: "low top-down", "high top-down" or "side". "oblique" is 4 directions only (create-character-with-4-directions).
-	// One of: low top-down, high top-down, side, oblique. Defaults to "low top-down".
-	View CameraView `json:"view,omitzero"`
-	// Generate in isometric view
-	Isometric bool `json:"isometric,omitzero"`
-	// Color palette reference image
-	ColorImage BaseImage `json:"color_image,omitzero"`
-	// Force the use of colors from color_image
-	ForceColors bool `json:"force_colors,omitzero"`
-	// Character body proportions (preset or custom values). Only applies to humanoid characters.
-	Proportions CreateCharacterWithDirectionsProportions `json:"proportions,omitzero"`
-	// Template ID to use. Must be one of: 'mannequin' (the only humanoid template), 'bear', 'cat', 'dog', 'horse', 'lion' (quadrupeds). Defaults to 'mannequin'. Note 'humanoid' is NOT a template id — it is only a value for the separate template_types filter, and passing it here fails with "Template not found".
-	TemplateID BodyTemplate `json:"template_id,omitzero"`
-	// Seed for reproducible generation
-	Seed *int `json:"seed,omitzero"`
-	// Optional reference images per direction. Allowed keys: 'south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west'. Missing directions are AI-generated; provided ones are used as-is. Each image's dimensions must match image_size. Bipedal templates require 'south' if any are provided; quadrupeds require both 'south' and 'east'.
-	// One of: south, south-east, east, north-east, north, north-west, west, south-west.
-	Directions map[string]BaseImage `json:"directions,omitzero"`
-	// Output format (always dict for external API)
-	OutputType string `json:"output_type,omitzero"`
-	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of all 8 directions (mode='pro' only) is one of them; max_colors (2-64) caps the colours of all 8 directions (mode='pro' only).
-	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
-}
-
 // Character body proportions (preset or custom values). Only applies to humanoid characters.
-// CreateCharacterWithDirectionsProportions is an untagged oneOf union: exactly one field is set after unmarshaling.
-type CreateCharacterWithDirectionsProportions struct {
+// CreateCharacterWith4DirectionsRequestProportions is an untagged oneOf union: exactly one field is set after unmarshaling.
+type CreateCharacterWith4DirectionsRequestProportions struct {
 	CharacterProportionsPreset *CharacterProportionsPreset
 	CharacterProportions       *CharacterProportions
 }
 
 // UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Its member type names the alternative, which then
 // decodes each further member as it is read. With type first, nothing is read twice. Null sets no alternative.
-func (v *CreateCharacterWithDirectionsProportions) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	*v = CreateCharacterWithDirectionsProportions{}
+func (v *CreateCharacterWith4DirectionsRequestProportions) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	*v = CreateCharacterWith4DirectionsRequestProportions{}
 
 	if dec.PeekKind() == 'n' {
 		_, err := dec.ReadToken()
@@ -1449,7 +1404,7 @@ func (v *CreateCharacterWithDirectionsProportions) UnmarshalJSONFrom(dec *jsonte
 
 // MarshalJSONTo implements [json.MarshalerTo]. It emits the first non-nil variant, with type first, as decoding wants it, and set to the variant's value, or null
 // where none is set.
-func (v *CreateCharacterWithDirectionsProportions) MarshalJSONTo(enc *jsontext.Encoder) error {
+func (v *CreateCharacterWith4DirectionsRequestProportions) MarshalJSONTo(enc *jsontext.Encoder) error {
 	var (
 		variant any
 		tag     string
@@ -1474,6 +1429,26 @@ func (v *CreateCharacterWithDirectionsProportions) MarshalJSONTo(enc *jsontext.E
 	}
 
 	return enc.WriteValue(out)
+}
+
+// Response model for 4-directions character creation (background job)
+type CreateCharacterWith4DirectionsResponse struct {
+	Usage *Usage `json:"usage,omitzero"`
+	// Background job ID for tracking generation progress
+	BackgroundJobID uuid.UUID `json:"background_job_id"`
+	// Character ID that will be created (available immediately)
+	CharacterID uuid.UUID `json:"character_id"`
+	// Set when the request used a legacy option that will be removed.
+	Note string `json:"note,omitzero"`
+	// Current job status (pending, processing, running, completed, failed)
+	Status JobStatus `json:"status,omitzero"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *CreateCharacterWith4DirectionsResponse) unknownEnum() bool {
+	return v.Usage != nil && v.Usage.unknownEnum() ||
+		v.Status != "" && !v.Status.Valid()
 }
 
 // Request model for image generation endpoint
@@ -3369,8 +3344,16 @@ type GenerateImageRequest struct {
 
 // Reference image with size and optional description.
 //
-// Images larger than 1024x1024 will be downscaled. Non-square images will be
-// padded to square with transparent pixels before processing.
+// As a `reference_images` entry: images larger than 1024x1024 are downscaled and
+// non-square ones padded to square with transparent pixels before processing
+// (`pad_and_resize_reference_image`).
+//
+// NOT as `style_image`, which shares this class and none of that handling: the
+// style image is passed through at its own size and only padded — centred on a
+// transparent square of the OUTPUT's longer side — when it is smaller than the
+// output (`generate_image_new.py`, the `original_frame_size` block). Nothing
+// downscales it. Reading this docstring as one rule for both published a size
+// limit for style images that does not exist (2026-12-13).
 type GenerateImageV2ReferenceImage struct {
 	// Reference image as base64 PNG/JPEG
 	Image BaseImage `json:"image"`

@@ -118,17 +118,6 @@ func NewImageSizeForCreateCharacterWith4Directions(width, height int) (ImageSize
 	return ImageSize{Width: width, Height: height}, nil
 }
 
-// NewImageSizeForCreateCharacterWith8Directions returns the size for CreateCharacterWith8DirectionsRequest.ImageSize, if it is one the request accepts.
-func NewImageSizeForCreateCharacterWith8Directions(width, height int) (ImageSize, error) {
-	if width < 16 || width > 128 {
-		return ImageSize{}, fmt.Errorf("width must be 16 to 128 pixels, got %d", width)
-	}
-	if height < 16 || height > 128 {
-		return ImageSize{}, fmt.Errorf("height must be 16 to 128 pixels, got %d", height)
-	}
-	return ImageSize{Width: width, Height: height}, nil
-}
-
 // NewImageSizeForCreateImageBitforge returns the size for CreateImageBitforgeRequest.ImageSize, if it is one the request accepts.
 func NewImageSizeForCreateImageBitforge(width, height int) (ImageSize, error) {
 	if width < 16 || width > 200 {

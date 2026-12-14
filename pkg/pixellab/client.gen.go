@@ -1365,7 +1365,7 @@ func (c *Client) CreateCharacterPro(ctx context.Context, body CreateCharacterPro
 // Animate an existing character (background processing).
 //
 // Modes:
-// - **template**: Provide template_animation_id for skeleton-based animation (1 gen/direction; canvases over ~100px bill per batch, up to one per clip frame at 256px).
+// - **skeleton-v3** (default with template_animation_id): the template clip on the character's own skeleton (2-4 gen/direction).
 // - **v3** (default when no template): Custom animation from action text. Supports frame_count (4-16). One job per direction.
 // - **pixminimax**: Custom animation from action text on PixMiniMax (beta). frame_count multiples of 4 up to 40. One job per direction.
 // - **pro** (legacy, prefer v3 or pixminimax): Custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction).
@@ -1466,15 +1466,6 @@ func (c *Client) CreateCharacterAnimation(ctx context.Context, body CreateCharac
 // - Each direction creates a separate background job
 // - Returns list of job IDs (one per direction)
 //
-// **AI Freedom Parameter:**
-// - ai_freedom controls how closely the AI follows the template (0=strict, 1000=creative)
-// - Lower values produce more consistent animations
-// - Higher values allow more creative variations
-//
-// **Style Settings:**
-// - Uses the same style settings (outline, shading, detail) as the original character by default
-// - Can override individual style settings in the request
-//
 // **Frame Count:**
 // - Determined by the animation template (not configurable in request)
 // - Typically 4-6 frames for most animations
@@ -1484,9 +1475,8 @@ func (c *Client) CreateCharacterAnimation(ctx context.Context, body CreateCharac
 // - All frames have consistent dimensions
 // - Stored in organized folder structure
 //
-// **Pricing:**
-// - Template mode: 1 generation per direction; canvases over ~100px run in batches billed 1 each (up to 3 at 128px, 5 at 180px, one per clip frame at 256px)
-// - Custom mode: 10-25 generations per direction (depending on character size)
+// **Template clips (`template_animation_id`, skeleton v3 by default):**
+// - Drawn on the character's own skeleton, 2-4 generations per direction by the clip's length (3 frames = 2, 4-14 = 3, 15 = 4), ~2-3 min each
 //
 // **V3 Mode (default when no template):**
 // Custom animation. Provide `action_description` and optionally `frame_count` (4-16, default 8).
@@ -1676,6 +1666,9 @@ func (c *Client) CreateCharacterState(ctx context.Context, body CreateCharacterS
 
 // Generate a character or object facing 4 cardinal directions (south, west, east, north).
 //
+// **For the oblique view** (`view="oblique"`), which only this endpoint draws. For other views use
+// `/create-character-v3`: clearly more detailed characters, in 8 directions.
+//
 // This endpoint creates 4 separate rotation images plus a combined spritesheet in a 4x1 layout.
 // Perfect for game development where you need character sprites facing all directions.
 //
@@ -1745,10 +1738,8 @@ func (c *Client) CreateCharacterState(ctx context.Context, body CreateCharacterS
 // )
 // ```
 //
-// Returns: Response model for 4-directions character creation (background job)
-//
 //	POST /create-character-with-4-directions
-func (c *Client) CreateCharacterWith4Directions(ctx context.Context, body CreateCharacterWith4DirectionsRequest) (*CharacterJobResponse, error) {
+func (c *Client) CreateCharacterWith4Directions(ctx context.Context, body CreateCharacterWith4DirectionsRequest) (*CreateCharacterWith4DirectionsResponse, error) {
 	u := c.baseURL.JoinPath("create-character-with-4-directions")
 	pr, pw := io.Pipe()
 	req := (&http.Request{
@@ -1781,7 +1772,7 @@ func (c *Client) CreateCharacterWith4Directions(ctx context.Context, body Create
 		// Successfully generated 4-rotation images
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
-			var out CharacterJobResponse
+			var out CreateCharacterWith4DirectionsResponse
 			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
@@ -1804,170 +1795,6 @@ func (c *Client) CreateCharacterWith4Directions(ctx context.Context, body Create
 		// Insufficient credits
 		// Too many requests
 		return nil, fmt.Errorf("CreateCharacterWith4Directions: status %s", rsp.Status)
-	case http.StatusUnprocessableEntity:
-		// Validation error
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out HTTPValidationError
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			return nil, api.NewErrCustom(rsp, &out)
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	default:
-		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
-	}
-}
-
-// Generate a character or object facing 8 directions (all cardinal and diagonal directions).
-//
-// This endpoint creates 8 rotation images in a dictionary format for easy access by direction name.
-// Perfect for detailed movement systems in games where smooth directional changes are important.
-//
-// **Two Generation Modes:**
-// - **standard** (default): Template-based skeleton generation. Costs 1 generation. Uses all style parameters.
-// - **pro**: AI reference-based generation for higher quality. Costs 10-25 generations depending on size. Ignores outline, shading, detail, proportions, and text_guidance_scale.
-//
-// **The 8 Directions:**
-// - south (facing down)
-// - south-east (diagonal down-right)
-// - east (facing right)
-// - north-east (diagonal up-right)
-// - north (facing up)
-// - north-west (diagonal up-left)
-// - west (facing left)
-// - south-west (diagonal down-left)
-//
-// **Key Features:**
-// - Fixed 8-rotation layout in clockwise order starting from south
-// - Returns dictionary of images by direction name
-// - Style customization (outline, shading, detail) - standard mode only
-// - Color palette support
-// - Character proportions customization - standard mode only
-// - Optional reference images per direction (standard mode only)
-// - Optimized for games requiring smooth directional movement
-//
-// **Reference Images (optional `directions` field, standard mode only):**
-//   - Provide existing sprites for some or all of the 8 directions.
-//   - Missing directions are AI-generated; provided ones are used as-is (frozen).
-//   - Each image's dimensions must match `image_size` exactly (else 422).
-//   - 'south' is required when any reference is provided (bipedal). Quadruped templates
-//     (bear/cat/dog/horse/lion) additionally require 'east'.
-//   - When provided, `proportions` / bone scaling is ignored — the reference images
-//     drive the pose.
-//
-// Using the Python client:
-// ```python
-// import pixellab
-//
-// client = pixellab.Client(secret="YOUR_API_TOKEN")
-//
-// # Standard mode (default)
-// response = client.create_character_with_8_directions(
-//
-//	description="futuristic robot warrior",
-//	image_size=dict(width=96, height=96),
-//	view="low top-down",
-//	proportions=dict(type="preset", name="heroic")
-//
-// )
-//
-// # Pro mode (higher quality, costs more)
-// response = client.create_character_with_8_directions(
-//
-//	description="futuristic robot warrior",
-//	image_size=dict(width=48, height=48),
-//	view="low top-down",
-//	mode="pro"
-//
-// )
-//
-// # Provide existing sprites for some directions; generate the rest (standard only)
-// import base64
-// def to_b64(path):
-//
-//	return base64.b64encode(open(path, "rb").read()).decode()
-//
-// response = client.create_character_with_8_directions(
-//
-//	description="brave knight",
-//	image_size=dict(width=32, height=32),
-//	directions={
-//	    "south": {"base64": to_b64("knight_south.png")},
-//	    "east":  {"base64": to_b64("knight_east.png")},
-//	},
-//
-// )
-//
-// # Access individual images by direction
-// south_facing = response.images["south"]
-// east_facing = response.images["east"]
-// ```
-//
-// Returns: Response model for 8-directions character creation (background job)
-//
-//	POST /create-character-with-8-directions
-func (c *Client) CreateCharacterWith8Directions(ctx context.Context, body CreateCharacterWith8DirectionsRequest) (*CharacterJobResponse, error) {
-	u := c.baseURL.JoinPath("create-character-with-8-directions")
-	pr, pw := io.Pipe()
-	req := (&http.Request{
-		Header: http.Header{
-			"Authorization": []string{c.bearer},
-			"User-Agent":    []string{c.userAgent},
-			"Content-Type":  []string{"application/json"},
-		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
-	}).WithContext(ctx)
-
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
-	defer pr.Close()
-
-	rsp, ia, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer rsp.Body.Close()
-
-	switch rsp.StatusCode {
-	case http.StatusOK:
-		// Successfully generated 8-rotation images
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out CharacterJobResponse
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			// a value of an enum the specification does not list decodes, but is news
-			if ia != nil && out.unknownEnum() {
-				if err := c.keep(ia); err != nil {
-					return nil, fmt.Errorf("recording the call: %w", err)
-				}
-			}
-
-			return &out, nil
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	case http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusTooManyRequests:
-		// Invalid API token
-		// Insufficient credits
-		// Too many requests
-		return nil, fmt.Errorf("CreateCharacterWith8Directions: status %s", rsp.Status)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
