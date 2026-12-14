@@ -10,16 +10,16 @@ tool (
 )
 
 require (
-	github.com/MarkRosemaker/cassette v0.0.0-20261210170607-c10ce15d87f0
+	github.com/MarkRosemaker/cassette v0.0.0-20261214121153-2398f13c98b2
 	github.com/MarkRosemaker/jsonutil v0.0.0-20261210170349-2d6fd6a9fd8c
 	github.com/MarkRosemaker/openapi v0.0.0-20261210170657-644b4cf27455
-	github.com/MarkRosemaker/openapi-codegen v0.0.0-20261212204139-18fbbd99c573
-	github.com/MarkRosemaker/openapi-compress v0.0.0-20261210184123-d991c0b20066
+	github.com/MarkRosemaker/openapi-codegen v0.0.0-20261214142137-8e1f05b241fe
+	github.com/MarkRosemaker/openapi-compress v0.0.0-20261214141940-64e78d2d3e48
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261210171053-406a6d10fc1c
-	github.com/MarkRosemaker/openapi-enrich v0.0.0-20261210184038-dfd9f8692d0d
+	github.com/MarkRosemaker/openapi-enrich v0.0.0-20261214141901-6417007555ed
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261210171054-8fdaf07918c9
 	github.com/ettle/strcase v0.2.0
-	github.com/go-api-libs/api v0.0.0-20261210170812-cb573007f9a4
+	github.com/go-api-libs/api v0.0.0-20261214141721-2db3f4790beb
 	golang.org/x/sync v0.25.0
 )
 

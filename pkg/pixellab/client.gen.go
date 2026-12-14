@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"os"
@@ -15726,11 +15727,12 @@ func (c *Client) GetBalance(ctx context.Context) (*GetBalanceResponse, error) {
 func (c *Client) CreateUpload(ctx context.Context, body UploadRequest) (*UploadedImage, error) {
 	u := c.baseURL.JoinPath("uploads")
 	pr, pw := io.Pipe()
+	form := multipart.NewWriter(pw)
 	req := (&http.Request{
 		Header: http.Header{
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
-			"Content-Type":  []string{"multipart/form-data"},
+			"Content-Type":  []string{form.FormDataContentType()},
 		},
 		Host:          u.Host,
 		Method:        http.MethodPost,
@@ -15742,7 +15744,7 @@ func (c *Client) CreateUpload(ctx context.Context, body UploadRequest) (*Uploade
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(writeCreateUploadForm(form, body)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -15787,6 +15789,15 @@ func (c *Client) CreateUpload(ctx context.Context, body UploadRequest) (*Uploade
 	}
 }
 
+// writeCreateUploadForm writes body, the form CreateUpload sends, to form, each member set a part, and closes it.
+func writeCreateUploadForm(form *multipart.Writer, body UploadRequest) error {
+	if err := form.WriteField("file", body.File); err != nil {
+		return err
+	}
+
+	return form.Close()
+}
+
 // Same upload, authorised by the URL instead of a bearer token.
 //
 // For agents that hold an MCP connection but cannot read its token: the MCP
@@ -15797,11 +15808,12 @@ func (c *Client) CreateUpload(ctx context.Context, body UploadRequest) (*Uploade
 func (c *Client) UploadWithTicket(ctx context.Context, ticket string, body UploadRequest) (*UploadedImage, error) {
 	u := c.baseURL.JoinPath("uploads", escapePathSegment(ticket))
 	pr, pw := io.Pipe()
+	form := multipart.NewWriter(pw)
 	req := (&http.Request{
 		Header: http.Header{
 			"Authorization": []string{c.bearer},
 			"User-Agent":    []string{c.userAgent},
-			"Content-Type":  []string{"multipart/form-data"},
+			"Content-Type":  []string{form.FormDataContentType()},
 		},
 		Host:          u.Host,
 		Method:        http.MethodPost,
@@ -15813,7 +15825,7 @@ func (c *Client) UploadWithTicket(ctx context.Context, ticket string, body Uploa
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(writeUploadWithTicketForm(form, body)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -15856,6 +15868,15 @@ func (c *Client) UploadWithTicket(ctx context.Context, ticket string, body Uploa
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
+}
+
+// writeUploadWithTicketForm writes body, the form UploadWithTicket sends, to form, each member set a part, and closes it.
+func writeUploadWithTicketForm(form *multipart.Writer, body UploadRequest) error {
+	if err := form.WriteField("file", body.File); err != nil {
+		return err
+	}
+
+	return form.Close()
 }
 
 // Returns a curated index of the API for Large Language Models (LLMs),
