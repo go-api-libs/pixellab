@@ -68,7 +68,6 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 - [`POST /animate-character`](https://api.pixellab.ai/v2/redoc#operation/create_character_animation_animate_character_post): Animate character
 - [`POST /create-character-state`](https://api.pixellab.ai/v2/redoc#operation/create_character_state_create_character_state_post): Create a state of an existing character
 - [`POST /create-character-with-4-directions`](https://api.pixellab.ai/v2/redoc#operation/create_character_with_4_directions_create_character_with_4_directions_post): Create character with 4 directions
-- [`POST /create-character-with-8-directions`](https://api.pixellab.ai/v2/redoc#operation/create_character_with_8_directions_create_character_with_8_directions_post): Create character with 8 directions
 - [`POST /create-character-pro-flash`](https://api.pixellab.ai/v2/redoc#operation/create_character_pro_flash): Create character (Pro Flash)
 
 #### Character Library
