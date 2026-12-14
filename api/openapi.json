@@ -405,7 +405,7 @@
           "Character Creation"
         ],
         "summary": "Create Character Animation",
-        "description": "Animate an existing character (background processing).\n\nModes:\n- **template**: Provide template_animation_id for skeleton-based animation (1 gen/direction; canvases over ~100px bill per batch, up to one per clip frame at 256px).\n- **v3** (default when no template): Custom animation from action text. Supports frame_count (4-16). One job per direction.\n- **pixminimax**: Custom animation from action text on PixMiniMax (beta). frame_count multiples of 4 up to 40. One job per direction.\n- **pro** (legacy, prefer v3 or pixminimax): Custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction).",
+        "description": "Animate an existing character (background processing).\n\nModes:\n- **skeleton-v3** (default with template_animation_id): the template clip on the character's own skeleton (2-4 gen/direction).\n- **v3** (default when no template): Custom animation from action text. Supports frame_count (4-16). One job per direction.\n- **pixminimax**: Custom animation from action text on PixMiniMax (beta). frame_count multiples of 4 up to 40. One job per direction.\n- **pro** (legacy, prefer v3 or pixminimax): Custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction).",
         "operationId": "CreateCharacterAnimation",
         "requestBody": {
           "$ref": "#/components/requestBodies/CreateCharacterAnimation"
@@ -431,7 +431,7 @@
           "Character Creation"
         ],
         "summary": "Animate character",
-        "description": "Animate an existing character with multiple frames showing movement or action.\n\nThis endpoint creates animation sequences for characters that were previously created using\nthe create-character-with-4-directions or create-character-with-8-directions endpoints.\n\n**Key Features:**\n- Animate existing characters by character_id\n- Support for multiple directions (or all character directions)\n- Flexible frame count (2-12 frames)\n- Template-based animations for consistent motion\n- Asynchronous processing for multiple directions\n- Automatic storage and organization\n\n**Character Requirements:**\n- Character must exist and belong to the authenticated user\n- Character must have been created with 4 or 8 directions\n- Animation will use the same template and settings as the character\n\n**Direction Handling:**\n- Multiple directions per request (specify via directions field)\n- If directions field is None/empty, animates all available directions\n- Each direction creates a separate background job\n- Returns list of job IDs (one per direction)\n\n**AI Freedom Parameter:**\n- ai_freedom controls how closely the AI follows the template (0=strict, 1000=creative)\n- Lower values produce more consistent animations\n- Higher values allow more creative variations\n\n**Style Settings:**\n- Uses the same style settings (outline, shading, detail) as the original character by default\n- Can override individual style settings in the request\n\n**Frame Count:**\n- Determined by the animation template (not configurable in request)\n- Typically 4-6 frames for most animations\n\n**Image Size:**\n- Uses the same image size as the original character\n- All frames have consistent dimensions\n- Stored in organized folder structure\n\n**Pricing:**\n- Template mode: 1 generation per direction; canvases over ~100px run in batches billed 1 each (up to 3 at 128px, 5 at 180px, one per clip frame at 256px)\n- Custom mode: 10-25 generations per direction (depending on character size)\n\n**V3 Mode (default when no template):**\nCustom animation. Provide `action_description` and optionally `frame_count` (4-16, default 8).\n- One job per direction, directions independent\n- Directions default to south only if not specified\n- Best for: single-direction animations, frame count control\n\n**PixMiniMax Mode (beta):**\nCustom animation on PixMiniMax. Set `mode=\"pixminimax\"` with `action_description`.\n- `frame_count` a multiple of 4, up to 40, at any size up to 256x256\n- Priced by size and frame count: 64x64 at 4 / 8 / 16 / 40 frames = 1 / 1 / 2 / 6 generations per direction\n- Optional `subject_description` / `initial_pose` describe the first frame; left out, they are read from the image\n- Same custom keyframes, `keep_first_frame` and `enhance_prompt` as v3; one job per direction, ~1-7 min each\n- `direction_prompts` (v3 too): one prompt per direction, all eight, as the website's per-direction enhancement writes them\n\n**Template actions (website \"Powered by V3\" tiles):**\nSet `template_action` (e.g. `\"walking\"`, `\"punch\"`) instead of `action_description`: the motion is written for each direction from the action, on `mode=\"pixminimax\"` (default) or `mode=\"v3\"` (walking, running and full sprinting only). Frame count is the action's own. The valid actions are the `template_action` enum.\n\n**Skeleton v3 motion sliders:**\n`motion_adjustments` (`arm_swing`, `stride`, `posture`, `leg_extension`) with `mode=\"skeleton-v3\"` and `template_animation_id`, same names and ranges as the website's Motion settings.\n\n**Pro Mode (legacy, prefer v3 or PixMiniMax):**\nCustom animation with sequential direction generation. Set `mode=\"pro\"` with `action_description`.\n- Generates directions one-by-one, using completed sides as reference\n- 10-25 generations per direction depending on character size\n- Directions default to south only if not specified",
+        "description": "Animate an existing character with multiple frames showing movement or action.\n\nThis endpoint creates animation sequences for characters that were previously created using\nthe create-character-with-4-directions or create-character-with-8-directions endpoints.\n\n**Key Features:**\n- Animate existing characters by character_id\n- Support for multiple directions (or all character directions)\n- Flexible frame count (2-12 frames)\n- Template-based animations for consistent motion\n- Asynchronous processing for multiple directions\n- Automatic storage and organization\n\n**Character Requirements:**\n- Character must exist and belong to the authenticated user\n- Character must have been created with 4 or 8 directions\n- Animation will use the same template and settings as the character\n\n**Direction Handling:**\n- Multiple directions per request (specify via directions field)\n- If directions field is None/empty, animates all available directions\n- Each direction creates a separate background job\n- Returns list of job IDs (one per direction)\n\n**Frame Count:**\n- Determined by the animation template (not configurable in request)\n- Typically 4-6 frames for most animations\n\n**Image Size:**\n- Uses the same image size as the original character\n- All frames have consistent dimensions\n- Stored in organized folder structure\n\n**Template clips (`template_animation_id`, skeleton v3 by default):**\n- Drawn on the character's own skeleton, 2-4 generations per direction by the clip's length (3 frames = 2, 4-14 = 3, 15 = 4), ~2-3 min each\n\n**V3 Mode (default when no template):**\nCustom animation. Provide `action_description` and optionally `frame_count` (4-16, default 8).\n- One job per direction, directions independent\n- Directions default to south only if not specified\n- Best for: single-direction animations, frame count control\n\n**PixMiniMax Mode (beta):**\nCustom animation on PixMiniMax. Set `mode=\"pixminimax\"` with `action_description`.\n- `frame_count` a multiple of 4, up to 40, at any size up to 256x256\n- Priced by size and frame count: 64x64 at 4 / 8 / 16 / 40 frames = 1 / 1 / 2 / 6 generations per direction\n- Optional `subject_description` / `initial_pose` describe the first frame; left out, they are read from the image\n- Same custom keyframes, `keep_first_frame` and `enhance_prompt` as v3; one job per direction, ~1-7 min each\n- `direction_prompts` (v3 too): one prompt per direction, all eight, as the website's per-direction enhancement writes them\n\n**Template actions (website \"Powered by V3\" tiles):**\nSet `template_action` (e.g. `\"walking\"`, `\"punch\"`) instead of `action_description`: the motion is written for each direction from the action, on `mode=\"pixminimax\"` (default) or `mode=\"v3\"` (walking, running and full sprinting only). Frame count is the action's own. The valid actions are the `template_action` enum.\n\n**Skeleton v3 motion sliders:**\n`motion_adjustments` (`arm_swing`, `stride`, `posture`, `leg_extension`) with `mode=\"skeleton-v3\"` and `template_animation_id`, same names and ranges as the website's Motion settings.\n\n**Pro Mode (legacy, prefer v3 or PixMiniMax):**\nCustom animation with sequential direction generation. Set `mode=\"pro\"` with `action_description`.\n- Generates directions one-by-one, using completed sides as reference\n- 10-25 generations per direction depending on character size\n- Directions default to south only if not specified",
         "operationId": "AnimateCharacter",
         "requestBody": {
           "$ref": "#/components/requestBodies/AnimateCharacter"
@@ -513,7 +513,7 @@
           "Character Creation"
         ],
         "summary": "Create character with 4 directions",
-        "description": "Generate a character or object facing 4 cardinal directions (south, west, east, north).\n\nThis endpoint creates 4 separate rotation images plus a combined spritesheet in a 4x1 layout.\nPerfect for game development where you need character sprites facing all directions.\n\n**Key Features:**\n- Fixed 4-rotation layout (south, west, east, north)\n- Individual rotation images + combined spritesheet\n- Style customization (outline, shading, detail)\n- Color palette support\n- Character proportions customization\n- Optional reference images per direction (upload some or all)\n- Optimized for game sprites and character assets\n\n**Character Proportions:**\n- Use preset proportions: chibi, cartoon, stylized, realistic_male, realistic_female, heroic\n- Or customize individual body proportions: head size, arm/leg length, shoulder/hip width\n- All characters use the advanced mannequin template with bone scaling\n\n**Reference Images (optional `directions` field):**\n- Provide existing sprites for some or all of south/east/north/west.\n- Missing directions are AI-generated; provided ones are used as-is (frozen).\n- Each image's dimensions must match `image_size` exactly (else 422).\n- 'south' is required when any reference is provided (bipedal). Quadruped templates\n  (bear/cat/dog/horse/lion) additionally require 'east'. Oblique view requires all\n  4 cardinals.\n- When provided, `proportions` / bone scaling is ignored — the reference images\n  drive the pose.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Example: With preset proportions\nresponse = client.generate_4_rotations(\n    description=\"futuristic robot warrior\",\n    image_size=dict(width=96, height=96),\n    view=\"low_top_down\",\n    proportions=dict(\n        type=\"preset\",\n        name=\"heroic\"\n    )\n)\n\n# Access individual images by direction\nsouth_facing = response.images[\"south\"]\nwest_facing = response.images[\"west\"]\neast_facing = response.images[\"east\"]\nnorth_facing = response.images[\"north\"]\n\n# Example: Provide existing sprites for some directions; generate the rest\nimport base64\ndef to_b64(path):\n    return base64.b64encode(open(path, \"rb\").read()).decode()\n\nresponse = client.generate_4_rotations(\n    description=\"brave knight\",\n    image_size=dict(width=32, height=32),\n    directions={\n        \"south\": {\"base64\": to_b64(\"knight_south.png\")},\n    },\n)\n```",
+        "description": "Generate a character or object facing 4 cardinal directions (south, west, east, north).\n\n**For the oblique view** (`view=\"oblique\"`), which only this endpoint draws. For other views use\n`/create-character-v3`: clearly more detailed characters, in 8 directions.\n\nThis endpoint creates 4 separate rotation images plus a combined spritesheet in a 4x1 layout.\nPerfect for game development where you need character sprites facing all directions.\n\n**Key Features:**\n- Fixed 4-rotation layout (south, west, east, north)\n- Individual rotation images + combined spritesheet\n- Style customization (outline, shading, detail)\n- Color palette support\n- Character proportions customization\n- Optional reference images per direction (upload some or all)\n- Optimized for game sprites and character assets\n\n**Character Proportions:**\n- Use preset proportions: chibi, cartoon, stylized, realistic_male, realistic_female, heroic\n- Or customize individual body proportions: head size, arm/leg length, shoulder/hip width\n- All characters use the advanced mannequin template with bone scaling\n\n**Reference Images (optional `directions` field):**\n- Provide existing sprites for some or all of south/east/north/west.\n- Missing directions are AI-generated; provided ones are used as-is (frozen).\n- Each image's dimensions must match `image_size` exactly (else 422).\n- 'south' is required when any reference is provided (bipedal). Quadruped templates\n  (bear/cat/dog/horse/lion) additionally require 'east'. Oblique view requires all\n  4 cardinals.\n- When provided, `proportions` / bone scaling is ignored — the reference images\n  drive the pose.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Example: With preset proportions\nresponse = client.generate_4_rotations(\n    description=\"futuristic robot warrior\",\n    image_size=dict(width=96, height=96),\n    view=\"low_top_down\",\n    proportions=dict(\n        type=\"preset\",\n        name=\"heroic\"\n    )\n)\n\n# Access individual images by direction\nsouth_facing = response.images[\"south\"]\nwest_facing = response.images[\"west\"]\neast_facing = response.images[\"east\"]\nnorth_facing = response.images[\"north\"]\n\n# Example: Provide existing sprites for some directions; generate the rest\nimport base64\ndef to_b64(path):\n    return base64.b64encode(open(path, \"rb\").read()).decode()\n\nresponse = client.generate_4_rotations(\n    description=\"brave knight\",\n    image_size=dict(width=32, height=32),\n    directions={\n        \"south\": {\"base64\": to_b64(\"knight_south.png\")},\n    },\n)\n```",
         "operationId": "CreateCharacterWith4Directions",
         "requestBody": {
           "$ref": "#/components/requestBodies/CreateCharacterWith4Directions"
@@ -533,41 +533,6 @@
           },
           "429": {
             "$ref": "#/components/responses/CreateCharacterWith4DirectionsTooManyRequests"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/create-character-with-8-directions": {
-      "post": {
-        "tags": [
-          "Character Creation"
-        ],
-        "summary": "Create character with 8 directions",
-        "description": "Generate a character or object facing 8 directions (all cardinal and diagonal directions).\n\nThis endpoint creates 8 rotation images in a dictionary format for easy access by direction name.\nPerfect for detailed movement systems in games where smooth directional changes are important.\n\n**Two Generation Modes:**\n- **standard** (default): Template-based skeleton generation. Costs 1 generation. Uses all style parameters.\n- **pro**: AI reference-based generation for higher quality. Costs 10-25 generations depending on size. Ignores outline, shading, detail, proportions, and text_guidance_scale.\n\n**The 8 Directions:**\n- south (facing down)\n- south-east (diagonal down-right)\n- east (facing right)\n- north-east (diagonal up-right)\n- north (facing up)\n- north-west (diagonal up-left)\n- west (facing left)\n- south-west (diagonal down-left)\n\n**Key Features:**\n- Fixed 8-rotation layout in clockwise order starting from south\n- Returns dictionary of images by direction name\n- Style customization (outline, shading, detail) - standard mode only\n- Color palette support\n- Character proportions customization - standard mode only\n- Optional reference images per direction (standard mode only)\n- Optimized for games requiring smooth directional movement\n\n**Reference Images (optional `directions` field, standard mode only):**\n- Provide existing sprites for some or all of the 8 directions.\n- Missing directions are AI-generated; provided ones are used as-is (frozen).\n- Each image's dimensions must match `image_size` exactly (else 422).\n- 'south' is required when any reference is provided (bipedal). Quadruped templates\n  (bear/cat/dog/horse/lion) additionally require 'east'.\n- When provided, `proportions` / bone scaling is ignored — the reference images\n  drive the pose.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Standard mode (default)\nresponse = client.create_character_with_8_directions(\n    description=\"futuristic robot warrior\",\n    image_size=dict(width=96, height=96),\n    view=\"low top-down\",\n    proportions=dict(type=\"preset\", name=\"heroic\")\n)\n\n# Pro mode (higher quality, costs more)\nresponse = client.create_character_with_8_directions(\n    description=\"futuristic robot warrior\",\n    image_size=dict(width=48, height=48),\n    view=\"low top-down\",\n    mode=\"pro\"\n)\n\n# Provide existing sprites for some directions; generate the rest (standard only)\nimport base64\ndef to_b64(path):\n    return base64.b64encode(open(path, \"rb\").read()).decode()\n\nresponse = client.create_character_with_8_directions(\n    description=\"brave knight\",\n    image_size=dict(width=32, height=32),\n    directions={\n        \"south\": {\"base64\": to_b64(\"knight_south.png\")},\n        \"east\":  {\"base64\": to_b64(\"knight_east.png\")},\n    },\n)\n\n# Access individual images by direction\nsouth_facing = response.images[\"south\"]\neast_facing = response.images[\"east\"]\n```",
-        "operationId": "CreateCharacterWith8Directions",
-        "requestBody": {
-          "$ref": "#/components/requestBodies/CreateCharacterWith8Directions"
-        },
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/CreateCharacterWith8DirectionsOk"
-          },
-          "401": {
-            "$ref": "#/components/responses/CreateCharacterWith8DirectionsUnauthorized"
-          },
-          "402": {
-            "$ref": "#/components/responses/CreateCharacterWith8DirectionsPaymentRequired"
-          },
-          "422": {
-            "$ref": "#/components/responses/CreateCharacterWith8DirectionsUnprocessableEntity"
-          },
-          "429": {
-            "$ref": "#/components/responses/CreateCharacterWith8DirectionsTooManyRequests"
           }
         },
         "security": [
@@ -8396,7 +8361,7 @@
           },
           "action_description": {
             "title": "Action Description",
-            "description": "Action description (e.g., 'walking', 'running', 'jumping'). Required for custom mode (when template_animation_id is omitted). For template mode, defaults to a description based on the template.",
+            "description": "Action description (e.g., 'walking', 'running', 'jumping'). Required for custom mode (when template_animation_id is omitted). For a template clip, defaults to a description based on the template.",
             "anyOf": [
               {
                 "type": "string",
@@ -8423,7 +8388,7 @@
           },
           "mode": {
             "title": "Mode",
-            "description": "Animation mode. \"template\": skeleton-based from template_animation_id (1 gen/direction; canvases over ~100px run in batches billed 1 each, up to one per clip frame at 256px). \"skeleton-v3\": the same template_animation_id on the character's own skeleton. Every frame is still redrawn, so small details can shift, but colours hold closer to the character than in template mode. 2-4 generations and ~2-3 min per direction, beta. Without template_animation_id, \"skeleton-v3\" animates action_description instead: the action is written into one 3D motion (3-15 frames, ~15 s before the jobs start) that every direction of the animation is drawn from, so directions added later with animation_group_id move the same way (humanoid and four-legged characters). \"v3\": custom animation from action_description with frame_count control. \"pixminimax\": custom animation from action_description on PixMiniMax (beta) — up to 40 frames at any size, priced by size and frame count (64x64 at 8 frames = 1 generation, 40 frames = 6), ~1-7 min per direction. \"pro\" (legacy, prefer v3 or pixminimax): custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction). Auto-detected: template if template_animation_id is provided, v3 otherwise.",
+            "description": "Animation mode. \"skeleton-v3\" (default with template_animation_id): the clip on the character's own skeleton. Every frame is redrawn, so small details can shift, but colours hold close to the character. 2-4 generations (by the clip's length) and ~2-3 min per direction. Without template_animation_id, \"skeleton-v3\" animates action_description instead: the action is written into one 3D motion (3-15 frames, ~15 s before the jobs start) that every direction of the animation is drawn from, so directions added later with animation_group_id move the same way (humanoid and four-legged characters). \"v3\" (default without a template): custom animation from action_description with frame_count control. \"pixminimax\": custom animation from action_description on PixMiniMax (beta) — up to 40 frames at any size, priced by size and frame count (64x64 at 8 frames = 1 generation, 40 frames = 6), ~1-7 min per direction. \"pro\" (legacy, prefer v3 or pixminimax): custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction).",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CreateCharacterAnimationRequestMode"
@@ -8435,10 +8400,10 @@
           },
           "template_animation_id": {
             "title": "Template Animation Id",
-            "description": "Animation template ID. Required for template mode. Available: `angry`, `attack`, `attack-back`, `attack-left`, `attack-right`, `backflip`, `bark`, `breathing-idle`, `cross-punch`, `crouched-walking`, ...",
+            "description": "Animation template ID: a template clip (skeleton-v3 by default). Available: `angry`, `attack`, `attack-back`, `attack-left`, `attack-right`, `backflip`, `bark`, `breathing-idle`, `cross-punch`, `crouched-walking`, ...",
             "anyOf": [
               {
-                "description": "Animation template ID. Required for template mode. Available: `angry`, `attack`, `attack-back`, `attack-left`, `attack-right`, `backflip`, `bark`, `breathing-idle`, `cross-punch`, `crouched-walking`, ...",
+                "description": "Animation template ID: a template clip (skeleton-v3 by default). Available: `angry`, `attack`, `attack-back`, `attack-left`, `attack-right`, `backflip`, `bark`, `breathing-idle`, `cross-punch`, `crouched-walking`, ...",
                 "$ref": "#/components/schemas/AnimationTemplate"
               },
               {
@@ -8506,7 +8471,7 @@
             "default": 8
           },
           "custom_start_frame": {
-            "description": "Optional custom starting pose for the animation (`mode='v3'` or `mode='pixminimax'`). When omitted, the character's rotation image for the chosen direction is used as the start. Max 256x256. Requires exactly one direction (pass e.g. `directions=['south']`). Not compatible with `mode='template'` or `mode='pro'`.",
+            "description": "Optional custom starting pose for the animation (`mode='v3'` or `mode='pixminimax'`). When omitted, the character's rotation image for the chosen direction is used as the start. Max 256x256. Requires exactly one direction (pass e.g. `directions=['south']`). Not with a template clip or `mode='pro'`.",
             "anyOf": [
               {
                 "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")",
@@ -8518,7 +8483,7 @@
             ]
           },
           "end_frame": {
-            "description": "Optional target pose to interpolate toward (`mode='v3'` or `mode='pixminimax'`). Providing this enables interpolation mode: the model animates between the start frame (rotation image or `custom_start_frame`) and this end frame. Dimensions must match the start frame. Requires exactly one direction. Not compatible with `mode='template'` or `mode='pro'`.",
+            "description": "Optional target pose to interpolate toward (`mode='v3'` or `mode='pixminimax'`). Providing this enables interpolation mode: the model animates between the start frame (rotation image or `custom_start_frame`) and this end frame. Dimensions must match the start frame. Requires exactly one direction. Not with a template clip or `mode='pro'`.",
             "anyOf": [
               {
                 "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")",
@@ -8531,7 +8496,7 @@
           },
           "keep_first_frame": {
             "title": "Keep First Frame",
-            "description": "Keep the reference frame as frame 0 of the stored animation (`mode='v3'` or `mode='pixminimax'`). Set `false` to store exactly `frame_count` generated frames — the reference start frame is stripped, so `frame_count=8` stores 8 frames instead of 9. Not compatible with `mode='template'` or `mode='pro'`.",
+            "description": "Keep the reference frame as frame 0 of the stored animation (`mode='v3'` or `mode='pixminimax'`). Set `false` to store exactly `frame_count` generated frames — the reference start frame is stripped, so `frame_count=8` stores 8 frames instead of 9. Not with a template clip or `mode='pro'`.",
             "type": "boolean",
             "default": true
           },
@@ -8565,7 +8530,7 @@
           },
           "text_guidance_scale": {
             "title": "Text Guidance Scale",
-            "description": "How closely to follow the text description (higher = more faithful). Template mode only.",
+            "description": "Legacy option; the current modes ignore it.",
             "anyOf": [
               {
                 "type": "number",
@@ -8580,7 +8545,7 @@
           },
           "outline": {
             "title": "Outline",
-            "description": "Outline style (uses character's original if not specified). Template mode only.",
+            "description": "Legacy option; the current modes ignore it.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Outline"
@@ -8592,7 +8557,7 @@
           },
           "shading": {
             "title": "Shading",
-            "description": "Shading style (uses character's original if not specified). Template mode only.",
+            "description": "Legacy option; the current modes ignore it.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Shading"
@@ -8604,7 +8569,7 @@
           },
           "detail": {
             "title": "Detail",
-            "description": "Detail level (uses character's original if not specified). Template mode only.",
+            "description": "Legacy option; the current modes ignore it.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Detail"
@@ -8616,7 +8581,7 @@
           },
           "directions": {
             "title": "Directions",
-            "description": "List of directions to animate (south, north, east, west, etc.). Template mode: defaults to all character directions. Custom mode: defaults to south only.",
+            "description": "List of directions to animate (south, north, east, west, etc.). A template clip: defaults to all character directions. Custom mode: defaults to south only.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CreateCharacterAnimationRequestDirections"
@@ -8709,17 +8674,16 @@
         }
       },
       "CreateCharacterAnimationRequestDirections": {
-        "description": "List of directions to animate (south, north, east, west, etc.). Template mode: defaults to all character directions. Custom mode: defaults to south only.",
+        "description": "List of directions to animate (south, north, east, west, etc.). A template clip: defaults to all character directions. Custom mode: defaults to south only.",
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/Direction"
         }
       },
       "CreateCharacterAnimationRequestMode": {
-        "description": "Animation mode. \"template\": skeleton-based from template_animation_id (1 gen/direction; canvases over ~100px run in batches billed 1 each, up to one per clip frame at 256px). \"skeleton-v3\": the same template_animation_id on the character's own skeleton. Every frame is still redrawn, so small details can shift, but colours hold closer to the character than in template mode. 2-4 generations and ~2-3 min per direction, beta. Without template_animation_id, \"skeleton-v3\" animates action_description instead: the action is written into one 3D motion (3-15 frames, ~15 s before the jobs start) that every direction of the animation is drawn from, so directions added later with animation_group_id move the same way (humanoid and four-legged characters). \"v3\": custom animation from action_description with frame_count control. \"pixminimax\": custom animation from action_description on PixMiniMax (beta) — up to 40 frames at any size, priced by size and frame count (64x64 at 8 frames = 1 generation, 40 frames = 6), ~1-7 min per direction. \"pro\" (legacy, prefer v3 or pixminimax): custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction). Auto-detected: template if template_animation_id is provided, v3 otherwise.",
+        "description": "Animation mode. \"skeleton-v3\" (default with template_animation_id): the clip on the character's own skeleton. Every frame is redrawn, so small details can shift, but colours hold close to the character. 2-4 generations (by the clip's length) and ~2-3 min per direction. Without template_animation_id, \"skeleton-v3\" animates action_description instead: the action is written into one 3D motion (3-15 frames, ~15 s before the jobs start) that every direction of the animation is drawn from, so directions added later with animation_group_id move the same way (humanoid and four-legged characters). \"v3\" (default without a template): custom animation from action_description with frame_count control. \"pixminimax\": custom animation from action_description on PixMiniMax (beta) — up to 40 frames at any size, priced by size and frame count (64x64 at 8 frames = 1 generation, 40 frames = 6), ~1-7 min per direction. \"pro\" (legacy, prefer v3 or pixminimax): custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction).",
         "type": "string",
         "enum": [
-          "template",
           "skeleton-v3",
           "v3",
           "pixminimax",
@@ -8794,7 +8758,7 @@
           },
           "note": {
             "title": "Note",
-            "description": "Set when directions were added to an animation with other frame_count or keep_first_frame values than it was made with: allowed, but its directions then differ in length.",
+            "description": "Set when directions were added to an animation with other frame_count or keep_first_frame values than it was made with: allowed, but its directions then differ in length. Also set when the request used a legacy option that will be removed.",
             "anyOf": [
               {
                 "type": "string"
@@ -9698,7 +9662,7 @@
             "description": "Character body proportions (preset or custom values). Only applies to humanoid characters.",
             "anyOf": [
               {
-                "$ref": "#/components/schemas/CreateCharacterWithDirectionsProportions"
+                "$ref": "#/components/schemas/CreateCharacterWith4DirectionsRequestProportions"
               },
               {
                 "type": "null"
@@ -9778,244 +9742,7 @@
           }
         }
       },
-      "CreateCharacterWith8DirectionsRequest": {
-        "title": "CreateCharacterWith8DirectionsRequest",
-        "description": "Request model for 8-directions character creation endpoint",
-        "type": "object",
-        "properties": {
-          "description": {
-            "title": "Description",
-            "description": "Description of the character or object to generate",
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
-          },
-          "image_size": {
-            "description": "Size of each rotation image\nRequested character size in pixels. Standard mode expands the generation canvas; Pro mode stores rotations on a shared square canvas at least max(width, height).\nWidth: 16-128 px. Height: 16-128 px.",
-            "$ref": "#/components/schemas/ImageSize"
-          },
-          "mode": {
-            "title": "Mode",
-            "description": "Generation mode. \"standard\" uses template-based skeleton generation (1 generation). \"pro\" uses AI reference-based generation for higher quality (costs 10-25 generations depending on size). Pro mode ignores outline, shading, detail, proportions, and text_guidance_scale.",
-            "anyOf": [
-              {
-                "description": "Generation mode. \"standard\" uses template-based skeleton generation (1 generation). \"pro\" uses AI reference-based generation for higher quality (costs 10-25 generations depending on size). Pro mode ignores outline, shading, detail, proportions, and text_guidance_scale.",
-                "$ref": "#/components/schemas/CreateTilesetMode"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": "standard"
-          },
-          "async_mode": {
-            "title": "Async Mode",
-            "description": "Process asynchronously (always true - no synchronous processing yet)",
-            "anyOf": [
-              {
-                "type": "boolean",
-                "const": true
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": true
-          },
-          "text_guidance_scale": {
-            "title": "Text Guidance Scale",
-            "description": "How closely to follow the text description (higher = more faithful)",
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 1,
-                "maximum": 20
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": 8.0
-          },
-          "outline": {
-            "title": "Outline",
-            "description": "Outline style hint (soft guidance — the model may not follow exactly). Options: single color black outline, single color outline, selective outline, lineless",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Outline"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": "single color black outline"
-          },
-          "shading": {
-            "title": "Shading",
-            "description": "Shading style hint (soft guidance — the model may not follow exactly). Options: flat shading, basic shading, medium shading, detailed shading",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Shading"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": "basic shading"
-          },
-          "detail": {
-            "title": "Detail",
-            "description": "Detail level hint (soft guidance — the model may not follow exactly). Options: low detail, medium detail, high detail",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Detail"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": "medium detail"
-          },
-          "view": {
-            "description": "Camera view: \"low top-down\", \"high top-down\" or \"side\". \"oblique\" is 4 directions only (create-character-with-4-directions).\nOne of: low top-down, high top-down, side, oblique. Defaults to \"low top-down\".",
-            "default": "low top-down",
-            "$ref": "#/components/schemas/CameraView"
-          },
-          "isometric": {
-            "title": "Isometric",
-            "description": "Generate in isometric view",
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": false
-          },
-          "color_image": {
-            "description": "Color palette reference image",
-            "anyOf": [
-              {
-                "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")",
-                "$ref": "#/components/schemas/BaseImage"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "force_colors": {
-            "title": "Force Colors",
-            "description": "Force the use of colors from color_image",
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": false
-          },
-          "proportions": {
-            "title": "Proportions",
-            "description": "Character body proportions (preset or custom values). Only applies to humanoid characters.",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/CreateCharacterWithDirectionsProportions"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "template_id": {
-            "title": "Template Id",
-            "description": "Template ID to use. Must be one of: 'mannequin' (the only humanoid template), 'bear', 'cat', 'dog', 'horse', 'lion' (quadrupeds). Defaults to 'mannequin'. Note 'humanoid' is NOT a template id — it is only a value for the separate template_types filter, and passing it here fails with \"Template not found\".",
-            "anyOf": [
-              {
-                "description": "Template ID to use. Must be one of: 'mannequin' (the only humanoid template), 'bear', 'cat', 'dog', 'horse', 'lion' (quadrupeds). Defaults to 'mannequin'. Note 'humanoid' is NOT a template id — it is only a value for the separate template_types filter, and passing it here fails with \"Template not found\".",
-                "$ref": "#/components/schemas/BodyTemplate"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "seed": {
-            "title": "Seed",
-            "description": "Seed for reproducible generation",
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "directions": {
-            "title": "Directions",
-            "description": "Optional reference images per direction. Allowed keys: 'south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west'. Missing directions are AI-generated; provided ones are used as-is. Each image's dimensions must match image_size. Bipedal templates require 'south' if any are provided; quadrupeds require both 'south' and 'east'.\nOne of: south, south-east, east, north-east, north, north-west, west, south-west.",
-            "anyOf": [
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")",
-                  "$ref": "#/components/schemas/BaseImage"
-                },
-                "propertyNames": {
-                  "$ref": "#/components/schemas/Direction"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "output_type": {
-            "title": "Output Type",
-            "description": "Output format (always dict for external API)",
-            "anyOf": [
-              {
-                "type": "string",
-                "const": "dict"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": "dict"
-          },
-          "target_palette": {
-            "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of all 8 directions (mode='pro' only) is one of them; max_colors (2-64) caps the colours of all 8 directions (mode='pro' only).",
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TargetPalette"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "description",
-          "image_size"
-        ],
-        "additionalProperties": false,
-        "example": {
-          "description": "cute pixel art wizard with blue robes",
-          "image_size": {
-            "height": 64,
-            "width": 64
-          }
-        }
-      },
-      "CreateCharacterWithDirectionsProportions": {
+      "CreateCharacterWith4DirectionsRequestProportions": {
         "description": "Character body proportions (preset or custom values). Only applies to humanoid characters.",
         "oneOf": [
           {
@@ -10031,6 +9758,65 @@
             "custom": "#/components/schemas/CharacterProportions",
             "preset": "#/components/schemas/CharacterProportionsPreset"
           }
+        }
+      },
+      "CreateCharacterWith4DirectionsResponse": {
+        "title": "CreateCharacterWith4DirectionsResponse",
+        "description": "Response model for 4-directions character creation (background job)",
+        "type": "object",
+        "properties": {
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "example": {
+              "type": "usd",
+              "usd": 0.02
+            }
+          },
+          "background_job_id": {
+            "title": "Background Job Id",
+            "description": "Background job ID for tracking generation progress",
+            "type": "string",
+            "format": "uuid"
+          },
+          "character_id": {
+            "title": "Character Id",
+            "description": "Character ID that will be created (available immediately)",
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "title": "Note",
+            "description": "Set when the request used a legacy option that will be removed.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "description": "Current job status (pending, processing, running, completed, failed)",
+            "default": "processing",
+            "$ref": "#/components/schemas/JobStatus"
+          }
+        },
+        "required": [
+          "background_job_id",
+          "character_id"
+        ],
+        "example": {
+          "background_job_id": "123e4567-e89b-12d3-a456-426614174000",
+          "character_id": "456e7890-e89b-12d3-a456-426614174001",
+          "status": "processing"
         }
       },
       "CreateImageBitforgeRequest": {
@@ -11856,7 +11642,6 @@
           },
           "mode": {
             "description": "Pro needs a Tier 1+ plan (not a trial). \"standard\" (default): the website's standard sidescroller tileset (pixen, side view), 1 generation, ~30 s. \"pro\": the richest platforms - painted texture, a cleaner cap - 15 generations for 16/32 px tiles, a few minutes. Before 2026-11 this endpoint ran an older sidescroller model (2-3 generations) for every request; that model is no longer offered.",
-            "default": "standard",
             "$ref": "#/components/schemas/CreateTilesetMode"
           },
           "enhance": {
@@ -12471,7 +12256,8 @@
         "enum": [
           "standard",
           "pro"
-        ]
+        ],
+        "default": "standard"
       },
       "CreateTilesetRequest": {
         "title": "CreateTilesetRequest",
@@ -12535,7 +12321,6 @@
           },
           "mode": {
             "description": "Pro needs a Tier 1+ plan (not a trial). Generation pipeline. \"standard\": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. \"pro\": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly.",
-            "default": "standard",
             "$ref": "#/components/schemas/CreateTilesetMode"
           },
           "shape_style": {
@@ -15598,7 +15383,7 @@
       },
       "GenerateImageV2ReferenceImage": {
         "title": "ReferenceImage",
-        "description": "Reference image with size and optional description.\n\nImages larger than 1024x1024 will be downscaled. Non-square images will be\npadded to square with transparent pixels before processing.",
+        "description": "Reference image with size and optional description.\n\nAs a `reference_images` entry: images larger than 1024x1024 are downscaled and\nnon-square ones padded to square with transparent pixels before processing\n(`pad_and_resize_reference_image`).\n\nNOT as `style_image`, which shares this class and none of that handling: the\nstyle image is passed through at its own size and only padded — centred on a\ntransparent square of the OUTPUT's longer side — when it is smaller than the\noutput (`generate_image_new.py`, the `original_frame_size` block). Nothing\ndownscales it. Reading this docstring as one rule for both published a size\nlimit for style images that does not exist (2026-12-13).",
         "type": "object",
         "properties": {
           "image": {
@@ -26102,8 +25887,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "description": "Response model for 4-directions character creation (background job)",
-              "$ref": "#/components/schemas/CharacterJobResponse"
+              "$ref": "#/components/schemas/CreateCharacterWith4DirectionsResponse"
             },
             "example": {
               "images": {
@@ -26138,72 +25922,6 @@
         "description": "Invalid API token"
       },
       "CreateCharacterWith4DirectionsUnprocessableEntity": {
-        "description": "Validation error",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/HTTPValidationError"
-            }
-          }
-        }
-      },
-      "CreateCharacterWith8DirectionsOk": {
-        "description": "Successfully generated 8-rotation images",
-        "content": {
-          "application/json": {
-            "schema": {
-              "description": "Response model for 8-directions character creation (background job)",
-              "$ref": "#/components/schemas/CharacterJobResponse"
-            },
-            "example": {
-              "images": {
-                "south": {
-                  "type": "base64",
-                  "base64": "data:image/png;base64,..."
-                },
-                "south-east": {
-                  "type": "base64",
-                  "base64": "data:image/png;base64,..."
-                },
-                "east": {
-                  "type": "base64",
-                  "base64": "data:image/png;base64,..."
-                },
-                "north-east": {
-                  "type": "base64",
-                  "base64": "data:image/png;base64,..."
-                },
-                "north": {
-                  "type": "base64",
-                  "base64": "data:image/png;base64,..."
-                },
-                "north-west": {
-                  "type": "base64",
-                  "base64": "data:image/png;base64,..."
-                },
-                "west": {
-                  "type": "base64",
-                  "base64": "data:image/png;base64,..."
-                },
-                "south-west": {
-                  "type": "base64",
-                  "base64": "data:image/png;base64,..."
-                }
-              }
-            }
-          }
-        }
-      },
-      "CreateCharacterWith8DirectionsPaymentRequired": {
-        "description": "Insufficient credits"
-      },
-      "CreateCharacterWith8DirectionsTooManyRequests": {
-        "description": "Too many requests"
-      },
-      "CreateCharacterWith8DirectionsUnauthorized": {
-        "description": "Invalid API token"
-      },
-      "CreateCharacterWith8DirectionsUnprocessableEntity": {
         "description": "Validation error",
         "content": {
           "application/json": {
@@ -31842,16 +31560,6 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/CreateCharacterWith4DirectionsRequest"
-            }
-          }
-        }
-      },
-      "CreateCharacterWith8Directions": {
-        "required": true,
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/CreateCharacterWith8DirectionsRequest"
             }
           }
         }

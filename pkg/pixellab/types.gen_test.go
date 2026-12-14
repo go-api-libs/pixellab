@@ -92,7 +92,7 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("CharacterStatus(%v): valid, though no member", "not a member")
 	}
 
-	for _, v := range []CreateCharacterAnimationRequestMode{CreateCharacterAnimationRequestModeTemplate, CreateCharacterAnimationRequestModeSkeletonV3, CreateCharacterAnimationRequestModeV3, CreateCharacterAnimationRequestModePixminimax, CreateCharacterAnimationRequestModePro} {
+	for _, v := range []CreateCharacterAnimationRequestMode{CreateCharacterAnimationRequestModeSkeletonV3, CreateCharacterAnimationRequestModeV3, CreateCharacterAnimationRequestModePixminimax, CreateCharacterAnimationRequestModePro} {
 		if !v.Valid() {
 			t.Errorf("CreateCharacterAnimationRequestMode %v: not valid", v)
 		}
@@ -646,14 +646,16 @@ func TestEnums_Valid(t *testing.T) {
 // TestUnions_RoundTrip sets each variant of each union in turn, encodes it and decodes it strictly: the union must
 // choose the same variant again, and encode as before.
 func TestUnions_RoundTrip(t *testing.T) {
-	t.Run("CreateCharacterWithDirectionsProportions/CharacterProportionsPreset", func(t *testing.T) {
+	t.Run("CreateCharacterWith4DirectionsRequestProportions/CharacterProportionsPreset", func(t *testing.T) {
 		v := CharacterProportionsPreset{Type: "preset", Name: "default"}
-		apitest.RoundTrip(t, CreateCharacterWithDirectionsProportions{CharacterProportionsPreset: &v}, func(u CreateCharacterWithDirectionsProportions) bool { return u.CharacterProportionsPreset != nil }, jsonOpts)
+		apitest.RoundTrip(t, CreateCharacterWith4DirectionsRequestProportions{CharacterProportionsPreset: &v}, func(u CreateCharacterWith4DirectionsRequestProportions) bool {
+			return u.CharacterProportionsPreset != nil
+		}, jsonOpts)
 	})
 
-	t.Run("CreateCharacterWithDirectionsProportions/CharacterProportions", func(t *testing.T) {
+	t.Run("CreateCharacterWith4DirectionsRequestProportions/CharacterProportions", func(t *testing.T) {
 		v := CharacterProportions{Type: "custom"}
-		apitest.RoundTrip(t, CreateCharacterWithDirectionsProportions{CharacterProportions: &v}, func(u CreateCharacterWithDirectionsProportions) bool { return u.CharacterProportions != nil }, jsonOpts)
+		apitest.RoundTrip(t, CreateCharacterWith4DirectionsRequestProportions{CharacterProportions: &v}, func(u CreateCharacterWith4DirectionsRequestProportions) bool { return u.CharacterProportions != nil }, jsonOpts)
 	})
 
 	t.Run("CreateMapObjectRequestInpainting/MaskInpainting", func(t *testing.T) {
@@ -720,7 +722,7 @@ func TestUnions_RoundTrip(t *testing.T) {
 // TestUnions_Null checks that each union holding no alternative encodes as null, and that null decodes as one holding
 // none, as for a member an API sends as null.
 func TestUnions_Null(t *testing.T) {
-	apitest.Null[CreateCharacterWithDirectionsProportions](t, jsonOpts)
+	apitest.Null[CreateCharacterWith4DirectionsRequestProportions](t, jsonOpts)
 	apitest.Null[CreateMapObjectRequestInpainting](t, jsonOpts)
 	apitest.Null[CreateUIAssetRequestPiece](t, jsonOpts)
 	apitest.Null[HTTPValidationErrorDetail](t, jsonOpts)
