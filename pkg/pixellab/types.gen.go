@@ -5650,7 +5650,7 @@ type RotationURLs struct {
 
 // SaveToAssetRequest defines a model
 type SaveToAssetRequest struct {
-	// Where to save: `character:<id>:<direction>` or `object:<id>[:<direction>]` (a rotation; a one-direction object needs no direction), the same with `:<group id>` added (one direction of an animation — the animation's group id, names can repeat), `gallery:<id>` (replace a Creator gallery image) or `gallery:new` (add one), `tileset:<id>` (a top-down or sidescroller tileset's whole sheet).
+	// Where to save: `character:<id>:<direction>` or `object:<id>[:<direction>]` (a rotation; a one-direction object needs no direction), the same with `:<group id>` added (one direction of an animation — the animation's group id, names can repeat), `gallery:<id>` (replace a Creator gallery image) or `gallery:new` (add one), `tileset:<id>` (a top-down or sidescroller tileset's whole sheet), `equipment:<character id>:<item id>:<direction>[:<group id>]` (an equipment item's transparent layer; on an animation, same frame count).
 	Target string `json:"target"`
 	// One PNG (one frame: a rotation, a gallery image, a tileset sheet) or an animated GIF (an animation's frames, one duration for all). Give `image` or `frames`, not both.
 	Image BaseImage `json:"image,omitzero"`

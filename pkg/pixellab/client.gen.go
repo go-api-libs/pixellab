@@ -7337,15 +7337,16 @@ func (c *Client) EditImagePixen(ctx context.Context, body EditImagePixenRequest)
 }
 
 // Write an edited image back into one of your characters,
-// objects, Creator gallery images or tilesets — a rotation, one direction of an
-// animation, a gallery image or a tileset's tiles — or add it to the gallery as a new
+// objects, Creator gallery images, tilesets or equipment items — a rotation, one
+// direction of an animation, a gallery image, a tileset's tiles or an item's layer — or add it to the gallery as a new
 // image. Free: nothing is generated.
 //
-// `target` is one of: `character:<id>:<direction>` or `object:<id>[:<direction>]` (a rotation; a one-direction object needs no direction), the same with `:<group id>` added (one direction of an animation — the animation's group id, names can repeat), `gallery:<id>` (replace a Creator gallery image) or `gallery:new` (add one), `tileset:<id>` (a top-down or sidescroller tileset's whole sheet).
+// `target` is one of: `character:<id>:<direction>` or `object:<id>[:<direction>]` (a rotation; a one-direction object needs no direction), the same with `:<group id>` added (one direction of an animation — the animation's group id, names can repeat), `gallery:<id>` (replace a Creator gallery image) or `gallery:new` (add one), `tileset:<id>` (a top-down or sidescroller tileset's whole sheet), `equipment:<character id>:<item id>:<direction>[:<group id>]` (an equipment item's transparent layer; on an animation, same frame count).
 //
 // The image must match what it replaces: the same canvas size (pad or crop with
 // transparent pixels, never rescale) and the same number of frames, except an
-// animation, which may be trimmed or lengthened (2 frames or more). A different size can
+// animation, which may be trimmed or lengthened (2 frames or more; not an equipment
+// item's). A different size can
 // go to the gallery as a new image (`gallery:new`). A tileset takes its whole sheet,
 // the layout its download gives. Save each direction with its own call.
 //
