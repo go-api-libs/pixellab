@@ -178,6 +178,25 @@ type GetProFlashCostParams struct {
 	NDirections int
 }
 
+// AddRoomFurnitureToObjectsRequest defines a model
+type AddRoomFurnitureToObjectsRequest struct {
+	// Which pieces, by their index in the room's `pieces`; left out: every piece
+	Pieces []int `json:"pieces,omitzero"`
+}
+
+// AddRoomFurnitureToObjectsResponse defines a model
+type AddRoomFurnitureToObjectsResponse struct {
+	Usage *Usage `json:"usage,omitzero"`
+	// One per piece asked for
+	Objects FurnitureObjects `json:"objects"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *AddRoomFurnitureToObjectsResponse) unknownEnum() bool {
+	return v.Usage != nil && v.Usage.unknownEnum()
+}
+
 // Request model for the PixMiniMax animation endpoint (powered by MiniMax H3)
 type AnimatePixminimaxRequest struct {
 	// Frame to animate (PNG base64, max 256x256).
@@ -3208,6 +3227,22 @@ type FitCharacterEquipmentHairRequest struct {
 	Estimate bool `json:"estimate,omitzero"`
 }
 
+// FurnitureObject defines a model
+type FurnitureObject struct {
+	// The piece's index in the room's `pieces`
+	Piece int    `json:"piece"`
+	Name  string `json:"name"`
+	// The 1-direction object it is now (GET /objects/{object_id}); null when too big for Objects
+	ObjectID uuid.UUID `json:"object_id"`
+	// Made by this call; false: it was in Objects already, or is too big
+	Added bool `json:"added"`
+	// Its size with its shadow (WxH) when over Objects' 256 px: it is in the room pack instead
+	TooBig string `json:"too_big,omitzero"`
+}
+
+// One per piece asked for
+type FurnitureObjects []FurnitureObject
+
 // Reference image with dimensions.
 type Generate8RotationsV2ReferenceImage struct {
 	// Reference image as base64 PNG/JPEG
@@ -3709,6 +3744,8 @@ type GetRoomResponse struct {
 	// The pieces' names
 	Pieces      []string `json:"pieces,omitzero"`
 	PiecesError string   `json:"pieces_error,omitzero"`
+	// The pieces in your Objects (POST /rooms/{room_id}/add-furniture-to-objects or the website's Add to Objects); one deleted, or expanded to more directions, drops out
+	PieceObjects RoomPieceObjects `json:"piece_objects"`
 	// Built from a building kit: GET /rooms/{room_id}/kit.zip downloads it
 	BuildingKit bool `json:"building_kit"`
 	// The tile sizes the kit was also painted at (tile_size), beside 32: the kit.zip holds a tileset-15 sheet at each
@@ -5517,6 +5554,18 @@ type RoomDoorInputs []RoomDoorInput
 
 // RoomDoors defines a model
 type RoomDoors []RoomDoor
+
+// RoomPieceObject defines a model
+type RoomPieceObject struct {
+	// The piece's index in `pieces`
+	Piece int    `json:"piece"`
+	Name  string `json:"name"`
+	// The 1-direction object it became: GET /objects/{object_id}
+	ObjectID uuid.UUID `json:"object_id"`
+}
+
+// The pieces in your Objects (POST /rooms/{room_id}/add-furniture-to-objects or the website's Add to Objects); one deleted, or expanded to more directions, drops out
+type RoomPieceObjects []RoomPieceObject
 
 // RoomQueuedResponse defines a model
 type RoomQueuedResponse struct {

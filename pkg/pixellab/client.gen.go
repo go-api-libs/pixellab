@@ -9992,6 +9992,94 @@ func (c *Client) CutRoomOutFurniture(ctx context.Context, roomID uuid.UUID) (*Ro
 	}
 }
 
+// Put a room's cut-out pieces (POST /rooms/{room_id}/cut-out-furniture) in your
+// Objects as 1-direction objects, each over its shadow, as the website's Add to Objects makes them
+// and linked to the room the same way: any or all of them in one call. From there the object tools
+// take them (rotate to 8 directions, animate, new states, edit). Free. A piece already in Objects
+// gives the object it became; one too big for Objects with its shadow (over 256 px) is named with
+// its size instead (the room pack has every piece). Open to every plan: they stay yours after a
+// downgrade.
+//
+//	POST /rooms/{room_id}/add-furniture-to-objects
+func (c *Client) AddRoomFurnitureToObjects(ctx context.Context, roomID uuid.UUID, body *AddRoomFurnitureToObjectsRequest) (*AddRoomFurnitureToObjectsResponse, error) {
+	u := c.baseURL.JoinPath("rooms", roomID.String(), "add-furniture-to-objects")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	// an optional body left out is sent as no body at all, not as JSON null
+	if body != nil {
+		pr, pw := io.Pipe()
+		req.Body, req.ContentLength = pr, -1
+		req.Header["Content-Type"] = []string{"application/json"}
+
+		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+		defer pr.Close()
+	}
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// The pieces' objects
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out AddRoomFurnitureToObjectsResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict:
+		// Invalid API token
+		// Room not found
+		// Its furniture isn't cut out yet (says why)
+		return nil, fmt.Errorf("AddRoomFurnitureToObjects: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// No such piece (says how they are numbered)
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
 // Your rooms, newest first. Open to every plan: they stay yours after a downgrade.
 //
 //	GET /rooms
@@ -10202,6 +10290,80 @@ func (c *Client) DeleteRoom(ctx context.Context, roomID uuid.UUID) (*DeleteRoomR
 		// Room not found
 		// Still being made, or its pieces are used elsewhere
 		return nil, fmt.Errorf("DeleteRoom: status %s", rsp.Status)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// A ZIP of the room as the website's Download gives it, every picture at the
+// room's own size with the rock round it transparent: `<name>.png` with its furniture (as last saved
+// in the website's room editor, else as painted), `<name>-no-furniture.png` (not oblique rooms),
+// `<name>-walls-up.png` where its walls can go up; once its furniture is cut out, `furniture/` with
+// each piece over its shadow as its own PNG and `furniture.json` ({name, file, x, y, foot}: the
+// top-left of each image in the room's picture, listed back to front, to draw over the picture
+// without furniture); and its building kit in `kit/` (GET /rooms/{room_id}/kit.zip). 409 while the
+// room is being made or once it failed.
+//
+//	GET /rooms/{room_id}/pack.zip
+func (c *Client) GetRoomPackZip(ctx context.Context, roomID uuid.UUID) (io.ReadCloser, error) {
+	u := c.baseURL.JoinPath("rooms", roomID.String(), "pack.zip")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+
+	// the body is left open only when it is handed to the caller
+	streaming := false
+	defer func() {
+		if !streaming {
+			rsp.Body.Close()
+		}
+	}()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// The ZIP
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/zip":
+			streaming = true
+
+			return rsp.Body, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict:
+		// Invalid API token
+		// Room not found
+		// Not finished
+		return nil, fmt.Errorf("GetRoomPackZip: status %s", rsp.Status)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {

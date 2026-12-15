@@ -3685,6 +3685,46 @@
         ]
       }
     },
+    "/rooms/{room_id}/add-furniture-to-objects": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/room_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Rooms"
+        ],
+        "summary": "Put a room's furniture in Objects",
+        "description": "Put a room's cut-out pieces (POST /rooms/{room_id}/cut-out-furniture) in your\nObjects as 1-direction objects, each over its shadow, as the website's Add to Objects makes them\nand linked to the room the same way: any or all of them in one call. From there the object tools\ntake them (rotate to 8 directions, animate, new states, edit). Free. A piece already in Objects\ngives the object it became; one too big for Objects with its shadow (over 256 px) is named with\nits size instead (the room pack has every piece). Open to every plan: they stay yours after a\ndowngrade.",
+        "operationId": "AddRoomFurnitureToObjects",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/AddRoomFurnitureToObjects"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/AddRoomFurnitureToObjectsOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/AddRoomFurnitureToObjectsUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/AddRoomFurnitureToObjectsNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/AddRoomFurnitureToObjectsConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/AddRoomFurnitureToObjectsUnprocessableEntity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/rooms": {
       "parameters": [
         {
@@ -3779,6 +3819,43 @@
           },
           "422": {
             "$ref": "#/components/responses/DeleteRoomUnprocessableEntity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/rooms/{room_id}/pack.zip": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/room_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Rooms"
+        ],
+        "summary": "Download a room pack",
+        "description": "A ZIP of the room as the website's Download gives it, every picture at the\nroom's own size with the rock round it transparent: `<name>.png` with its furniture (as last saved\nin the website's room editor, else as painted), `<name>-no-furniture.png` (not oblique rooms),\n`<name>-walls-up.png` where its walls can go up; once its furniture is cut out, `furniture/` with\neach piece over its shadow as its own PNG and `furniture.json` ({name, file, x, y, foot}: the\ntop-left of each image in the room's picture, listed back to front, to draw over the picture\nwithout furniture); and its building kit in `kit/` (GET /rooms/{room_id}/kit.zip). 409 while the\nroom is being made or once it failed.",
+        "operationId": "GetRoomPackZip",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/GetRoomPackZipOk"
+          },
+          "401": {
+            "$ref": "#/components/responses/GetRoomPackZipUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/GetRoomPackZipNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/GetRoomPackZipConflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/GetRoomPackZipUnprocessableEntity"
           }
         },
         "security": [
@@ -6338,6 +6415,54 @@
   },
   "components": {
     "schemas": {
+      "AddRoomFurnitureToObjectsRequest": {
+        "title": "AddFurnitureToObjectsRequest",
+        "type": "object",
+        "properties": {
+          "pieces": {
+            "title": "Pieces",
+            "description": "Which pieces, by their index in the room's `pieces`; left out: every piece",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AddRoomFurnitureToObjectsResponse": {
+        "title": "AddFurnitureToObjectsResponse",
+        "type": "object",
+        "properties": {
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "example": {
+              "type": "usd",
+              "usd": 0.02
+            }
+          },
+          "objects": {
+            "$ref": "#/components/schemas/FurnitureObjects"
+          }
+        },
+        "required": [
+          "objects"
+        ]
+      },
       "AnimatePixminimaxRequest": {
         "title": "AnimatePixminimaxRequest",
         "description": "Request model for the PixMiniMax animation endpoint (powered by MiniMax H3)",
@@ -14916,6 +15041,65 @@
         },
         "additionalProperties": false
       },
+      "FurnitureObject": {
+        "title": "FurnitureObject",
+        "type": "object",
+        "properties": {
+          "piece": {
+            "title": "Piece",
+            "description": "The piece's index in the room's `pieces`",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "description": "The 1-direction object it is now (GET /objects/{object_id}); null when too big for Objects",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "added": {
+            "title": "Added",
+            "description": "Made by this call; false: it was in Objects already, or is too big",
+            "type": "boolean"
+          },
+          "too_big": {
+            "title": "Too Big",
+            "description": "Its size with its shadow (WxH) when over Objects' 256 px: it is in the room pack instead",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "piece",
+          "name",
+          "object_id",
+          "added"
+        ]
+      },
+      "FurnitureObjects": {
+        "title": "Objects",
+        "description": "One per piece asked for",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/FurnitureObject"
+        }
+      },
       "Generate8RotationsV2ReferenceImage": {
         "title": "ReferenceImage",
         "description": "Reference image with dimensions.",
@@ -16788,6 +16972,9 @@
               }
             ]
           },
+          "piece_objects": {
+            "$ref": "#/components/schemas/RoomPieceObjects"
+          },
           "building_kit": {
             "title": "Building Kit",
             "description": "Built from a building kit: GET /rooms/{room_id}/kit.zip downloads it",
@@ -16857,6 +17044,7 @@
           "picture_size",
           "tile_size",
           "pieces_status",
+          "piece_objects",
           "building_kit",
           "kit_tile_sizes",
           "can_be_style_room",
@@ -20778,6 +20966,40 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RoomDoor"
+        }
+      },
+      "RoomPieceObject": {
+        "title": "RoomPieceObject",
+        "type": "object",
+        "properties": {
+          "piece": {
+            "title": "Piece",
+            "description": "The piece's index in `pieces`",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "description": "The 1-direction object it became: GET /objects/{object_id}",
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "piece",
+          "name",
+          "object_id"
+        ]
+      },
+      "RoomPieceObjects": {
+        "title": "Piece Objects",
+        "description": "The pieces in your Objects (POST /rooms/{room_id}/add-furniture-to-objects or the website's Add to Objects); one deleted, or expanded to more directions, drops out",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RoomPieceObject"
         }
       },
       "RoomQueuedResponse": {
@@ -25198,6 +25420,35 @@
       }
     },
     "responses": {
+      "AddRoomFurnitureToObjectsConflict": {
+        "description": "Its furniture isn't cut out yet (says why)"
+      },
+      "AddRoomFurnitureToObjectsNotFound": {
+        "description": "Room not found"
+      },
+      "AddRoomFurnitureToObjectsOk": {
+        "description": "The pieces' objects",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AddRoomFurnitureToObjectsResponse"
+            }
+          }
+        }
+      },
+      "AddRoomFurnitureToObjectsUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "AddRoomFurnitureToObjectsUnprocessableEntity": {
+        "description": "No such piece (says how they are numbered)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
       "AnimateCharacterConflict": {
         "description": "animation_group_id already has one of the requested directions"
       },
@@ -28830,6 +29081,31 @@
           }
         }
       },
+      "GetRoomPackZipConflict": {
+        "description": "Not finished"
+      },
+      "GetRoomPackZipNotFound": {
+        "description": "Room not found"
+      },
+      "GetRoomPackZipOk": {
+        "description": "The ZIP",
+        "content": {
+          "application/zip": {}
+        }
+      },
+      "GetRoomPackZipUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "GetRoomPackZipUnprocessableEntity": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
       "GetRoomUnauthorized": {
         "description": "Invalid API token"
       },
@@ -31374,6 +31650,23 @@
       }
     },
     "requestBodies": {
+      "AddRoomFurnitureToObjects": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "title": "Request",
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AddRoomFurnitureToObjectsRequest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
       "AnimateCharacter": {
         "required": true,
         "content": {

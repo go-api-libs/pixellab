@@ -222,9 +222,11 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 
 - [`POST /create-room`](https://api.pixellab.ai/v2/redoc#operation/create_room_create_room_post): Create room
 - [`POST /rooms/{room_id}/cut-out-furniture`](https://api.pixellab.ai/v2/redoc#operation/cut_out_room_furniture_rooms__room_id__cut_out_furniture_post): Cut out a room's furniture
+- [`POST /rooms/{room_id}/add-furniture-to-objects`](https://api.pixellab.ai/v2/redoc#operation/add_furniture_to_objects_rooms__room_id__add_furniture_to_objects_post): Put a room's furniture in Objects
 - [`GET /rooms`](https://api.pixellab.ai/v2/redoc#operation/list_rooms_rooms_get): List rooms
 - [`GET /rooms/{room_id}`](https://api.pixellab.ai/v2/redoc#operation/get_room_detail_rooms__room_id__get): Get room
 - [`DELETE /rooms/{room_id}`](https://api.pixellab.ai/v2/redoc#operation/delete_room_rooms__room_id__delete): Delete room
+- [`GET /rooms/{room_id}/pack.zip`](https://api.pixellab.ai/v2/redoc#operation/room_pack_zip_rooms__room_id__pack_zip_get): Download a room pack
 - [`GET /rooms/{room_id}/kit.zip`](https://api.pixellab.ai/v2/redoc#operation/room_kit_zip_rooms__room_id__kit_zip_get): Download a room's building kit
 
 ### Interface & dialogue
