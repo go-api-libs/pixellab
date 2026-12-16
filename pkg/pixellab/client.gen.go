@@ -5875,6 +5875,14 @@ func (c *Client) CreateMusic(ctx context.Context, body CreateMusicRequest) (*Sta
 // Poll `GET /v2/music/{song_id}` every 10-20 seconds; a loop is usually made in 1.5-2.5
 // minutes. A completed take has `audio_url`, `loop_start_s` and `loop_end_s`.
 //
+// ### Loop files
+// A completed take also has `loop_files_url`, for engines with no loop points: a zip with
+// `<name> - intro.ogg`, `<name> - loop.ogg`, `<name> - outro.ogg` (Ogg Vorbis, 48 kHz
+// stereo) and `<name> - how to play.json`. Play the intro once, then the loop on repeat (it
+// repeats without a gap); to end the music, play the outro when a repeat of the loop ends.
+// The link needs no auth. The zip is cut when it is fetched, which takes a few seconds,
+// one at a time per account: 429 means one is being made, try again shortly.
+//
 // ### Cost
 // 4 generations, or $0.033 in credits; charged only when the takes are made. Needs a tier
 // 1 subscription or higher.
@@ -15541,6 +15549,9 @@ func (c *Client) InpaintImageProFlash(ctx context.Context, body InpaintImageProF
 // and optional style_image to guide creation. Alternatively pass source_image_id
 // or first_frame to reuse a chosen south-facing image and pay only for rotations.
 // Pixels are preserved with transparent padding to the square V3 canvas.
+// `paperdoll_base` (from text only) draws it bald, in plain underwear and barefoot,
+// to dress with swappable equipment (`/characters/{id}/equipment`), as the
+// website's Character Creator offers it; same price.
 // Poll the job for itemized billing_stages and combined usage, then read
 // /v2/characters/{character_id} or download /mcp/characters/{character_id}/download.
 //

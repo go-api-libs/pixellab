@@ -1184,6 +1184,8 @@ type CreateCharacterProFlashRequest struct {
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
 	NDirections   int            `json:"n_directions,omitzero"`
 	TemplateID    BodyTemplate   `json:"template_id,omitzero"`
+	// Draw the character bare, to dress with swappable equipment (`/characters/{id}/equipment`): bald, in plain underwear and barefoot (an animal: its natural coat). `description` is rewritten to the bare body first, and that is what is drawn and stored; your words stay the name unless `name` is set. From text only (a source_image_id or first_frame is kept as drawn); for a bare copy of a character you have, use `/create-character-state` with `paperdoll_base`.
+	PaperdollBase bool `json:"paperdoll_base,omitzero"`
 }
 
 // CreateCharacterProFlashResponse defines a model
@@ -1194,6 +1196,8 @@ type CreateCharacterProFlashResponse struct {
 	Status                  JobStatus `json:"status"`
 	EstimatedGenerations    int       `json:"estimated_generations"`
 	FirstDirectionGenerated bool      `json:"first_direction_generated"`
+	// With paperdoll_base: the description it is drawn from and stored with, yours rewritten to the bare body.
+	PaperdollDescription string `json:"paperdoll_description,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -6136,8 +6140,10 @@ type Song struct {
 	// A loop: where playback jumps back to, in seconds
 	LoopStartS float64 `json:"loop_start_s"`
 	// A loop: where playback jumps back from, in seconds
-	LoopEndS  float64 `json:"loop_end_s"`
-	CreatedAt string  `json:"created_at"`
+	LoopEndS float64 `json:"loop_end_s"`
+	// A completed loop: a zip with its intro, loop and outro as .ogg files, where the loop file repeats without a gap on its own (no auth needed; cut when fetched, a few seconds). Null when the song is not a loop
+	LoopFilesURL string `json:"loop_files_url"`
+	CreatedAt    string `json:"created_at"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode

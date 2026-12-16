@@ -3639,7 +3639,7 @@
           "Music"
         ],
         "summary": "Loop music",
-        "description": "One of your songs made again so that the part between its intro and its\nending repeats seamlessly: two new takes, each with loop points. Play a take to\n`loop_end_s`, then jump back to `loop_start_s`; the intro plays once. Instrumental songs\nonly, for now; the song must be completed and not a loop itself.\n\n### Result\nPoll `GET /v2/music/{song_id}` every 10-20 seconds; a loop is usually made in 1.5-2.5\nminutes. A completed take has `audio_url`, `loop_start_s` and `loop_end_s`.\n\n### Cost\n4 generations, or $0.033 in credits; charged only when the takes are made. Needs a tier\n1 subscription or higher.",
+        "description": "One of your songs made again so that the part between its intro and its\nending repeats seamlessly: two new takes, each with loop points. Play a take to\n`loop_end_s`, then jump back to `loop_start_s`; the intro plays once. Instrumental songs\nonly, for now; the song must be completed and not a loop itself.\n\n### Result\nPoll `GET /v2/music/{song_id}` every 10-20 seconds; a loop is usually made in 1.5-2.5\nminutes. A completed take has `audio_url`, `loop_start_s` and `loop_end_s`.\n\n### Loop files\nA completed take also has `loop_files_url`, for engines with no loop points: a zip with\n`<name> - intro.ogg`, `<name> - loop.ogg`, `<name> - outro.ogg` (Ogg Vorbis, 48 kHz\nstereo) and `<name> - how to play.json`. Play the intro once, then the loop on repeat (it\nrepeats without a gap); to end the music, play the outro when a repeat of the loop ends.\nThe link needs no auth. The zip is cut when it is fetched, which takes a few seconds,\none at a time per account: 429 means one is being made, try again shortly.\n\n### Cost\n4 generations, or $0.033 in credits; charged only when the takes are made. Needs a tier\n1 subscription or higher.",
         "operationId": "loop_music_music__song_id__loop_post",
         "security": [
           {
@@ -10631,7 +10631,7 @@
           "Character Creation"
         ],
         "summary": "Create character (Pro Flash)",
-        "description": "Generate a south-facing image from description, then create eight V3 views.\n\nFirst-direction generation is included in this one call. Supply image_size\nand optional style_image to guide creation. Alternatively pass source_image_id\nor first_frame to reuse a chosen south-facing image and pay only for rotations.\nPixels are preserved with transparent padding to the square V3 canvas.\nPoll the job for itemized billing_stages and combined usage, then read\n/v2/characters/{character_id} or download /mcp/characters/{character_id}/download.",
+        "description": "Generate a south-facing image from description, then create eight V3 views.\n\nFirst-direction generation is included in this one call. Supply image_size\nand optional style_image to guide creation. Alternatively pass source_image_id\nor first_frame to reuse a chosen south-facing image and pay only for rotations.\nPixels are preserved with transparent padding to the square V3 canvas.\n`paperdoll_base` (from text only) draws it bald, in plain underwear and barefoot,\nto dress with swappable equipment (`/characters/{id}/equipment`), as the\nwebsite's Character Creator offers it; same price.\nPoll the job for itemized billing_stages and combined usage, then read\n/v2/characters/{character_id} or download /mcp/characters/{character_id}/download.",
         "operationId": "create_character_pro_flash",
         "requestBody": {
           "content": {
@@ -14657,6 +14657,12 @@
             ],
             "title": "Template Id",
             "default": "mannequin"
+          },
+          "paperdoll_base": {
+            "type": "boolean",
+            "title": "Paperdoll Base",
+            "description": "Draw the character bare, to dress with swappable equipment (`/characters/{id}/equipment`): bald, in plain underwear and barefoot (an animal: its natural coat). `description` is rewritten to the bare body first, and that is what is drawn and stored; your words stay the name unless `name` is set. From text only (a source_image_id or first_frame is kept as drawn); for a bare copy of a character you have, use `/create-character-state` with `paperdoll_base`.",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -14702,6 +14708,18 @@
           "first_direction_generated": {
             "type": "boolean",
             "title": "First Direction Generated"
+          },
+          "paperdoll_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paperdoll Description",
+            "description": "With paperdoll_base: the description it is drawn from and stored with, yours rewritten to the bare body."
           }
         },
         "type": "object",
@@ -27731,6 +27749,18 @@
             "title": "Loop End S",
             "description": "A loop: where playback jumps back from, in seconds"
           },
+          "loop_files_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loop Files Url",
+            "description": "A completed loop: a zip with its intro, loop and outro as .ogg files, where the loop file repeats without a gap on its own (no auth needed; cut when fetched, a few seconds). Null when the song is not a loop"
+          },
           "created_at": {
             "type": "string",
             "title": "Created At"
@@ -27758,6 +27788,7 @@
           "loop_of",
           "loop_start_s",
           "loop_end_s",
+          "loop_files_url",
           "created_at"
         ],
         "title": "Song",
