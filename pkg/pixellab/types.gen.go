@@ -749,7 +749,7 @@ type CharacterEquipmentAnimationRequest struct {
 	Estimate bool `json:"estimate,omitzero"`
 }
 
-// CharacterJobResponse defines a model
+// Response — async; poll `/v2/background-jobs/{id}` for results.
 type CharacterJobResponse struct {
 	Usage *Usage `json:"usage,omitzero"`
 	// Background job ID for tracking generation progress.
@@ -758,6 +758,8 @@ type CharacterJobResponse struct {
 	CharacterID uuid.UUID `json:"character_id"`
 	// Job status (processing, completed, failed).
 	Status JobStatus `json:"status,omitzero"`
+	// With paperdoll_base: the description it is drawn from and stored with, yours rewritten to the bare body.
+	PaperdollDescription string `json:"paperdoll_description,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -1123,6 +1125,8 @@ type CreateCharacterEquipmentItemRequest struct {
 	Name string `json:"name,omitzero"`
 	// A character made with a palette gets the item in that palette, shaded like the character. false draws it in its own colours (for a colour the palette lacks). No effect on a character without a palette.
 	UsePalette *bool `json:"use_palette,omitzero"`
+	// A picture of the item alone, whose design and colours it is drawn after (optional; the website's Reference image). PNG, JPEG or WebP. Cut to its visible pixels; over 512 px a side it is fitted into 512.
+	ReferenceImage BaseImage `json:"reference_image,omitzero"`
 	// Only return what it would cost.
 	Estimate bool `json:"estimate,omitzero"`
 }
@@ -1230,6 +1234,8 @@ type CreateCharacterProRequest struct {
 	NoBackground *bool `json:"no_background,omitzero"`
 	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of all 8 directions is one of them; max_colors (2-64) caps the colours of all 8 directions.
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
+	// Draw the character bare, to dress with swappable equipment (`/characters/{id}/equipment`): bald, in plain underwear and barefoot (a four-legged template: its natural coat). `description` is rewritten to the bare body first, and that is what is drawn and stored. Not with `method=rotate_character` (the reference is kept as drawn); for a bare copy of a character you have, use `/create-character-state` with `paperdoll_base`.
+	PaperdollBase bool `json:"paperdoll_base,omitzero"`
 }
 
 // How the reference inputs are used:
@@ -1291,6 +1297,8 @@ type CreateCharacterRequest struct {
 	Detail Detail `json:"detail,omitzero"`
 	// If true, automatically expand `description` into a richer prompt before generating — equivalent to calling /v2/enhance-character-v3-prompt first. Only valid in from-scratch mode (omit `reference_image`); passing both returns 422. Costs an additional 0.05 generations (or equivalent credits). The expanded text is returned in `enhanced_prompt`.
 	EnhancePrompt bool `json:"enhance_prompt,omitzero"`
+	// Draw the character bare, to dress with swappable equipment (`/characters/{id}/equipment`): bald, in plain underwear and barefoot. `description` (after `enhance_prompt`, if set) is rewritten to the bare body first, and that is what is drawn and stored. From-scratch mode only (a reference image is kept as drawn); for a bare copy of a character you have, use `/create-character-state` with `paperdoll_base`.
+	PaperdollBase bool `json:"paperdoll_base,omitzero"`
 }
 
 // Response — async; poll `/v2/background-jobs/{id}` for results.
@@ -1306,6 +1314,8 @@ type CreateCharacterResponse struct {
 	EnhancedPrompt string `json:"enhanced_prompt,omitzero"`
 	// Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true.
 	EnhanceUsage *Usage `json:"enhance_usage,omitzero"`
+	// With paperdoll_base: the description it is drawn from and stored with, yours rewritten to the bare body.
+	PaperdollDescription string `json:"paperdoll_description,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -1335,6 +1345,21 @@ type CreateCharacterStateRequest struct {
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
 	// Make a paperdoll base for equipment (/characters/{id}/equipment): the same character bare (underwear, barefoot, bald; animals their natural coat) as a new character named '<name> (paperdoll)', and once it is ready its outfit taken apart into items it wears (a second job, charged when they land). edit_description stays empty.
 	PaperdollBase bool `json:"paperdoll_base,omitzero"`
+}
+
+// CreateCharacterStateResponse defines a model
+type CreateCharacterStateResponse struct {
+	Usage           *Usage    `json:"usage,omitzero"`
+	BackgroundJobID uuid.UUID `json:"background_job_id"`
+	CharacterID     uuid.UUID `json:"character_id"`
+	Status          JobStatus `json:"status,omitzero"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *CreateCharacterStateResponse) unknownEnum() bool {
+	return v.Usage != nil && v.Usage.unknownEnum() ||
+		v.Status != "" && !v.Status.Valid()
 }
 
 // Request model for 4-directions character creation endpoint

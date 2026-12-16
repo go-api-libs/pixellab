@@ -1112,7 +1112,10 @@ func (c *Client) ImageToPixelartProFlash(ctx context.Context, body ImageToPixela
 //
 //  2. **From scratch** — omit `reference_image` and the Pixen model generates a south-facing
 //     sprite from `description`, then v3 rotates it. Cost: 1 (pixen) + `ceil(s*s*8 / 65536)`
-//     where s = max(width, height). Supports `outline` and `detail` style params.
+//     where s = max(width, height). Supports `outline` and `detail` style params, and
+//     `paperdoll_base`: the character drawn bald, in plain underwear and barefoot, to dress
+//     with swappable equipment (`/characters/{id}/equipment`), as the website's Character
+//     Creator offers it.
 //
 // The result is persisted as a character — same system as
 // `/v2/create-character-with-8-directions` — so it can be animated, downloaded, and listed
@@ -1242,6 +1245,10 @@ func (c *Client) CreateCharacter(ctx context.Context, body CreateCharacterReques
 // - `create_from_concept`: text + concept image (e.g. a sketch/mood board) + optional style reference.
 // - `rotate_character`: rotate an existing character image into 8 directions.
 //
+// **Paperdoll base** (`paperdoll_base`): the character drawn bald, in plain underwear
+// and barefoot, to dress with swappable equipment (`/characters/{id}/equipment`), as the
+// website's Character Creator offers it. Not with `rotate_character`.
+//
 // **Style character** (`style_character_id`): pass the id of one of your existing
 // 8-direction or 4-direction characters to use it as the style reference — its
 // directional sprites guide the new character's style in each direction it has. Combine
@@ -1283,8 +1290,6 @@ func (c *Client) CreateCharacter(ctx context.Context, body CreateCharacterReques
 //
 // )
 // ```
-//
-// Returns: Response — async; poll `/v2/background-jobs/{id}` for results.
 //
 //	POST /create-character-pro
 func (c *Client) CreateCharacterPro(ctx context.Context, body CreateCharacterProRequest) (*CharacterJobResponse, error) {
@@ -1587,7 +1592,7 @@ func (c *Client) AnimateCharacter(ctx context.Context, body CreateCharacterAnima
 // Queues a generation job that applies a text edit to an existing character's rotations and saves the result as a new character grouped with the source via group_id. The same edit is applied consistently across all 4 or 8 directions.
 //
 //	POST /create-character-state
-func (c *Client) CreateCharacterState(ctx context.Context, body CreateCharacterStateRequest) (*CharacterJobResponse, error) {
+func (c *Client) CreateCharacterState(ctx context.Context, body CreateCharacterStateRequest) (*CreateCharacterStateResponse, error) {
 	u := c.baseURL.JoinPath("create-character-state")
 	pr, pw := io.Pipe()
 	req := (&http.Request{
@@ -1620,7 +1625,7 @@ func (c *Client) CreateCharacterState(ctx context.Context, body CreateCharacterS
 		// State queued
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
-			var out CharacterJobResponse
+			var out CreateCharacterStateResponse
 			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err

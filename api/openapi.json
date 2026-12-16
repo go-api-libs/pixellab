@@ -335,7 +335,7 @@
           "Character Creation"
         ],
         "summary": "Create character (v3, 8 rotations)",
-        "description": "Create a character with 8 directional rotations using the v3 model.\n\n**Two modes:**\n\n1. **Reference image** — provide `reference_image` (south-facing sprite) and the v3 model\n   rotates it into 8 directional views. Cost: `ceil(w*h*8 / 65536)` generations.\n\n2. **From scratch** — omit `reference_image` and the Pixen model generates a south-facing\n   sprite from `description`, then v3 rotates it. Cost: 1 (pixen) + `ceil(s*s*8 / 65536)`\n   where s = max(width, height). Supports `outline` and `detail` style params.\n\nThe result is persisted as a character — same system as\n`/v2/create-character-with-8-directions` — so it can be animated, downloaded, and listed\nalongside template-created characters.\n\n**Reference image must be south-facing for best results.** The frontend Character Creator\nenforces this and the v3 model is trained around a south-facing input.\n\n**Sizes:**\n- `reference_image`: max 256x256 pixels.\n- From-scratch `image_size`: 32-256 pixels (default 64x64). This size is sent to\n  the sprite generator; a non-square result is padded to a `max(width, height)` square\n  before rotation, and the character is stored at that square size. Animations get\n  their own larger canvas when the motion needs room.\n- Reference mode uses the uploaded frame dimensions for generation; `image_size` is\n  advisory.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Reference image mode\nresponse = client.create_character_v3(\n    description=\"cyberpunk samurai\",\n    reference_image=dict(base64=south_facing_image_b64),\n)\n\n# From-scratch mode\nresponse = client.create_character_v3(\n    description=\"cute wizard with blue robes\",\n    image_size=dict(width=48, height=48),\n)\n```",
+        "description": "Create a character with 8 directional rotations using the v3 model.\n\n**Two modes:**\n\n1. **Reference image** — provide `reference_image` (south-facing sprite) and the v3 model\n   rotates it into 8 directional views. Cost: `ceil(w*h*8 / 65536)` generations.\n\n2. **From scratch** — omit `reference_image` and the Pixen model generates a south-facing\n   sprite from `description`, then v3 rotates it. Cost: 1 (pixen) + `ceil(s*s*8 / 65536)`\n   where s = max(width, height). Supports `outline` and `detail` style params, and\n   `paperdoll_base`: the character drawn bald, in plain underwear and barefoot, to dress\n   with swappable equipment (`/characters/{id}/equipment`), as the website's Character\n   Creator offers it.\n\nThe result is persisted as a character — same system as\n`/v2/create-character-with-8-directions` — so it can be animated, downloaded, and listed\nalongside template-created characters.\n\n**Reference image must be south-facing for best results.** The frontend Character Creator\nenforces this and the v3 model is trained around a south-facing input.\n\n**Sizes:**\n- `reference_image`: max 256x256 pixels.\n- From-scratch `image_size`: 32-256 pixels (default 64x64). This size is sent to\n  the sprite generator; a non-square result is padded to a `max(width, height)` square\n  before rotation, and the character is stored at that square size. Animations get\n  their own larger canvas when the motion needs room.\n- Reference mode uses the uploaded frame dimensions for generation; `image_size` is\n  advisory.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Reference image mode\nresponse = client.create_character_v3(\n    description=\"cyberpunk samurai\",\n    reference_image=dict(base64=south_facing_image_b64),\n)\n\n# From-scratch mode\nresponse = client.create_character_v3(\n    description=\"cute wizard with blue robes\",\n    image_size=dict(width=48, height=48),\n)\n```",
         "operationId": "CreateCharacter",
         "requestBody": {
           "$ref": "#/components/requestBodies/CreateCharacter"
@@ -370,7 +370,7 @@
           "Character Creation"
         ],
         "summary": "Create character with Pro mode (8 directions)",
-        "description": "Create a character with 8 directional rotations using Pro mode.\n\nPro mode uses a reference-based generator for higher quality and finer style control than\ntemplate-based standard mode. The result is persisted as a\ncharacter — same system as `/v2/create-character-with-8-directions` — so it can be\nanimated, downloaded, and listed alongside template-created characters.\n\n**Three methods** (controlled by the `method` field):\n- `create_with_style` (default): text + optional style reference image.\n- `create_from_concept`: text + concept image (e.g. a sketch/mood board) + optional style reference.\n- `rotate_character`: rotate an existing character image into 8 directions.\n\n**Style character** (`style_character_id`): pass the id of one of your existing\n8-direction or 4-direction characters to use it as the style reference — its\ndirectional sprites guide the new character's style in each direction it has. Combine\nwith `create_with_style` (text-driven) or `create_from_concept` (concept image in that\ncharacter's style).\n\n**Sizes:**\n- `image_size`: 32-168 pixels (requested output frame). The persisted rotations share\n  a square canvas whose side is at least `max(width, height)` and may grow up to 256\n  pixels to fit generated content.\n  Must be at least the style character's sprite content size when `style_character_id` is set.\n- `reference_image`: max 168x168.\n- `concept_image`: max 1024x1024.\n\n**Cost:** dynamic — typically 10-25 generations depending on output size.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Style-guided creation\nresponse = client.create_character_pro(\n    description=\"cyberpunk samurai with red coat\",\n    image_size=dict(width=96, height=96),\n    method=\"create_with_style\",\n)\n\n# Rotate an existing character\nresponse = client.create_character_pro(\n    description=\"cyberpunk samurai\",\n    image_size=dict(width=96, height=96),\n    method=\"rotate_character\",\n    reference_image=dict(base64=existing_character_b64),\n)\n```",
+        "description": "Create a character with 8 directional rotations using Pro mode.\n\nPro mode uses a reference-based generator for higher quality and finer style control than\ntemplate-based standard mode. The result is persisted as a\ncharacter — same system as `/v2/create-character-with-8-directions` — so it can be\nanimated, downloaded, and listed alongside template-created characters.\n\n**Three methods** (controlled by the `method` field):\n- `create_with_style` (default): text + optional style reference image.\n- `create_from_concept`: text + concept image (e.g. a sketch/mood board) + optional style reference.\n- `rotate_character`: rotate an existing character image into 8 directions.\n\n**Paperdoll base** (`paperdoll_base`): the character drawn bald, in plain underwear\nand barefoot, to dress with swappable equipment (`/characters/{id}/equipment`), as the\nwebsite's Character Creator offers it. Not with `rotate_character`.\n\n**Style character** (`style_character_id`): pass the id of one of your existing\n8-direction or 4-direction characters to use it as the style reference — its\ndirectional sprites guide the new character's style in each direction it has. Combine\nwith `create_with_style` (text-driven) or `create_from_concept` (concept image in that\ncharacter's style).\n\n**Sizes:**\n- `image_size`: 32-168 pixels (requested output frame). The persisted rotations share\n  a square canvas whose side is at least `max(width, height)` and may grow up to 256\n  pixels to fit generated content.\n  Must be at least the style character's sprite content size when `style_character_id` is set.\n- `reference_image`: max 168x168.\n- `concept_image`: max 1024x1024.\n\n**Cost:** dynamic — typically 10-25 generations depending on output size.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Style-guided creation\nresponse = client.create_character_pro(\n    description=\"cyberpunk samurai with red coat\",\n    image_size=dict(width=96, height=96),\n    method=\"create_with_style\",\n)\n\n# Rotate an existing character\nresponse = client.create_character_pro(\n    description=\"cyberpunk samurai\",\n    image_size=dict(width=96, height=96),\n    method=\"rotate_character\",\n    reference_image=dict(base64=existing_character_b64),\n)\n```",
         "operationId": "CreateCharacterPro",
         "requestBody": {
           "$ref": "#/components/requestBodies/CreateCharacterPro"
@@ -7834,6 +7834,7 @@
       },
       "CharacterJobResponse": {
         "title": "CreateCharacterProResponse",
+        "description": "Response — async; poll `/v2/background-jobs/{id}` for results.",
         "type": "object",
         "properties": {
           "usage": {
@@ -7866,6 +7867,18 @@
             "description": "Job status (processing, completed, failed).",
             "default": "processing",
             "$ref": "#/components/schemas/JobStatus"
+          },
+          "paperdoll_description": {
+            "title": "Paperdoll Description",
+            "description": "With paperdoll_base: the description it is drawn from and stored with, yours rewritten to the bare body.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -8957,6 +8970,18 @@
             "type": "boolean",
             "default": true
           },
+          "reference_image": {
+            "description": "A picture of the item alone, whose design and colours it is drawn after (optional; the website's Reference image). PNG, JPEG or WebP. Cut to its visible pixels; over 512 px a side it is fitted into 512.",
+            "anyOf": [
+              {
+                "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")",
+                "$ref": "#/components/schemas/BaseImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "estimate": {
             "title": "Estimate",
             "description": "Only return what it would cost.",
@@ -9271,6 +9296,12 @@
                 "type": "null"
               }
             ]
+          },
+          "paperdoll_base": {
+            "title": "Paperdoll Base",
+            "description": "Draw the character bare, to dress with swappable equipment (`/characters/{id}/equipment`): bald, in plain underwear and barefoot (a four-legged template: its natural coat). `description` is rewritten to the bare body first, and that is what is drawn and stored. Not with `method=rotate_character` (the reference is kept as drawn); for a bare copy of a character you have, use `/create-character-state` with `paperdoll_base`.",
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
@@ -9444,6 +9475,12 @@
             "description": "If true, automatically expand `description` into a richer prompt before generating — equivalent to calling /v2/enhance-character-v3-prompt first. Only valid in from-scratch mode (omit `reference_image`); passing both returns 422. Costs an additional 0.05 generations (or equivalent credits). The expanded text is returned in `enhanced_prompt`.",
             "type": "boolean",
             "default": false
+          },
+          "paperdoll_base": {
+            "title": "Paperdoll Base",
+            "description": "Draw the character bare, to dress with swappable equipment (`/characters/{id}/equipment`): bald, in plain underwear and barefoot. `description` (after `enhance_prompt`, if set) is rewritten to the bare body first, and that is what is drawn and stored. From-scratch mode only (a reference image is kept as drawn); for a bare copy of a character you have, use `/create-character-state` with `paperdoll_base`.",
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
@@ -9545,6 +9582,18 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paperdoll_description": {
+            "title": "Paperdoll Description",
+            "description": "With paperdoll_base: the description it is drawn from and stored with, yours rewritten to the bare body.",
+            "anyOf": [
+              {
+                "type": "string"
               },
               {
                 "type": "null"
@@ -9654,6 +9703,44 @@
           "character_id": "456e7890-e89b-12d3-a456-426614174001",
           "edit_description": "wearing red armor"
         }
+      },
+      "CreateCharacterStateResponse": {
+        "title": "CreateCharacterStateResponse",
+        "type": "object",
+        "properties": {
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "example": {
+              "type": "usd",
+              "usd": 0.02
+            }
+          },
+          "background_job_id": {
+            "title": "Background Job Id",
+            "type": "string",
+            "format": "uuid"
+          },
+          "character_id": {
+            "title": "Character Id",
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "default": "queued",
+            "$ref": "#/components/schemas/JobStatus"
+          }
+        },
+        "required": [
+          "background_job_id",
+          "character_id"
+        ]
       },
       "CreateCharacterWith4DirectionsRequest": {
         "title": "CreateCharacterWith4DirectionsRequest",
@@ -26056,7 +26143,6 @@
         "content": {
           "application/json": {
             "schema": {
-              "description": "Response — async; poll `/v2/background-jobs/{id}` for results.",
               "$ref": "#/components/schemas/CharacterJobResponse"
             }
           }
@@ -26092,7 +26178,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/CharacterJobResponse"
+              "$ref": "#/components/schemas/CreateCharacterStateResponse"
             }
           }
         }
