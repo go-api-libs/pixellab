@@ -2312,6 +2312,8 @@ type CreateTilesetRequest struct {
 	StepSlope float64 `json:"step_slope,omitzero"`
 	// mode='pro' only. The two diagonal tiles (upper terrain in opposite corners): true joins the two upper corners through the middle into one area; false (default) leaves the lower terrain running between them. On tall walls (transition_size above 0.4) the upper corner's wall turns forward to meet the lower block.
 	ConnectDiagonals bool `json:"connect_diagonals,omitzero"`
+	// mode='pro' with tall walls (transition_size 0.5 or 1.0) only: 6 more tiles built from the set's own after painting - one-row steps (one part of a raised area reaching one row further down than the part beside it) and wall feet (a wall's foot touching another raised area's corner). The set then has 30 tiles and its tileset15 sheet 2 more columns on the right. No extra cost.
+	Extended bool `json:"extended,omitzero"`
 	// No effect: standard runs on pixen and pro ignores it; kept so existing calls work.
 	TextGuidanceScale float64 `json:"text_guidance_scale,omitzero"`
 	// No effect: standard runs on pixen and pro ignores it; kept so existing calls work.
@@ -6736,7 +6738,7 @@ func (v *TilesProSummary) unknownEnum() bool {
 
 // Tileset containing individual tiles
 type TilesetData struct {
-	// Total number of tiles in the tileset (16 for standard, 25 for transition_size=1.0)
+	// Total number of tiles in the tileset (16 for standard, 25 for transition_size=1.0, 30 for a Pro tall set made with extended)
 	TotalTiles int `json:"total_tiles"`
 	// Size of each individual tile in pixels
 	TileSize map[string]int `json:"tile_size"`
