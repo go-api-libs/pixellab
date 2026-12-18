@@ -1027,7 +1027,7 @@ type CreateCharacterAnimationRequest struct {
 	Mode CreateCharacterAnimationRequestMode `json:"mode,omitzero"`
 	// Animation template ID: a template clip (skeleton-v3 by default). Available: `angry`, `attack`, `attack-back`, `attack-left`, `attack-right`, `backflip`, `bark`, `breathing-idle`, `cross-punch`, `crouched-walking`, ...
 	TemplateAnimationID AnimationTemplate `json:"template_animation_id,omitzero"`
-	// One of the website's template animations that run on `mode='pixminimax'` (the default here) or `mode='v3'`: the motion is written for each direction from the action, so leave `action_description` out. Every action with its frame count and engines: `walking` (Walking, 8 frames, v3 or pixminimax); `running` (Running, 8 frames, v3 or pixminimax); `full sprinting` (Full Sprint, 8 frames, v3 or pixminimax); `idle breathing` (Idle, 8 frames, pixminimax only); `punch` (Right Punch, 8 frames, pixminimax only); `left punch` (Left Punch, 8 frames, pixminimax only); `high kick` (High Kick, 8 frames, pixminimax only); `swoop kick` (Swoop Kick, 8 frames, pixminimax only); `two punch combo` (Two Punch Combo, 16 frames, pixminimax only); `uppercut` (Uppercut, 8 frames, pixminimax only). The frame count is the action's own (leave `frame_count` out). One job per direction (south by default), priced like a custom animation of that frame count on the character's canvas. Works on every character, four-legged ones included.
+	// One of the website's template animations that run on `mode='pixminimax'` (the default here) or `mode='v3'`: the motion is written for each direction from the action, so leave `action_description` out. Every action with its frame count and engines: `walking` (Walking, 8 frames, v3 or pixminimax); `running` (Running, 8 frames, v3 or pixminimax); `full sprinting` (Full Sprint, 8 frames, v3 or pixminimax); `idle breathing` (Idle, 8 frames, pixminimax only); `punch` (Right Punch, 8 frames, pixminimax only); `high kick` (High Kick, 8 frames, pixminimax only); `swoop kick` (Swoop Kick, 8 frames, pixminimax only); `two punch combo` (Two Punch Combo, 16 frames, pixminimax only); `uppercut` (Uppercut, 8 frames, pixminimax only). The frame count is the action's own (leave `frame_count` out). One job per direction (south by default), priced like a custom animation of that frame count on the character's canvas. Works on every character, four-legged ones included.
 	TemplateAction TemplateAction `json:"template_action,omitzero"`
 	// `mode='skeleton-v3'` with `template_animation_id` only: the website's motion sliders. Any left out stay at the template's own motion. A direction added to an existing `animation_group_id` reuses the group's sliders; different ones are refused, since every direction of one animation moves the same way.
 	MotionAdjustments *MotionSliders `json:"motion_adjustments,omitzero"`
@@ -6393,7 +6393,7 @@ type TargetPalette struct {
 	Smart bool `json:"smart,omitzero"`
 }
 
-// One of the website's template animations that run on `mode='pixminimax'` (the default here) or `mode='v3'`: the motion is written for each direction from the action, so leave `action_description` out. Every action with its frame count and engines: `walking` (Walking, 8 frames, v3 or pixminimax); `running` (Running, 8 frames, v3 or pixminimax); `full sprinting` (Full Sprint, 8 frames, v3 or pixminimax); `idle breathing` (Idle, 8 frames, pixminimax only); `punch` (Right Punch, 8 frames, pixminimax only); `left punch` (Left Punch, 8 frames, pixminimax only); `high kick` (High Kick, 8 frames, pixminimax only); `swoop kick` (Swoop Kick, 8 frames, pixminimax only); `two punch combo` (Two Punch Combo, 16 frames, pixminimax only); `uppercut` (Uppercut, 8 frames, pixminimax only). The frame count is the action's own (leave `frame_count` out). One job per direction (south by default), priced like a custom animation of that frame count on the character's canvas. Works on every character, four-legged ones included.
+// One of the website's template animations that run on `mode='pixminimax'` (the default here) or `mode='v3'`: the motion is written for each direction from the action, so leave `action_description` out. Every action with its frame count and engines: `walking` (Walking, 8 frames, v3 or pixminimax); `running` (Running, 8 frames, v3 or pixminimax); `full sprinting` (Full Sprint, 8 frames, v3 or pixminimax); `idle breathing` (Idle, 8 frames, pixminimax only); `punch` (Right Punch, 8 frames, pixminimax only); `high kick` (High Kick, 8 frames, pixminimax only); `swoop kick` (Swoop Kick, 8 frames, pixminimax only); `two punch combo` (Two Punch Combo, 16 frames, pixminimax only); `uppercut` (Uppercut, 8 frames, pixminimax only). The frame count is the action's own (leave `frame_count` out). One job per direction (south by default), priced like a custom animation of that frame count on the character's canvas. Works on every character, four-legged ones included.
 type TemplateAction string
 
 const (
@@ -6402,7 +6402,6 @@ const (
 	TemplateActionFullSprinting TemplateAction = "full sprinting"
 	TemplateActionIdleBreathing TemplateAction = "idle breathing"
 	TemplateActionPunch         TemplateAction = "punch"
-	TemplateActionLeftPunch     TemplateAction = "left punch"
 	TemplateActionHighKick      TemplateAction = "high kick"
 	TemplateActionSwoopKick     TemplateAction = "swoop kick"
 	TemplateActionTwoPunchCombo TemplateAction = "two punch combo"
@@ -6412,7 +6411,7 @@ const (
 // Valid indicates whether the value is a known member of the TemplateAction enum.
 func (e TemplateAction) Valid() bool {
 	switch e {
-	case TemplateActionWalking, TemplateActionRunning, TemplateActionFullSprinting, TemplateActionIdleBreathing, TemplateActionPunch, TemplateActionLeftPunch, TemplateActionHighKick, TemplateActionSwoopKick, TemplateActionTwoPunchCombo, TemplateActionUppercut:
+	case TemplateActionWalking, TemplateActionRunning, TemplateActionFullSprinting, TemplateActionIdleBreathing, TemplateActionPunch, TemplateActionHighKick, TemplateActionSwoopKick, TemplateActionTwoPunchCombo, TemplateActionUppercut:
 		return true
 	default:
 		return false

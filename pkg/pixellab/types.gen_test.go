@@ -532,7 +532,7 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("SubscriptionStatus(%v): valid, though no member", "not a member")
 	}
 
-	for _, v := range []TemplateAction{TemplateActionWalking, TemplateActionRunning, TemplateActionFullSprinting, TemplateActionIdleBreathing, TemplateActionPunch, TemplateActionLeftPunch, TemplateActionHighKick, TemplateActionSwoopKick, TemplateActionTwoPunchCombo, TemplateActionUppercut} {
+	for _, v := range []TemplateAction{TemplateActionWalking, TemplateActionRunning, TemplateActionFullSprinting, TemplateActionIdleBreathing, TemplateActionPunch, TemplateActionHighKick, TemplateActionSwoopKick, TemplateActionTwoPunchCombo, TemplateActionUppercut} {
 		if !v.Valid() {
 			t.Errorf("TemplateAction %v: not valid", v)
 		}
