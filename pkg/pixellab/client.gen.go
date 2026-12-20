@@ -234,7 +234,7 @@ func (c *Client) GenerateImage(ctx context.Context, body GenerateImageRequest) (
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("GenerateImage: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -340,7 +340,7 @@ func (c *Client) CreateImagePixen(ctx context.Context, body CreateImagePixenRequ
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("CreateImagePixen: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -466,7 +466,7 @@ func (c *Client) GenerateWithStyle(ctx context.Context, body GenerateWithStyleRe
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("GenerateWithStyle: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -569,7 +569,7 @@ func (c *Client) CreateImagePixflux(ctx context.Context, body CreateImagePixflux
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("CreateImagePixflux: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -666,7 +666,7 @@ func (c *Client) CreateImagePixfluxBackground(ctx context.Context, body CreateIm
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("CreateImagePixfluxBackground: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -771,7 +771,7 @@ func (c *Client) CreateImageBitforge(ctx context.Context, body CreateImageBitfor
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("CreateImageBitforge: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -885,7 +885,7 @@ func (c *Client) ImageToPixelart(ctx context.Context, body ImageToPixelartReques
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
-		return nil, fmt.Errorf("ImageToPixelart: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -999,7 +999,7 @@ func (c *Client) ImageToPixelartPro(ctx context.Context, body ImageToPixelartPro
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("ImageToPixelartPro: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -1212,7 +1212,7 @@ func (c *Client) CreateCharacter(ctx context.Context, body CreateCharacterReques
 		// Invalid API token
 		// Insufficient credits
 		// Concurrency limit reached
-		return nil, fmt.Errorf("CreateCharacter: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error (bad dimensions, invalid image)
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -1347,7 +1347,7 @@ func (c *Client) CreateCharacterPro(ctx context.Context, body CreateCharacterPro
 		// Invalid API token
 		// Insufficient credits
 		// Concurrency limit reached
-		return nil, fmt.Errorf("CreateCharacterPro: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error (bad dimensions, missing required image)
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -1568,7 +1568,7 @@ func (c *Client) AnimateCharacter(ctx context.Context, body CreateCharacterAnima
 		// Character or animation_group_id not found
 		// animation_group_id already has one of the requested directions
 		// Too many requests
-		return nil, fmt.Errorf("AnimateCharacter: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -1649,7 +1649,7 @@ func (c *Client) CreateCharacterState(ctx context.Context, body CreateCharacterS
 		// Insufficient generations
 		// Source character not found
 		// Concurrent job limit reached
-		return nil, fmt.Errorf("CreateCharacterState: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -1800,7 +1800,7 @@ func (c *Client) CreateCharacterWith4Directions(ctx context.Context, body Create
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
-		return nil, fmt.Errorf("CreateCharacterWith4Directions: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -1908,7 +1908,7 @@ func (c *Client) ListCharacters(ctx context.Context, params *ListCharactersParam
 	case http.StatusUnauthorized, http.StatusTooManyRequests:
 		// Invalid API token
 		// Too many requests
-		return nil, fmt.Errorf("ListCharacters: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Invalid pagination parameters
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2004,7 +2004,7 @@ func (c *Client) GetCharacter(ctx context.Context, characterID uuid.UUID) (*GetC
 		// Character belongs to another user
 		// Character not found
 		// Too many requests
-		return nil, fmt.Errorf("GetCharacter: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2158,7 +2158,7 @@ func (c *Client) UpdateCharacter(ctx context.Context, characterID uuid.UUID, bod
 		// Invalid API token
 		// Character not found
 		// Character has no state group to carry a name
-		return nil, fmt.Errorf("UpdateCharacter: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2288,7 +2288,7 @@ func (c *Client) GetCharacterZip(ctx context.Context, characterID uuid.UUID, par
 	case http.StatusNotFound, http.StatusLocked:
 		// Character not found
 		// Character or animations still being generated
-		return nil, fmt.Errorf("GetCharacterZip: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2394,7 +2394,7 @@ func (c *Client) GetCharacterSpritesheet(ctx context.Context, characterID uuid.U
 		// Character not found, or no such equipment item
 		// outfit=worn with nothing worn, or an item not made yet
 		// Character or animations still being generated
-		return nil, fmt.Errorf("GetCharacterSpritesheet: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Character generation failed
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2502,7 +2502,7 @@ func (c *Client) UpdateCharacterTags(ctx context.Context, characterID uuid.UUID,
 		// Character belongs to another user
 		// Character not found
 		// Too many requests
-		return nil, fmt.Errorf("UpdateCharacterTags: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2587,7 +2587,7 @@ func (c *Client) Create1DirectionObject(ctx context.Context, body Create1Directi
 		// Invalid API token
 		// Insufficient generations or credits
 		// Concurrent job limit reached
-		return nil, fmt.Errorf("Create1DirectionObject: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2674,7 +2674,7 @@ func (c *Client) Create8DirectionObject(ctx context.Context, body Create8Directi
 		// Invalid API token
 		// Insufficient generations or credits
 		// Concurrent job limit reached
-		return nil, fmt.Errorf("Create8DirectionObject: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2764,7 +2764,7 @@ func (c *Client) CreateObjectAnimation(ctx context.Context, objectID uuid.UUID, 
 		// Object or animation_group_id not found
 		// Direction already animated (pass replace_existing=true to overwrite)
 		// All directions rate-limited (no jobs queued)
-		return nil, fmt.Errorf("CreateObjectAnimation: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2855,7 +2855,7 @@ func (c *Client) DeleteObjectAnimations(ctx context.Context, objectID uuid.UUID,
 		// Invalid API token
 		// Object not found or not owned by you
 		// animation_type is ambiguous — pass animation_group_id
-		return nil, fmt.Errorf("DeleteObjectAnimations: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2936,7 +2936,7 @@ func (c *Client) CreateObjectState(ctx context.Context, objectID uuid.UUID, body
 		// Insufficient generations
 		// Source object not found
 		// Concurrent job limit reached
-		return nil, fmt.Errorf("CreateObjectState: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3018,7 +3018,7 @@ func (c *Client) SelectObjectFrames(ctx context.Context, objectID uuid.UUID, bod
 		// Invalid API token
 		// Object not found
 		// The expansion is still generating
-		return nil, fmt.Errorf("SelectObjectFrames: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3092,7 +3092,7 @@ func (c *Client) DismissObjectReview(ctx context.Context, objectID uuid.UUID) (*
 		// Object not in review status
 		// Invalid API token
 		// Object not found
-		return nil, fmt.Errorf("DismissObjectReview: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3177,7 +3177,7 @@ func (c *Client) ExpandObjectRotations(ctx context.Context, objectID uuid.UUID, 
 		// Insufficient generations or credits
 		// Object not found
 		// Concurrent job limit reached
-		return nil, fmt.Errorf("ExpandObjectRotations: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3276,7 +3276,7 @@ func (c *Client) ListObjects(ctx context.Context, params *ListObjectsParams) (*L
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("ListObjects: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Invalid pagination parameters
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3359,7 +3359,7 @@ func (c *Client) GetObject(ctx context.Context, objectID uuid.UUID) (*GetObjectR
 		// Invalid API token
 		// Object belongs to another user
 		// Object not found
-		return nil, fmt.Errorf("GetObject: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3441,7 +3441,7 @@ func (c *Client) DeleteObject(ctx context.Context, objectID uuid.UUID) (*DeleteO
 		// Invalid API token
 		// Object belongs to another user
 		// Object not found
-		return nil, fmt.Errorf("DeleteObject: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3520,7 +3520,7 @@ func (c *Client) UpdateObject(ctx context.Context, objectID uuid.UUID, body Upda
 		// Invalid API token
 		// Object not found
 		// Object has no state group to carry a name
-		return nil, fmt.Errorf("UpdateObject: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3615,7 +3615,7 @@ func (c *Client) UpdateObjectTags(ctx context.Context, objectID uuid.UUID, body 
 		// Invalid API token
 		// Object belongs to another user
 		// Object not found
-		return nil, fmt.Errorf("UpdateObjectTags: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3703,7 +3703,7 @@ func (c *Client) GetObjectSpritesheet(ctx context.Context, objectID uuid.UUID) (
 		// Invalid API token
 		// Object belongs to another user
 		// Object not found
-		return nil, fmt.Errorf("GetObjectSpritesheet: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3796,7 +3796,7 @@ func (c *Client) DeleteCharacterAnimations(ctx context.Context, characterID uuid
 		// Invalid API token
 		// Character not found or not owned by you
 		// animation_type is ambiguous — pass animation_group_id
-		return nil, fmt.Errorf("DeleteCharacterAnimations: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3867,7 +3867,7 @@ func (c *Client) DeleteCharacterAnimation(ctx context.Context, characterID uuid.
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Character, or animation on it, not found
-		return nil, fmt.Errorf("DeleteCharacterAnimation: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -3945,7 +3945,7 @@ func (c *Client) UpdateCharacterAnimation(ctx context.Context, characterID uuid.
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Character or animation not found
-		return nil, fmt.Errorf("UpdateCharacterAnimation: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -4016,7 +4016,7 @@ func (c *Client) DeleteCharacterAnimationDirection(ctx context.Context, characte
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Character, animation, or direction not found
-		return nil, fmt.Errorf("DeleteCharacterAnimationDirection: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -4140,7 +4140,7 @@ func (c *Client) AnimateWithTextV3(ctx context.Context, body AnimateWithTextV3Re
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent background jobs
-		return nil, fmt.Errorf("AnimateWithTextV3: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -4246,7 +4246,7 @@ func (c *Client) AnimatePixminimax(ctx context.Context, body AnimatePixminimaxRe
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent background jobs
-		return nil, fmt.Errorf("AnimatePixminimax: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -4398,7 +4398,7 @@ func (c *Client) Interpolation(ctx context.Context, body InterpolationRequest) (
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("Interpolation: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -4537,7 +4537,7 @@ func (c *Client) EditAnimation(ctx context.Context, body EditAnimationRequest) (
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("EditAnimation: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -4674,7 +4674,7 @@ func (c *Client) TransferOutfit(ctx context.Context, body TransferOutfitRequest)
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("TransferOutfit: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -4823,7 +4823,7 @@ func (c *Client) AnimateWithTextV2(ctx context.Context, body AnimateWithTextV2Re
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("AnimateWithTextV2: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -4933,7 +4933,7 @@ func (c *Client) AnimateWithText(ctx context.Context, body AnimateWithTextReques
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("AnimateWithText: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5036,7 +5036,7 @@ func (c *Client) EstimateSkeleton(ctx context.Context, body EstimateSkeletonRequ
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("EstimateSkeleton: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5144,7 +5144,7 @@ func (c *Client) EstimateCustomSkeleton(ctx context.Context, body EstimateCustom
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent background jobs
-		return nil, fmt.Errorf("EstimateCustomSkeleton: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5263,7 +5263,7 @@ func (c *Client) AnimateWithSkeletonV3(ctx context.Context, body AnimateWithSkel
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent background jobs
-		return nil, fmt.Errorf("AnimateWithSkeletonV3: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5375,7 +5375,7 @@ func (c *Client) AnimateWithSkeleton(ctx context.Context, body AnimateWithSkelet
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("AnimateWithSkeleton: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5501,7 +5501,7 @@ func (c *Client) CreateVfx(ctx context.Context, body CreateVfxRequest) (*CreateV
 		// Insufficient credits
 		// Too many concurrent jobs
 		// The renderer is busy; retry in a few seconds
-		return nil, fmt.Errorf("CreateVfx: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5594,7 +5594,7 @@ func (c *Client) GetVfxEffects(ctx context.Context, params *GetVfxEffectsParams)
 	case http.StatusBadRequest, http.StatusUnauthorized:
 		// Cursor given halfway or not ISO 8601
 		// Invalid API token
-		return nil, fmt.Errorf("GetVfxEffects: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5665,7 +5665,7 @@ func (c *Client) DeleteVfxEffect(ctx context.Context, effectID uuid.UUID) (*Dele
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// No saved effect with that id in your library
-		return nil, fmt.Errorf("DeleteVfxEffect: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5749,7 +5749,7 @@ func (c *Client) ListMusic(ctx context.Context, params *ListMusicParams) (*ListM
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("ListMusic: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5845,7 +5845,7 @@ func (c *Client) CreateMusic(ctx context.Context, body CreateMusicRequest) (*Sta
 		// Needs a tier 2 subscription or higher
 		// The song to restyle was not found
 		// Too many jobs running
-		return nil, fmt.Errorf("CreateMusic: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// The request breaks a rule (the detail says which)
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -5939,7 +5939,7 @@ func (c *Client) SetMusicLoop(ctx context.Context, songID uuid.UUID) (*StartedMu
 		// Song not found
 		// The song has no audio yet
 		// Too many jobs running
-		return nil, fmt.Errorf("SetMusicLoop: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// The song can't be looped (the detail says why)
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6024,7 +6024,7 @@ func (c *Client) ImproveMusicStyle(ctx context.Context, body ImproveMusicStyleRe
 		// Not enough generations or credits
 		// Needs a tier 2 subscription or higher
 		// The writer failed; try again
-		return nil, fmt.Errorf("ImproveMusicStyle: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6109,7 +6109,7 @@ func (c *Client) CreateMusicLyric(ctx context.Context, body CreateMusicLyricRequ
 		// Not enough generations or credits
 		// Needs a tier 2 subscription or higher
 		// The writer failed; try again
-		return nil, fmt.Errorf("CreateMusicLyric: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6180,7 +6180,7 @@ func (c *Client) GetMusic(ctx context.Context, songID uuid.UUID) (*Song, error) 
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("GetMusic: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6246,7 +6246,7 @@ func (c *Client) DeleteMusic(ctx context.Context, songID uuid.UUID) (*DeleteResp
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("DeleteMusic: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6324,7 +6324,7 @@ func (c *Client) UpdateMusic(ctx context.Context, songID uuid.UUID, body RenameR
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("UpdateMusic: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// A blank name
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6408,7 +6408,7 @@ func (c *Client) ListSoundEffects(ctx context.Context, params *ListSoundEffectsP
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("ListSoundEffects: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6506,7 +6506,7 @@ func (c *Client) CreateSoundEffect(ctx context.Context, body CreateSoundEffectRe
 		// Not enough generations or credits
 		// Needs a tier 2 subscription or higher
 		// Too many jobs running
-		return nil, fmt.Errorf("CreateSoundEffect: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6577,7 +6577,7 @@ func (c *Client) GetSoundEffect(ctx context.Context, soundEffectID uuid.UUID) (*
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("GetSoundEffect: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6643,7 +6643,7 @@ func (c *Client) DeleteSoundEffect(ctx context.Context, soundEffectID uuid.UUID)
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("DeleteSoundEffect: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6721,7 +6721,7 @@ func (c *Client) UpdateSoundEffect(ctx context.Context, soundEffectID uuid.UUID,
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("UpdateSoundEffect: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// A blank name
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6846,7 +6846,7 @@ func (c *Client) Generate8RotationsV3(ctx context.Context, body Generate8Rotatio
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent background jobs
-		return nil, fmt.Errorf("Generate8RotationsV3: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -6977,7 +6977,7 @@ func (c *Client) Generate8RotationsV2(ctx context.Context, body Generate8Rotatio
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("Generate8RotationsV2: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -7086,7 +7086,7 @@ func (c *Client) Rotate(ctx context.Context, body RotateRequest) (*ImageResponse
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("Rotate: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -7220,7 +7220,7 @@ func (c *Client) EditImages(ctx context.Context, body EditImagesRequest) (*JobRe
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("EditImages: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -7328,7 +7328,7 @@ func (c *Client) EditImagePixen(ctx context.Context, body EditImagePixenRequest)
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("EditImagePixen: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -7425,7 +7425,7 @@ func (c *Client) SaveToAsset(ctx context.Context, body SaveToAssetRequest) (*Sav
 		// Another save to this asset is running; retry
 		// Too many calls; retry shortly
 		// Failed partway: `detail.previous_frames` restores what was there
-		return nil, fmt.Errorf("SaveToAsset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Refused: the detail says what to change
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -7522,7 +7522,7 @@ func (c *Client) EditImage(ctx context.Context, body EditImageRequest) (*JobResp
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("EditImage: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -7647,7 +7647,7 @@ func (c *Client) InpaintV3(ctx context.Context, body InpaintV3Request) (*JobResp
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("InpaintV3: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -7753,7 +7753,7 @@ func (c *Client) Inpaint(ctx context.Context, body InpaintRequest) (*ImageRespon
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("Inpaint: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -7844,7 +7844,7 @@ func (c *Client) ListTilesets(ctx context.Context, params *ListTilesetsParams) (
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("ListTilesets: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Invalid pagination parameters
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8032,7 +8032,7 @@ func (c *Client) CreateTileset(ctx context.Context, body CreateTilesetRequest) (
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("CreateTileset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8160,7 +8160,7 @@ func (c *Client) GetTileset(ctx context.Context, tilesetID uuid.UUID, params *Ge
 		// Invalid API token
 		// Tileset not found
 		// Tileset is still being generated
-		return nil, fmt.Errorf("GetTileset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8234,7 +8234,7 @@ func (c *Client) DeleteTileset(ctx context.Context, tilesetID uuid.UUID) (*Delet
 		// Invalid API token
 		// Tileset belongs to another user
 		// Tileset not found
-		return nil, fmt.Errorf("DeleteTileset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8312,7 +8312,7 @@ func (c *Client) UpdateTileset(ctx context.Context, tilesetID uuid.UUID, body Re
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Tileset not found
-		return nil, fmt.Errorf("UpdateTileset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8389,7 +8389,7 @@ func (c *Client) SetTilesetImport(ctx context.Context, body SetTilesetImportRequ
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("SetTilesetImport: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Not a tileset sheet of a supported size
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8473,7 +8473,7 @@ func (c *Client) ListSidescrollerTilesets(ctx context.Context, params *ListSides
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("ListSidescrollerTilesets: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8606,7 +8606,7 @@ func (c *Client) CreateSidescrollerTileset(ctx context.Context, body CreateSides
 		// lower_base_tile_id not found
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("CreateSidescrollerTileset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8681,7 +8681,7 @@ func (c *Client) GetSidescrollerTileset(ctx context.Context, tilesetID uuid.UUID
 		// Invalid API token
 		// Sidescroller tileset not found
 		// Still being generated; see Retry-After header
-		return fmt.Errorf("GetSidescrollerTileset: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8755,7 +8755,7 @@ func (c *Client) DeleteSidescrollerTileset(ctx context.Context, tilesetID uuid.U
 		// Invalid API token
 		// Tileset belongs to another user
 		// Tileset not found
-		return nil, fmt.Errorf("DeleteSidescrollerTileset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -8918,7 +8918,7 @@ func (c *Client) CreateTilesPro(ctx context.Context, body CreateTilesProRequest)
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
-		return nil, fmt.Errorf("CreateTilesPro: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9015,7 +9015,7 @@ func (c *Client) GetTilesPro(ctx context.Context, tileID uuid.UUID) (*GetTilesPr
 		// Invalid API token
 		// Tiles not found
 		// Tiles still processing
-		return nil, fmt.Errorf("GetTilesPro: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9090,7 +9090,7 @@ func (c *Client) DeleteTilesPro(ctx context.Context, tileID uuid.UUID) (*DeleteT
 		// Tile belongs to another user
 		// Tile not found
 		// Tile is still generating
-		return nil, fmt.Errorf("DeleteTilesPro: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9167,7 +9167,7 @@ func (c *Client) SetTilesProImport(ctx context.Context, body SetTilesProImportRe
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("SetTilesProImport: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// A frame is not a PNG of the size tile_type needs
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9251,7 +9251,7 @@ func (c *Client) ListTilesPro(ctx context.Context, params *ListTilesProParams) (
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("ListTilesPro: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9378,7 +9378,7 @@ func (c *Client) CreateIsometricTile(ctx context.Context, body CreateIsometricTi
 		// Insufficient credits
 		// Too many requests
 		// Rate limit exceeded
-		return nil, fmt.Errorf("CreateIsometricTile: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9473,7 +9473,7 @@ func (c *Client) GetIsometricTile(ctx context.Context, tileID uuid.UUID) (*Image
 		// Invalid API token
 		// Tile not found
 		// Tile still processing
-		return nil, fmt.Errorf("GetIsometricTile: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9547,7 +9547,7 @@ func (c *Client) DeleteIsometricTile(ctx context.Context, tileID uuid.UUID) (*De
 		// Invalid API token
 		// Tile belongs to another user
 		// Tile not found
-		return nil, fmt.Errorf("DeleteIsometricTile: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9638,7 +9638,7 @@ func (c *Client) ListIsometricTiles(ctx context.Context, params *ListIsometricTi
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("ListIsometricTiles: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Invalid pagination parameters
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9735,7 +9735,7 @@ func (c *Client) CreateMapObject(ctx context.Context, body CreateMapObjectReques
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
-		return nil, fmt.Errorf("CreateMapObject: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9814,7 +9814,7 @@ func (c *Client) GetMapObject(ctx context.Context, objectID uuid.UUID) (*GetMapO
 		// Object not found
 		// Object generation failed permanently
 		// Still generating; see Retry-After header
-		return nil, fmt.Errorf("GetMapObject: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9908,7 +9908,7 @@ func (c *Client) CreateRoom(ctx context.Context, body CreateRoomRequest) (*RoomQ
 		// The style room or project isn't yours
 		// The style room can't be one (says why)
 		// Too many background jobs running
-		return nil, fmt.Errorf("CreateRoom: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error (the floor plan or doors say what is wrong)
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -9989,7 +9989,7 @@ func (c *Client) CutRoomOutFurniture(ctx context.Context, roomID uuid.UUID) (*Ro
 		// Room not found
 		// Its furniture can't be cut out now (says why)
 		// Too many background jobs running
-		return nil, fmt.Errorf("CutRoomOutFurniture: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10077,7 +10077,7 @@ func (c *Client) AddRoomFurnitureToObjects(ctx context.Context, roomID uuid.UUID
 		// Invalid API token
 		// Room not found
 		// Its furniture isn't cut out yet (says why)
-		return nil, fmt.Errorf("AddRoomFurnitureToObjects: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// No such piece (says how they are numbered)
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10161,7 +10161,7 @@ func (c *Client) ListRooms(ctx context.Context, params *ListRoomsParams) (*ListR
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("ListRooms: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10233,7 +10233,7 @@ func (c *Client) GetRoom(ctx context.Context, roomID uuid.UUID) (*GetRoomRespons
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Room not found
-		return nil, fmt.Errorf("GetRoom: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10307,7 +10307,7 @@ func (c *Client) DeleteRoom(ctx context.Context, roomID uuid.UUID) (*DeleteRoomR
 		// Invalid API token
 		// Room not found
 		// Still being made, or its pieces are used elsewhere
-		return nil, fmt.Errorf("DeleteRoom: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10381,7 +10381,7 @@ func (c *Client) GetRoomPackZip(ctx context.Context, roomID uuid.UUID) (io.ReadC
 		// Invalid API token
 		// Room not found
 		// Not finished
-		return nil, fmt.Errorf("GetRoomPackZip: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10459,7 +10459,7 @@ func (c *Client) GetRoomKitZip(ctx context.Context, roomID uuid.UUID) (io.ReadCl
 		// Invalid API token
 		// Room not found
 		// Not finished, or not built from a building kit
-		return nil, fmt.Errorf("GetRoomKitZip: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10537,7 +10537,7 @@ func (c *Client) UpdateObjectAnimation(ctx context.Context, objectID uuid.UUID, 
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Object or animation not found
-		return nil, fmt.Errorf("UpdateObjectAnimation: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10609,7 +10609,7 @@ func (c *Client) SetCharacterDuplicate(ctx context.Context, characterID uuid.UUI
 		// Not completed / nothing to split off
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("SetCharacterDuplicate: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10681,7 +10681,7 @@ func (c *Client) SetCharacterUngroup(ctx context.Context, characterID uuid.UUID)
 		// Not completed / nothing to split off
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("SetCharacterUngroup: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10753,7 +10753,7 @@ func (c *Client) SetObjectDuplicate(ctx context.Context, objectID uuid.UUID) (*S
 		// Not completed / nothing to split off
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("SetObjectDuplicate: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10825,7 +10825,7 @@ func (c *Client) SetObjectUngroup(ctx context.Context, objectID uuid.UUID) (*Sta
 		// Not completed / nothing to split off
 		// Invalid API token
 		// Not found
-		return nil, fmt.Errorf("SetObjectUngroup: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10906,7 +10906,7 @@ func (c *Client) CreateCharacterCanva(ctx context.Context, characterID uuid.UUID
 		// Belongs to another user
 		// Not found
 		// Another canvas change of it is still running
-		return nil, fmt.Errorf("CreateCharacterCanva: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -10987,7 +10987,7 @@ func (c *Client) CreateObjectCanva(ctx context.Context, objectID uuid.UUID, body
 		// Belongs to another user
 		// Not found
 		// Another canvas change of it is still running
-		return nil, fmt.Errorf("CreateObjectCanva: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11053,7 +11053,7 @@ func (c *Client) GetCharacterEquipment(ctx context.Context, characterID uuid.UUI
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		return fmt.Errorf("GetCharacterEquipment: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11129,7 +11129,7 @@ func (c *Client) CreateCharacterEquipmentItem(ctx context.Context, characterID u
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
 		// Every background slot of the plan is in use
-		return fmt.Errorf("CreateCharacterEquipmentItem: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11202,7 +11202,7 @@ func (c *Client) SetCharacterEquipmentItemWear(ctx context.Context, characterID 
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		return fmt.Errorf("SetCharacterEquipmentItemWear: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11268,7 +11268,7 @@ func (c *Client) DeleteCharacterEquipmentItem(ctx context.Context, characterID u
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		return fmt.Errorf("DeleteCharacterEquipmentItem: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11341,7 +11341,7 @@ func (c *Client) UpdateCharacterEquipmentItem(ctx context.Context, characterID u
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		return fmt.Errorf("UpdateCharacterEquipmentItem: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11414,7 +11414,7 @@ func (c *Client) SetCharacterEquipmentItemRecolour(ctx context.Context, characte
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		return fmt.Errorf("SetCharacterEquipmentItemRecolour: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11490,7 +11490,7 @@ func (c *Client) FitCharacterEquipmentHair(ctx context.Context, characterID uuid
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
 		// Every background slot of the plan is in use
-		return fmt.Errorf("FitCharacterEquipmentHair: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11566,7 +11566,7 @@ func (c *Client) CharacterEquipmentAnimation(ctx context.Context, characterID uu
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
 		// Every background slot of the plan is in use
-		return fmt.Errorf("CharacterEquipmentAnimation: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11642,7 +11642,7 @@ func (c *Client) TakeCharacterEquipmentApart(ctx context.Context, characterID uu
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
 		// Every background slot of the plan is in use
-		return fmt.Errorf("TakeCharacterEquipmentApart: status %s", rsp.Status)
+		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11710,7 +11710,7 @@ func (c *Client) GetCharacterEquipmentExport(ctx context.Context, characterID uu
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		return nil, fmt.Errorf("GetCharacterEquipmentExport: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11789,7 +11789,7 @@ func (c *Client) SetCharacterAnimationMirror(ctx context.Context, characterID uu
 		// Target direction exists, or is not on this asset
 		// Invalid API token
 		// Asset, animation, or source direction not found
-		return nil, fmt.Errorf("SetCharacterAnimationMirror: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11868,7 +11868,7 @@ func (c *Client) SetObjectAnimationMirror(ctx context.Context, objectID uuid.UUI
 		// Target direction exists, or is not on this asset
 		// Invalid API token
 		// Asset, animation, or source direction not found
-		return nil, fmt.Errorf("SetObjectAnimationMirror: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -11936,7 +11936,7 @@ func (c *Client) GetCharacterAseprite(ctx context.Context, characterID uuid.UUID
 		// Invalid API token
 		// Belongs to another user
 		// Not found
-		return nil, fmt.Errorf("GetCharacterAseprite: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12023,7 +12023,7 @@ func (c *Client) GetCharacterGif(ctx context.Context, characterID uuid.UUID, par
 		// Belongs to another user
 		// Not found
 		// outfit=worn with nothing worn, or not on that animation
-		return nil, fmt.Errorf("GetCharacterGif: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12091,7 +12091,7 @@ func (c *Client) GetObjectAseprite(ctx context.Context, objectID uuid.UUID) (io.
 		// Invalid API token
 		// Belongs to another user
 		// Not found
-		return nil, fmt.Errorf("GetObjectAseprite: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12173,7 +12173,7 @@ func (c *Client) GetObjectGif(ctx context.Context, objectID uuid.UUID, params *G
 		// Invalid API token
 		// Belongs to another user
 		// Not found
-		return nil, fmt.Errorf("GetObjectGif: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12241,7 +12241,7 @@ func (c *Client) GetObjectZip(ctx context.Context, objectID uuid.UUID) (io.ReadC
 		// Invalid API token
 		// Belongs to another user
 		// Not found
-		return nil, fmt.Errorf("GetObjectZip: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12319,7 +12319,7 @@ func (c *Client) SetObjectImport(ctx context.Context, body SetObjectImportReques
 	case http.StatusBadRequest, http.StatusUnauthorized:
 		// Not a PNG, or too large
 		// Invalid API token
-		return nil, fmt.Errorf("SetObjectImport: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12405,7 +12405,7 @@ func (c *Client) CreateUIAsset(ctx context.Context, body CreateUIAssetRequest) (
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("CreateUIAsset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12530,7 +12530,7 @@ func (c *Client) GenerateUI(ctx context.Context, body GenerateUIRequest) (*JobRe
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("GenerateUI: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12618,7 +12618,7 @@ func (c *Client) SetUIAssetSplit(ctx context.Context, uiAssetID uuid.UUID, body 
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// UI asset not found
-		return nil, fmt.Errorf("SetUIAssetSplit: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Not a template, already split, or a box off the image
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12707,7 +12707,7 @@ func (c *Client) CreateUIAssetState(ctx context.Context, body CreateUIAssetState
 		// Insufficient generations or credits
 		// An element id that isn't one of your elements
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("CreateUIAssetState: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12791,7 +12791,7 @@ func (c *Client) ListUIAssets(ctx context.Context, params *ListUIAssetsParams) (
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("ListUIAssets: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12867,7 +12867,7 @@ func (c *Client) GetUIAsset(ctx context.Context, uiAssetID uuid.UUID) (*UIAssetD
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// UI asset not found
-		return nil, fmt.Errorf("GetUIAsset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -12940,7 +12940,7 @@ func (c *Client) DeleteUIAsset(ctx context.Context, uiAssetID uuid.UUID) (*Delet
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// UI asset not found
-		return nil, fmt.Errorf("DeleteUIAsset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13020,7 +13020,7 @@ func (c *Client) UpdateUIAsset(ctx context.Context, uiAssetID uuid.UUID, body Up
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// UI asset not found
-		return nil, fmt.Errorf("UpdateUIAsset: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error (the detail says what to change)
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13099,7 +13099,7 @@ func (c *Client) GetUIAssetZip(ctx context.Context, uiAssetID uuid.UUID) (io.Rea
 		// Invalid API token
 		// UI asset not found
 		// Still generating; retry after Retry-After seconds
-		return nil, fmt.Errorf("GetUIAssetZip: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13213,7 +13213,7 @@ func (c *Client) CreatePortraitCharacterPro(ctx context.Context, body CreatePort
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("CreatePortraitCharacterPro: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13286,7 +13286,7 @@ func (c *Client) GetPortraitCharacterProJob(ctx context.Context, jobID uuid.UUID
 		// Job not found
 		// Generation failed permanently
 		// Still processing; see Retry-After header
-		return nil, fmt.Errorf("GetPortraitCharacterProJob: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13370,7 +13370,7 @@ func (c *Client) SetCharacterPortrait(ctx context.Context, characterID uuid.UUID
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Character not found
-		return nil, fmt.Errorf("SetCharacterPortrait: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Image is not a valid PNG, or outside 16-256px
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13445,7 +13445,7 @@ func (c *Client) DeleteCharacterPortrait(ctx context.Context, characterID uuid.U
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Character not found, or it has no portrait
-		return nil, fmt.Errorf("DeleteCharacterPortrait: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// character_id is not a valid id
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13522,7 +13522,7 @@ func (c *Client) DeleteCharacterVocalAnimation(ctx context.Context, characterID 
 	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
 		// Character not found, it has no mouth positions, or not this expression
-		return nil, fmt.Errorf("DeleteCharacterVocalAnimation: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Invalid character id or mood
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13632,7 +13632,7 @@ func (c *Client) CreateVocalAnimation(ctx context.Context, body CreateVocalAnima
 		// Requires a paid plan
 		// Character not found
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("CreateVocalAnimation: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13708,7 +13708,7 @@ func (c *Client) GetVocalAnimationJob(ctx context.Context, jobID uuid.UUID) (*Ge
 		// Invalid API token
 		// Job not found
 		// Generation failed
-		return nil, fmt.Errorf("GetVocalAnimationJob: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13797,7 +13797,7 @@ func (c *Client) TalkingGif(ctx context.Context, body TalkingGifRequest) (*Talki
 		// Character has no mouth positions, or unknown mood
 		// Invalid API token
 		// Character not found
-		return nil, fmt.Errorf("TalkingGif: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error, or the line is too long to encode
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13887,7 +13887,7 @@ func (c *Client) LipSync(ctx context.Context, body LipSyncRequest) (*LipSyncResp
 		// Character has no mouth positions, or unknown mood
 		// Invalid API token
 		// Character not found
-		return nil, fmt.Errorf("LipSync: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -13997,7 +13997,7 @@ func (c *Client) GenerateFontPro(ctx context.Context, body GenerateFontProReques
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("GenerateFontPro: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14070,7 +14070,7 @@ func (c *Client) GetGenerateFontProJob(ctx context.Context, jobID uuid.UUID) (*G
 		// Job not found
 		// Generation failed permanently
 		// Still processing; see Retry-After header
-		return nil, fmt.Errorf("GetGenerateFontProJob: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14176,7 +14176,7 @@ func (c *Client) Unzoom(ctx context.Context, body UnzoomRequest) (*UnzoomRespons
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
-		return nil, fmt.Errorf("Unzoom: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Image too small or too large
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14277,7 +14277,7 @@ func (c *Client) CorrectPixelart(ctx context.Context, body CorrectPixelartReques
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
-		return nil, fmt.Errorf("CorrectPixelart: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14381,7 +14381,7 @@ func (c *Client) ReduceColors(ctx context.Context, body ReduceColorsRequest) (*R
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
-		return nil, fmt.Errorf("ReduceColors: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14489,7 +14489,7 @@ func (c *Client) RemoveBackground(ctx context.Context, body RemoveBackgroundRequ
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
-		return nil, fmt.Errorf("RemoveBackground: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14604,7 +14604,7 @@ func (c *Client) NormalMap(ctx context.Context, body NormalMapRequest) (*JobResp
 		// Invalid API token
 		// Insufficient credits
 		// Too many concurrent jobs
-		return nil, fmt.Errorf("NormalMap: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14724,7 +14724,7 @@ func (c *Client) Resize(ctx context.Context, body ResizeRequest) (*ImageResponse
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
-		return nil, fmt.Errorf("Resize: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14807,7 +14807,7 @@ func (c *Client) EnhancePixenPrompt(ctx context.Context, body EnhancePixenPrompt
 	case http.StatusUnauthorized, http.StatusPaymentRequired:
 		// Invalid API token
 		// Insufficient credits
-		return nil, fmt.Errorf("EnhancePixenPrompt: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14890,7 +14890,7 @@ func (c *Client) EnhanceCharacterV3Prompt(ctx context.Context, body EnhanceChara
 	case http.StatusUnauthorized, http.StatusPaymentRequired:
 		// Invalid API token
 		// Insufficient credits
-		return nil, fmt.Errorf("EnhanceCharacterV3Prompt: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -14984,7 +14984,7 @@ func (c *Client) EnhanceAnimationV3Prompt(ctx context.Context, body EnhanceAnima
 	case http.StatusUnauthorized, http.StatusPaymentRequired:
 		// Invalid API token
 		// Insufficient credits
-		return nil, fmt.Errorf("EnhanceAnimationV3Prompt: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -15085,7 +15085,7 @@ func (c *Client) ImageToText(ctx context.Context, body ImageToTextRequest) (*Ima
 		// Invalid API token
 		// Insufficient credits
 		// Temporarily unavailable upstream; retry
-		return nil, fmt.Errorf("ImageToText: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error, unreadable or oversized image
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -15198,7 +15198,7 @@ func (c *Client) GetBackgroundJob(ctx context.Context, jobID uuid.UUID) (*GetBac
 		// Invalid API token
 		// Job not found or doesn't belong to user
 		// Too many requests
-		return nil, fmt.Errorf("GetBackgroundJob: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -15283,7 +15283,7 @@ func (c *Client) CancelBackgroundJob(ctx context.Context, jobID uuid.UUID) (*Can
 		// Invalid API token
 		// Job not found or doesn't belong to user
 		// Job completed while the cancel was being applied
-		return nil, fmt.Errorf("CancelBackgroundJob: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -15896,7 +15896,7 @@ func (c *Client) GetBalance(ctx context.Context) (*GetBalanceResponse, error) {
 		}
 	case http.StatusUnauthorized:
 		// Invalid API token
-		return nil, fmt.Errorf("GetBalance: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
