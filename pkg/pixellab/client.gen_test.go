@@ -2237,7 +2237,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ImageToPixelartProFlashResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ImageToPixelartProFlashResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -4276,7 +4276,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetCharacterResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetCharacterResponse{TemplateID: BodyTemplateMannequin, View: CameraViewNone}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -6157,7 +6157,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, CreateObjectAnimationResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, CreateObjectAnimationResponse{Mode: CreateObjectAnimationModePro}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -7444,7 +7444,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -7464,7 +7464,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -7492,7 +7492,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -7517,7 +7517,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -7535,7 +7535,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			for range 2 {
-				if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err != nil {
+				if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err != nil {
 					t.Fatalf("debug mode decodes leniently: %v", err)
 				}
 			}
@@ -7555,7 +7555,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -7580,7 +7580,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want the *api.DecodingError", err)
@@ -7600,7 +7600,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -7617,7 +7617,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -7630,7 +7630,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -7645,7 +7645,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
 				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
@@ -7664,7 +7664,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -7675,7 +7675,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -7686,7 +7686,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -7697,7 +7697,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -7708,7 +7708,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
+			if _, err := c.ExpandObjectRotations(t.Context(), uuid.Nil(), ExpandObjectRotationsRequest{ExistingDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "ExpandObjectRotations: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -12297,7 +12297,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -12317,7 +12317,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -12345,7 +12345,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -12370,7 +12370,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -12388,7 +12388,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			for range 2 {
-				if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err != nil {
+				if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err != nil {
 					t.Fatalf("debug mode decodes leniently: %v", err)
 				}
 			}
@@ -12408,7 +12408,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -12433,7 +12433,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want the *api.DecodingError", err)
@@ -12453,7 +12453,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -12470,7 +12470,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -12483,7 +12483,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -12498,7 +12498,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
 				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
@@ -12517,7 +12517,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil || !strings.Contains(err.Error(), "EstimateCustomSkeleton: status") {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "EstimateCustomSkeleton: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -12528,7 +12528,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil || !strings.Contains(err.Error(), "EstimateCustomSkeleton: status") {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "EstimateCustomSkeleton: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -12539,7 +12539,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{}); err == nil || !strings.Contains(err.Error(), "EstimateCustomSkeleton: status") {
+			if _, err := c.EstimateCustomSkeleton(t.Context(), EstimateCustomSkeletonRequest{Direction: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "EstimateCustomSkeleton: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -12556,7 +12556,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -12576,7 +12576,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -12604,7 +12604,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -12629,7 +12629,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -12647,7 +12647,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			for range 2 {
-				if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err != nil {
+				if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err != nil {
 					t.Fatalf("debug mode decodes leniently: %v", err)
 				}
 			}
@@ -12667,7 +12667,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -12692,7 +12692,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want the *api.DecodingError", err)
@@ -12712,7 +12712,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -12729,7 +12729,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -12742,7 +12742,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -12757,7 +12757,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
 				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
@@ -12776,7 +12776,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil || !strings.Contains(err.Error(), "AnimateWithSkeletonV3: status") {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "AnimateWithSkeletonV3: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -12787,7 +12787,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil || !strings.Contains(err.Error(), "AnimateWithSkeletonV3: status") {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "AnimateWithSkeletonV3: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -12798,7 +12798,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{}); err == nil || !strings.Contains(err.Error(), "AnimateWithSkeletonV3: status") {
+			if _, err := c.AnimateWithSkeletonV3(t.Context(), AnimateWithSkeletonV3Request{Direction: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "AnimateWithSkeletonV3: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -15297,7 +15297,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, Song{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, Song{Status: SoundStatusPending}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -15793,7 +15793,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, Song{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, Song{Status: SoundStatusPending}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -16278,7 +16278,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateSoundEffectResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateSoundEffectResponse{SoundEffect: SoundEffect{Status: SoundStatusPending}}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -16548,7 +16548,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SoundEffect{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SoundEffect{Status: SoundStatusPending}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -17044,7 +17044,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SoundEffect{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SoundEffect{Status: SoundStatusPending}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -18609,7 +18609,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SaveToAssetResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SaveToAssetResponse{Action: SaveToAssetResponseActionSaved, Kind: SaveToAssetResponseKindRotation}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -20164,7 +20164,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetTilesetResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetTilesetResponse{Metadata: TilesetMetadata{View: CameraViewNone}}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -22803,7 +22803,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -22823,7 +22823,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -22851,7 +22851,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -22876,7 +22876,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -22894,7 +22894,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			for range 2 {
-				if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err != nil {
+				if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err != nil {
 					t.Fatalf("debug mode decodes leniently: %v", err)
 				}
 			}
@@ -22914,7 +22914,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -22939,7 +22939,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want the *api.DecodingError", err)
@@ -22959,7 +22959,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -22976,7 +22976,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -22989,7 +22989,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -23004,7 +23004,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
 				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
@@ -23023,7 +23023,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{}); err == nil || !strings.Contains(err.Error(), "SetTilesProImport: status") {
+			if _, err := c.SetTilesProImport(t.Context(), SetTilesProImportRequest{TileType: TileTypeHex}); err == nil || !strings.Contains(err.Error(), "SetTilesProImport: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -24625,7 +24625,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetMapObjectResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetMapObjectResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -26053,7 +26053,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetRoomResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetRoomResponse{View: CameraViewNone, Status: AssetStatusProcessing, PiecesStatus: PiecesStatusNotCut}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -28815,7 +28815,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -28835,7 +28835,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -28857,7 +28857,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -28874,7 +28874,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -28887,7 +28887,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -28902,7 +28902,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
 				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
@@ -28921,7 +28921,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -28932,7 +28932,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -28943,7 +28943,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -28954,7 +28954,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -28965,7 +28965,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -28976,7 +28976,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -28987,7 +28987,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
+			if err := c.CreateCharacterEquipmentItem(t.Context(), uuid.Nil(), CreateCharacterEquipmentItemRequest{Slot: CreateCharacterEquipmentItemRequestSlotHead}); err == nil || !strings.Contains(err.Error(), "CreateCharacterEquipmentItem: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -30375,7 +30375,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -30395,7 +30395,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -30423,7 +30423,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -30448,7 +30448,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -30460,13 +30460,13 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SetAnimationMirrorResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SetAnimationMirrorResponse{SourceDirection: DirectionSouth, TargetDirection: DirectionSouth}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			for range 2 {
-				if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err != nil {
+				if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err != nil {
 					t.Fatalf("debug mode decodes leniently: %v", err)
 				}
 			}
@@ -30486,7 +30486,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -30511,7 +30511,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want the *api.DecodingError", err)
@@ -30531,7 +30531,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -30548,7 +30548,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -30561,7 +30561,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -30576,7 +30576,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
 				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
@@ -30595,7 +30595,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil || !strings.Contains(err.Error(), "SetCharacterAnimationMirror: status") {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "SetCharacterAnimationMirror: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -30606,7 +30606,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil || !strings.Contains(err.Error(), "SetCharacterAnimationMirror: status") {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "SetCharacterAnimationMirror: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -30617,7 +30617,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil || !strings.Contains(err.Error(), "SetCharacterAnimationMirror: status") {
+			if _, err := c.SetCharacterAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "SetCharacterAnimationMirror: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -30634,7 +30634,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -30654,7 +30654,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -30682,7 +30682,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -30707,7 +30707,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -30719,13 +30719,13 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SetAnimationMirrorResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, SetAnimationMirrorResponse{SourceDirection: DirectionSouth, TargetDirection: DirectionSouth}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			for range 2 {
-				if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err != nil {
+				if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err != nil {
 					t.Fatalf("debug mode decodes leniently: %v", err)
 				}
 			}
@@ -30745,7 +30745,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -30770,7 +30770,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want the *api.DecodingError", err)
@@ -30790,7 +30790,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -30807,7 +30807,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -30820,7 +30820,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -30835,7 +30835,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
 				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
@@ -30854,7 +30854,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil || !strings.Contains(err.Error(), "SetObjectAnimationMirror: status") {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "SetObjectAnimationMirror: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -30865,7 +30865,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil || !strings.Contains(err.Error(), "SetObjectAnimationMirror: status") {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "SetObjectAnimationMirror: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -30876,7 +30876,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{}); err == nil || !strings.Contains(err.Error(), "SetObjectAnimationMirror: status") {
+			if _, err := c.SetObjectAnimationMirror(t.Context(), uuid.Nil(), uuid.Nil(), SetAnimationMirrorRequest{SourceDirection: DirectionSouth}); err == nil || !strings.Contains(err.Error(), "SetObjectAnimationMirror: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -34671,7 +34671,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetPortraitCharacterProJobResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetPortraitCharacterProJobResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -35685,7 +35685,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateVocalAnimationResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateVocalAnimationResponse{Engine: CreateVocalAnimationEngineV3}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -35977,7 +35977,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetVocalAnimationJobResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetVocalAnimationJobResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -36669,7 +36669,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -36689,7 +36689,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -36717,7 +36717,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -36742,7 +36742,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -36760,7 +36760,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			for range 2 {
-				if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err != nil {
+				if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err != nil {
 					t.Fatalf("debug mode decodes leniently: %v", err)
 				}
 			}
@@ -36780,7 +36780,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -36805,7 +36805,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want the *api.DecodingError", err)
@@ -36825,7 +36825,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -36842,7 +36842,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -36855,7 +36855,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -36870,7 +36870,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
 				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
@@ -36889,7 +36889,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil || !strings.Contains(err.Error(), "GenerateFontPro: status") {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil || !strings.Contains(err.Error(), "GenerateFontPro: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -36900,7 +36900,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil || !strings.Contains(err.Error(), "GenerateFontPro: status") {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil || !strings.Contains(err.Error(), "GenerateFontPro: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -36911,7 +36911,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{}); err == nil || !strings.Contains(err.Error(), "GenerateFontPro: status") {
+			if _, err := c.GenerateFontPro(t.Context(), GenerateFontProRequest{Weight: GenerateFontProRequestWeightBold}); err == nil || !strings.Contains(err.Error(), "GenerateFontPro: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -37013,7 +37013,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetGenerateFontProJobResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetGenerateFontProJobResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -39862,7 +39862,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetBackgroundJobResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetBackgroundJobResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -40391,7 +40391,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -40617,7 +40617,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -40843,7 +40843,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -41069,7 +41069,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateCharacterProFlashResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateCharacterProFlashResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -41295,7 +41295,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateObjectProFlashResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateObjectProFlashResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -41676,7 +41676,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetBalanceResponse{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, GetBalanceResponse{Subscription: Subscription{Status: SubscriptionStatusActive}}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}

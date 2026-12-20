@@ -198,7 +198,7 @@ func (c *Client) GenerateImage(ctx context.Context, body GenerateImageRequest) (
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -303,7 +303,7 @@ func (c *Client) CreateImagePixen(ctx context.Context, body CreateImagePixenRequ
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -430,7 +430,7 @@ func (c *Client) GenerateWithStyle(ctx context.Context, body GenerateWithStyleRe
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -532,7 +532,7 @@ func (c *Client) CreateImagePixflux(ctx context.Context, body CreateImagePixflux
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -630,7 +630,7 @@ func (c *Client) CreateImagePixfluxBackground(ctx context.Context, body CreateIm
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -734,7 +734,7 @@ func (c *Client) CreateImageBitforge(ctx context.Context, body CreateImageBitfor
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -848,7 +848,7 @@ func (c *Client) ImageToPixelart(ctx context.Context, body ImageToPixelartReques
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -963,7 +963,7 @@ func (c *Client) ImageToPixelartPro(ctx context.Context, body ImageToPixelartPro
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -1051,7 +1051,7 @@ func (c *Client) ImageToPixelartProFlash(ctx context.Context, body ImageToPixela
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -1176,7 +1176,7 @@ func (c *Client) CreateCharacter(ctx context.Context, body CreateCharacterReques
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -1311,7 +1311,7 @@ func (c *Client) CreateCharacterPro(ctx context.Context, body CreateCharacterPro
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -1396,7 +1396,7 @@ func (c *Client) CreateCharacterAnimation(ctx context.Context, body CreateCharac
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -1530,7 +1530,7 @@ func (c *Client) AnimateCharacter(ctx context.Context, body CreateCharacterAnima
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -1611,7 +1611,7 @@ func (c *Client) CreateCharacterState(ctx context.Context, body CreateCharacterS
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -1764,7 +1764,7 @@ func (c *Client) CreateCharacterWith4Directions(ctx context.Context, body Create
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -2122,7 +2122,7 @@ func (c *Client) UpdateCharacter(ctx context.Context, characterID uuid.UUID, bod
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -2464,7 +2464,7 @@ func (c *Client) UpdateCharacterTags(ctx context.Context, characterID uuid.UUID,
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -2551,7 +2551,7 @@ func (c *Client) Create1DirectionObject(ctx context.Context, body Create1Directi
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -2638,7 +2638,7 @@ func (c *Client) Create8DirectionObject(ctx context.Context, body Create8Directi
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -2725,7 +2725,7 @@ func (c *Client) CreateObjectAnimation(ctx context.Context, objectID uuid.UUID, 
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -2898,7 +2898,7 @@ func (c *Client) CreateObjectState(ctx context.Context, objectID uuid.UUID, body
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -2981,7 +2981,7 @@ func (c *Client) SelectObjectFrames(ctx context.Context, objectID uuid.UUID, bod
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -3139,7 +3139,7 @@ func (c *Client) ExpandObjectRotations(ctx context.Context, objectID uuid.UUID, 
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -3484,7 +3484,7 @@ func (c *Client) UpdateObject(ctx context.Context, objectID uuid.UUID, body Upda
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -3578,7 +3578,7 @@ func (c *Client) UpdateObjectTags(ctx context.Context, objectID uuid.UUID, body 
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -3910,7 +3910,7 @@ func (c *Client) UpdateCharacterAnimation(ctx context.Context, characterID uuid.
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -4104,7 +4104,7 @@ func (c *Client) AnimateWithTextV3(ctx context.Context, body AnimateWithTextV3Re
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -4210,7 +4210,7 @@ func (c *Client) AnimatePixminimax(ctx context.Context, body AnimatePixminimaxRe
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -4362,7 +4362,7 @@ func (c *Client) Interpolation(ctx context.Context, body InterpolationRequest) (
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -4501,7 +4501,7 @@ func (c *Client) EditAnimation(ctx context.Context, body EditAnimationRequest) (
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -4638,7 +4638,7 @@ func (c *Client) TransferOutfit(ctx context.Context, body TransferOutfitRequest)
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -4787,7 +4787,7 @@ func (c *Client) AnimateWithTextV2(ctx context.Context, body AnimateWithTextV2Re
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -4896,7 +4896,7 @@ func (c *Client) AnimateWithText(ctx context.Context, body AnimateWithTextReques
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -4999,7 +4999,7 @@ func (c *Client) EstimateSkeleton(ctx context.Context, body EstimateSkeletonRequ
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -5108,7 +5108,7 @@ func (c *Client) EstimateCustomSkeleton(ctx context.Context, body EstimateCustom
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -5227,7 +5227,7 @@ func (c *Client) AnimateWithSkeletonV3(ctx context.Context, body AnimateWithSkel
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -5338,7 +5338,7 @@ func (c *Client) AnimateWithSkeleton(ctx context.Context, body AnimateWithSkelet
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -5463,7 +5463,7 @@ func (c *Client) CreateVfx(ctx context.Context, body CreateVfxRequest) (*CreateV
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -5807,7 +5807,7 @@ func (c *Client) CreateMusic(ctx context.Context, body CreateMusicRequest) (*Sta
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -5987,7 +5987,7 @@ func (c *Client) ImproveMusicStyle(ctx context.Context, body ImproveMusicStyleRe
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -6072,7 +6072,7 @@ func (c *Client) CreateMusicLyric(ctx context.Context, body CreateMusicLyricRequ
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -6289,7 +6289,7 @@ func (c *Client) UpdateMusic(ctx context.Context, songID uuid.UUID, body RenameR
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -6469,7 +6469,7 @@ func (c *Client) CreateSoundEffect(ctx context.Context, body CreateSoundEffectRe
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -6686,7 +6686,7 @@ func (c *Client) UpdateSoundEffect(ctx context.Context, soundEffectID uuid.UUID,
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -6810,7 +6810,7 @@ func (c *Client) Generate8RotationsV3(ctx context.Context, body Generate8Rotatio
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -6941,7 +6941,7 @@ func (c *Client) Generate8RotationsV2(ctx context.Context, body Generate8Rotatio
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -7049,7 +7049,7 @@ func (c *Client) Rotate(ctx context.Context, body RotateRequest) (*ImageResponse
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -7184,7 +7184,7 @@ func (c *Client) EditImages(ctx context.Context, body EditImagesRequest) (*JobRe
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -7291,7 +7291,7 @@ func (c *Client) EditImagePixen(ctx context.Context, body EditImagePixenRequest)
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -7387,7 +7387,7 @@ func (c *Client) SaveToAsset(ctx context.Context, body SaveToAssetRequest) (*Sav
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -7486,7 +7486,7 @@ func (c *Client) EditImage(ctx context.Context, body EditImageRequest) (*JobResp
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -7611,7 +7611,7 @@ func (c *Client) InpaintV3(ctx context.Context, body InpaintV3Request) (*JobResp
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -7716,7 +7716,7 @@ func (c *Client) Inpaint(ctx context.Context, body InpaintRequest) (*ImageRespon
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -7973,7 +7973,7 @@ func (c *Client) CreateTileset(ctx context.Context, body CreateTilesetRequest) (
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -8277,7 +8277,7 @@ func (c *Client) UpdateTileset(ctx context.Context, tilesetID uuid.UUID, body Re
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -8355,7 +8355,7 @@ func (c *Client) SetTilesetImport(ctx context.Context, body SetTilesetImportRequ
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -8567,7 +8567,7 @@ func (c *Client) CreateSidescrollerTileset(ctx context.Context, body CreateSides
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -8882,7 +8882,7 @@ func (c *Client) CreateTilesPro(ctx context.Context, body CreateTilesProRequest)
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -8948,7 +8948,7 @@ func (c *Client) CreateTilesPro(ctx context.Context, body CreateTilesProRequest)
 //
 // Response includes:
 // - List of base64 PNG tile variation images
-// - Usage information
+// - usage: what generating the group was billed (null for imported tiles, or once the job record has expired). Reading is free.
 //
 // Example usage:
 // ```python
@@ -9133,7 +9133,7 @@ func (c *Client) SetTilesProImport(ctx context.Context, body SetTilesProImportRe
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -9319,7 +9319,7 @@ func (c *Client) CreateIsometricTile(ctx context.Context, body CreateIsometricTi
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -9699,7 +9699,7 @@ func (c *Client) CreateMapObject(ctx context.Context, body CreateMapObjectReques
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -9869,7 +9869,7 @@ func (c *Client) CreateRoom(ctx context.Context, body CreateRoomRequest) (*RoomQ
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -10040,7 +10040,7 @@ func (c *Client) AddRoomFurnitureToObjects(ctx context.Context, roomID uuid.UUID
 		req.Body, req.ContentLength = pr, -1
 		req.Header["Content-Type"] = []string{"application/json"}
 
-		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 		defer pr.Close()
 	}
 
@@ -10502,7 +10502,7 @@ func (c *Client) UpdateObjectAnimation(ctx context.Context, objectID uuid.UUID, 
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -10868,7 +10868,7 @@ func (c *Client) CreateCharacterCanva(ctx context.Context, characterID uuid.UUID
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -10949,7 +10949,7 @@ func (c *Client) CreateObjectCanva(ctx context.Context, objectID uuid.UUID, body
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -11096,7 +11096,7 @@ func (c *Client) CreateCharacterEquipmentItem(ctx context.Context, characterID u
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -11172,7 +11172,7 @@ func (c *Client) SetCharacterEquipmentItemWear(ctx context.Context, characterID 
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -11311,7 +11311,7 @@ func (c *Client) UpdateCharacterEquipmentItem(ctx context.Context, characterID u
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -11384,7 +11384,7 @@ func (c *Client) SetCharacterEquipmentItemRecolour(ctx context.Context, characte
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -11457,7 +11457,7 @@ func (c *Client) FitCharacterEquipmentHair(ctx context.Context, characterID uuid
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -11533,7 +11533,7 @@ func (c *Client) CharacterEquipmentAnimation(ctx context.Context, characterID uu
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -11609,7 +11609,7 @@ func (c *Client) TakeCharacterEquipmentApart(ctx context.Context, characterID uu
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -11753,7 +11753,7 @@ func (c *Client) SetCharacterAnimationMirror(ctx context.Context, characterID uu
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -11832,7 +11832,7 @@ func (c *Client) SetObjectAnimationMirror(ctx context.Context, objectID uuid.UUI
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -12284,7 +12284,7 @@ func (c *Client) SetObjectImport(ctx context.Context, body SetObjectImportReques
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -12369,7 +12369,7 @@ func (c *Client) CreateUIAsset(ctx context.Context, body CreateUIAssetRequest) (
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -12494,7 +12494,7 @@ func (c *Client) GenerateUI(ctx context.Context, body GenerateUIRequest) (*JobRe
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -12582,7 +12582,7 @@ func (c *Client) SetUIAssetSplit(ctx context.Context, uiAssetID uuid.UUID, body 
 		req.Body, req.ContentLength = pr, -1
 		req.Header["Content-Type"] = []string{"application/json"}
 
-		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 		defer pr.Close()
 	}
 
@@ -12670,7 +12670,7 @@ func (c *Client) CreateUIAssetState(ctx context.Context, body CreateUIAssetState
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -12985,7 +12985,7 @@ func (c *Client) UpdateUIAsset(ctx context.Context, uiAssetID uuid.UUID, body Up
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -13176,7 +13176,7 @@ func (c *Client) CreatePortraitCharacterPro(ctx context.Context, body CreatePort
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -13335,7 +13335,7 @@ func (c *Client) SetCharacterPortrait(ctx context.Context, characterID uuid.UUID
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -13593,7 +13593,7 @@ func (c *Client) CreateVocalAnimation(ctx context.Context, body CreateVocalAnima
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -13761,7 +13761,7 @@ func (c *Client) TalkingGif(ctx context.Context, body TalkingGifRequest) (*Talki
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -13851,7 +13851,7 @@ func (c *Client) LipSync(ctx context.Context, body LipSyncRequest) (*LipSyncResp
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -13961,7 +13961,7 @@ func (c *Client) GenerateFontPro(ctx context.Context, body GenerateFontProReques
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -14140,7 +14140,7 @@ func (c *Client) Unzoom(ctx context.Context, body UnzoomRequest) (*UnzoomRespons
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -14241,7 +14241,7 @@ func (c *Client) CorrectPixelart(ctx context.Context, body CorrectPixelartReques
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -14345,7 +14345,7 @@ func (c *Client) ReduceColors(ctx context.Context, body ReduceColorsRequest) (*R
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -14453,7 +14453,7 @@ func (c *Client) RemoveBackground(ctx context.Context, body RemoveBackgroundRequ
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -14567,7 +14567,7 @@ func (c *Client) NormalMap(ctx context.Context, body NormalMapRequest) (*JobResp
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -14687,7 +14687,7 @@ func (c *Client) Resize(ctx context.Context, body ResizeRequest) (*ImageResponse
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -14772,7 +14772,7 @@ func (c *Client) EnhancePixenPrompt(ctx context.Context, body EnhancePixenPrompt
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -14855,7 +14855,7 @@ func (c *Client) EnhanceCharacterV3Prompt(ctx context.Context, body EnhanceChara
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -14949,7 +14949,7 @@ func (c *Client) EnhanceAnimationV3Prompt(ctx context.Context, body EnhanceAnima
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -15049,7 +15049,7 @@ func (c *Client) ImageToText(ctx context.Context, body ImageToTextRequest) (*Ima
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -15337,7 +15337,7 @@ func (c *Client) CreateImageProFlash(ctx context.Context, body CreateImageProFla
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -15415,7 +15415,7 @@ func (c *Client) EditImageProFlash(ctx context.Context, body EditImageProFlashRe
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -15495,7 +15495,7 @@ func (c *Client) InpaintImageProFlash(ctx context.Context, body InpaintImageProF
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -15579,7 +15579,7 @@ func (c *Client) CreateCharacterProFlash(ctx context.Context, body CreateCharact
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -15661,7 +15661,7 @@ func (c *Client) CreateObjectProFlash(ctx context.Context, body CreateObjectProF
 		ContentLength: -1,
 	}).WithContext(ctx)
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)

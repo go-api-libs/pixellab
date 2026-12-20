@@ -3241,7 +3241,7 @@
           "Tiles"
         ],
         "summary": "Get generated tiles pro by ID",
-        "description": "Retrieve completed tiles pro by their UUID.\n\nThis endpoint returns the tile images after background processing completes.\nUse this after the tile generation is finished.\n\nThe tile ID is returned immediately when you submit a tile generation request.\n\nResponse includes:\n- List of base64 PNG tile variation images\n- Usage information\n\nExample usage:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Get completed tiles\ntiles = client.get_tiles_pro(\"f47ac10b-58cc-4372-a567-0e02b2c3d479\")\n\n# Save tile images\nfor tile in tiles.tiles:\n    save_base64_image(tile.base64, f\"tile_{tile.index}.png\")\n```",
+        "description": "Retrieve completed tiles pro by their UUID.\n\nThis endpoint returns the tile images after background processing completes.\nUse this after the tile generation is finished.\n\nThe tile ID is returned immediately when you submit a tile generation request.\n\nResponse includes:\n- List of base64 PNG tile variation images\n- usage: what generating the group was billed (null for imported tiles, or once the job record has expired). Reading is free.\n\nExample usage:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Get completed tiles\ntiles = client.get_tiles_pro(\"f47ac10b-58cc-4372-a567-0e02b2c3d479\")\n\n# Save tile images\nfor tile in tiles.tiles:\n    save_base64_image(tile.base64, f\"tile_{tile.index}.png\")\n```",
         "operationId": "GetTilesPro",
         "parameters": [
           {

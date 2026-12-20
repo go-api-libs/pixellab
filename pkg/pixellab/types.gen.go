@@ -15,6 +15,7 @@ import (
 	"uuid"
 
 	"github.com/MarkRosemaker/jsonutil"
+	"github.com/go-api-libs/api"
 	"github.com/go-api-libs/api/union"
 )
 
@@ -32,6 +33,55 @@ var jsonOpts = json.JoinOptions(
 // jsonOptsLenient is jsonOpts accepting members the specification does not know, as debug mode decodes once a strict
 // decoding failed.
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
+
+// jsonOptsRequest is jsonOpts for a request body.
+// It fails on a value of an enum the specification does not list, so that the API never sees one.
+var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
+	json.MarshalToFunc(jsonutil.URLMarshal),
+	json.MarshalToFunc(api.KnownEnum[AnimationTemplate]),
+	json.MarshalToFunc(api.KnownEnum[BackgroundRemovalTask]),
+	json.MarshalToFunc(api.KnownEnum[BodyTemplate]),
+	json.MarshalToFunc(api.KnownEnum[BuildingLayout]),
+	json.MarshalToFunc(api.KnownEnum[CameraView]),
+	json.MarshalToFunc(api.KnownEnum[CharacterProportionsPresetName]),
+	json.MarshalToFunc(api.KnownEnum[CreateCharacterAnimationRequestMode]),
+	json.MarshalToFunc(api.KnownEnum[CreateCharacterEquipmentItemRequestSlot]),
+	json.MarshalToFunc(api.KnownEnum[CreateCharacterProRequestMethod]),
+	json.MarshalToFunc(api.KnownEnum[CreateObjectAnimationMode]),
+	json.MarshalToFunc(api.KnownEnum[CreatePortraitCharacterProRequestDirection]),
+	json.MarshalToFunc(api.KnownEnum[CreateTilesetMode]),
+	json.MarshalToFunc(api.KnownEnum[CreateVocalAnimationEngine]),
+	json.MarshalToFunc(api.KnownEnum[Detail]),
+	json.MarshalToFunc(api.KnownEnum[Direction]),
+	json.MarshalToFunc(api.KnownEnum[DirectionPromptsKey]),
+	json.MarshalToFunc(api.KnownEnum[EditImageProFlashRequestMethod]),
+	json.MarshalToFunc(api.KnownEnum[EditImagesRequestMethod]),
+	json.MarshalToFunc(api.KnownEnum[EnhanceAnimationV3PromptRequestEngine]),
+	json.MarshalToFunc(api.KnownEnum[Generate8RotationsV2RequestMethod]),
+	json.MarshalToFunc(api.KnownEnum[GenerateFontProRequestWeight]),
+	json.MarshalToFunc(api.KnownEnum[HumanoidJoint]),
+	json.MarshalToFunc(api.KnownEnum[IsometricTileShape]),
+	json.MarshalToFunc(api.KnownEnum[KeepTerrain]),
+	json.MarshalToFunc(api.KnownEnum[Mood]),
+	json.MarshalToFunc(api.KnownEnum[NormalMapMode]),
+	json.MarshalToFunc(api.KnownEnum[NormalMapRequestConvention]),
+	json.MarshalToFunc(api.KnownEnum[NormalMapRequestKind]),
+	json.MarshalToFunc(api.KnownEnum[Outline]),
+	json.MarshalToFunc(api.KnownEnum[OutlineMode]),
+	json.MarshalToFunc(api.KnownEnum[OutputMethod]),
+	json.MarshalToFunc(api.KnownEnum[ReduceColorsRequestDithering]),
+	json.MarshalToFunc(api.KnownEnum[RigJointSide]),
+	json.MarshalToFunc(api.KnownEnum[RoofProfile]),
+	json.MarshalToFunc(api.KnownEnum[RoomDoorInputSide]),
+	json.MarshalToFunc(api.KnownEnum[Shading]),
+	json.MarshalToFunc(api.KnownEnum[ShapeStyle]),
+	json.MarshalToFunc(api.KnownEnum[SkeletonLabel]),
+	json.MarshalToFunc(api.KnownEnum[TemplateAction]),
+	json.MarshalToFunc(api.KnownEnum[TileFeature]),
+	json.MarshalToFunc(api.KnownEnum[TileType]),
+	json.MarshalToFunc(api.KnownEnum[TileView]),
+	json.MarshalToFunc(api.KnownEnum[TilesetMode]),
+)))
 
 // ListCharactersParams holds the query parameters for ListCharacters.
 type ListCharactersParams struct {
