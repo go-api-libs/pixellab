@@ -13710,9 +13710,10 @@
               "$ref": "#/components/schemas/Base64Image"
             },
             "type": "array",
+            "maxItems": 128,
             "minItems": 1,
             "title": "Images",
-            "description": "Pixel art image(s) to clean up (PNG base64), all the same size. Each frame is corrected separately."
+            "description": "Pixel art image(s) to clean up (PNG base64), all the same size. Each frame is corrected separately. At most 128 frames and 16 frames' worth of 1024x1024 in one call."
           },
           "strength": {
             "type": "number",
@@ -17784,7 +17785,8 @@
                 "items": {
                   "$ref": "#/components/schemas/TilesProStyleImage"
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 64
               },
               {
                 "type": "null"
@@ -18648,7 +18650,8 @@
                     }
                   ]
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 256
               },
               {
                 "type": "null"
@@ -18663,7 +18666,8 @@
                 "items": {
                   "type": "string"
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 256
               },
               {
                 "type": "null"
@@ -27283,7 +27287,8 @@
           "common_tag": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 50
               },
               {
                 "type": "null"
@@ -29924,14 +29929,20 @@
           },
           "x": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
             "title": "X"
           },
           "y": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
             "title": "Y"
           },
           "r": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.0,
             "title": "R"
           }
         },
@@ -29963,22 +29974,32 @@
           },
           "x": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
             "title": "X"
           },
           "y": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
             "title": "Y"
           },
           "r": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.0,
             "title": "R"
           },
           "sides": {
             "type": "integer",
+            "maximum": 64.0,
+            "minimum": 3.0,
             "title": "Sides"
           },
           "phase": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
             "title": "Phase",
             "default": 0.0
           }
@@ -30013,22 +30034,32 @@
           },
           "x": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
             "title": "X"
           },
           "y": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": -10000.0,
             "title": "Y"
           },
           "w": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.0,
             "title": "W"
           },
           "h": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.0,
             "title": "H"
           },
           "radius": {
             "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.0,
             "title": "Radius",
             "default": 0
           }

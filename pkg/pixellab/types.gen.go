@@ -972,8 +972,8 @@ func (v *CharacterSummary) unknownEnum() bool {
 
 // Request model for the pixel art correction endpoint
 type CorrectPixelartRequest struct {
-	// Pixel art image(s) to clean up (PNG base64), all the same size. Each frame is corrected separately.
-	Images ReduceColorsImages `json:"images"`
+	// Pixel art image(s) to clean up (PNG base64), all the same size. Each frame is corrected separately. At most 128 frames and 16 frames' worth of 1024x1024 in one call.
+	Images SaveToAssetFrames `json:"images"`
 	// How far the model may move from your art. Low values tidy stray pixels and edges; high values redraw more aggressively and can change details.
 	Strength *float64 `json:"strength,omitzero"`
 }
@@ -5425,13 +5425,10 @@ func (v *RectangleInpainting) unmarshalJSONMember(dec *jsontext.Decoder, name st
 	return false, nil
 }
 
-// ReduceColorsImages defines a model
-type ReduceColorsImages []BaseImage
-
 // Request model for the reduce-colors endpoint
 type ReduceColorsRequest struct {
 	// Image(s) to quantize (PNG base64). Several frames are quantized together onto ONE shared palette and must all be the same size — pass an animation's frames or a character's directions in one call so their colors stay consistent.
-	Images ReduceColorsImages `json:"images"`
+	Images ReduceColorsRequestImages `json:"images"`
 	// Target number of colors. Omit to auto-detect a good palette size from the image itself. Mutually exclusive with palette_image.
 	NumColors int `json:"num_colors,omitzero"`
 	// An image whose colors become the palette (max 256 colors). Use it to force frames onto an existing game palette. Mutually exclusive with num_colors.
@@ -5461,6 +5458,9 @@ func (e ReduceColorsRequestDithering) Valid() bool {
 		return false
 	}
 }
+
+// Image(s) to quantize (PNG base64). Several frames are quantized together onto ONE shared palette and must all be the same size — pass an animation's frames or a character's directions in one call so their colors stay consistent.
+type ReduceColorsRequestImages []BaseImage
 
 // Response for a completed quantization
 type ReduceColorsResponse struct {
@@ -5729,6 +5729,9 @@ type RotationURLs struct {
 	SouthWest url.URL `json:"south-west,omitzero"`
 }
 
+// SaveToAssetFrames defines a model
+type SaveToAssetFrames []BaseImage
+
 // SaveToAssetRequest defines a model
 type SaveToAssetRequest struct {
 	// Where to save: `character:<id>:<direction>` or `object:<id>[:<direction>]` (a rotation; a one-direction object needs no direction), the same with `:<group id>` added (one direction of an animation — the animation's group id, names can repeat), `gallery:<id>` (replace a Creator gallery image) or `gallery:new` (add one), `tileset:<id>` (a top-down or sidescroller tileset's whole sheet), `equipment:<character id>:<item id>:<direction>[:<group id>]` (an equipment item's transparent layer; on an animation, same frame count).
@@ -5736,15 +5739,12 @@ type SaveToAssetRequest struct {
 	// One PNG (one frame: a rotation, a gallery image, a tileset sheet) or an animated GIF (an animation's frames, one duration for all). Give `image` or `frames`, not both.
 	Image BaseImage `json:"image,omitzero"`
 	// An animation's frames as PNGs, in order, all the same size. Give `image` or `frames`, not both.
-	Frames SaveToAssetRequestFrames `json:"frames,omitzero"`
+	Frames SaveToAssetFrames `json:"frames,omitzero"`
 	// Only with target "gallery:new": what the image shows, kept as its gallery description.
 	Description string `json:"description,omitzero"`
 	// Only with target "gallery:new": the image's name.
 	Name string `json:"name,omitzero"`
 }
-
-// An animation's frames as PNGs, in order, all the same size. Give `image` or `frames`, not both.
-type SaveToAssetRequestFrames []BaseImage
 
 // SaveToAssetResponse defines a model
 type SaveToAssetResponse struct {

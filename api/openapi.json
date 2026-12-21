@@ -8157,8 +8157,8 @@
         "type": "object",
         "properties": {
           "images": {
-            "description": "Pixel art image(s) to clean up (PNG base64), all the same size. Each frame is corrected separately.",
-            "$ref": "#/components/schemas/ReduceColorsImages"
+            "description": "Pixel art image(s) to clean up (PNG base64), all the same size. Each frame is corrected separately. At most 128 frames and 16 frames' worth of 1024x1024 in one call.",
+            "$ref": "#/components/schemas/SaveToAssetFrames"
           },
           "strength": {
             "title": "Strength",
@@ -12924,6 +12924,7 @@
             "anyOf": [
               {
                 "type": "array",
+                "maxItems": 256,
                 "items": {
                   "type": "string"
                 }
@@ -13044,6 +13045,7 @@
       "CreateUIAssetRequestPieces": {
         "description": "Optional shape template (validated). Each piece needs a unique `id`, a `kind`, and an optional `label`. Allowed kinds: rounded_rect {x,y,w,h,radius} — x,y is its TOP-LEFT corner; circle {x,y,r} and polygon {x,y,r,sides,phase} — x,y is the CENTRE and r a radius. Coords are on a virtual editor canvas, never the output size: the longer side spans 0–512 and the shorter side is round(512 * shorter / longer) of the OUTPUT, so the 16:9 688x384 panel is authored on 512x286 and 600x448 on 512x382. Coords past the grid are clipped, not refused. `label` steers what is DRAWN inside a piece (a label containing 'icon' gets a pictogram); an UNLABELLED piece is drawn as a plain empty container frame — no icon, text or artwork, and its label is drawn across the guide image rather than clipped to the shape, so a long one bleeds over its neighbours. Omit `pieces` AND `elements` for a default full-canvas rounded-rect panel; with `elements` alone you get those elements, not a panel.",
         "type": "array",
+        "maxItems": 256,
         "items": {
           "$ref": "#/components/schemas/CreateUIAssetRequestPiece"
         },
@@ -20517,23 +20519,13 @@
         },
         "additionalProperties": false
       },
-      "ReduceColorsImages": {
-        "title": "Images",
-        "type": "array",
-        "minItems": 1,
-        "items": {
-          "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")",
-          "$ref": "#/components/schemas/BaseImage"
-        }
-      },
       "ReduceColorsRequest": {
         "title": "ReduceColorsRequest",
         "description": "Request model for the reduce-colors endpoint",
         "type": "object",
         "properties": {
           "images": {
-            "description": "Image(s) to quantize (PNG base64). Several frames are quantized together onto ONE shared palette and must all be the same size — pass an animation's frames or a character's directions in one call so their colors stay consistent.",
-            "$ref": "#/components/schemas/ReduceColorsImages"
+            "$ref": "#/components/schemas/ReduceColorsRequestImages"
           },
           "num_colors": {
             "title": "Num Colors",
@@ -20598,6 +20590,16 @@
           "8x8"
         ],
         "default": "none"
+      },
+      "ReduceColorsRequestImages": {
+        "title": "Images",
+        "description": "Image(s) to quantize (PNG base64). Several frames are quantized together onto ONE shared palette and must all be the same size — pass an animation's frames or a character's directions in one call so their colors stay consistent.",
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")",
+          "$ref": "#/components/schemas/BaseImage"
+        }
       },
       "ReduceColorsResponse": {
         "title": "ReduceColorsResponse",
@@ -21453,6 +21455,15 @@
           }
         }
       },
+      "SaveToAssetFrames": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 128,
+        "items": {
+          "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")",
+          "$ref": "#/components/schemas/BaseImage"
+        }
+      },
       "SaveToAssetRequest": {
         "title": "SaveToAssetRequest",
         "type": "object",
@@ -21481,7 +21492,8 @@
             "description": "An animation's frames as PNGs, in order, all the same size. Give `image` or `frames`, not both.",
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SaveToAssetRequestFrames"
+                "description": "An animation's frames as PNGs, in order, all the same size. Give `image` or `frames`, not both.",
+                "$ref": "#/components/schemas/SaveToAssetFrames"
               },
               {
                 "type": "null"
@@ -21526,16 +21538,6 @@
             "base64": "iVBORw0KGgoAAAANS..."
           },
           "target": "character:3f0c7c1e-3f4a-4d8e-9a51-2f6d0c9e7b13:south"
-        }
-      },
-      "SaveToAssetRequestFrames": {
-        "description": "An animation's frames as PNGs, in order, all the same size. Give `image` or `frames`, not both.",
-        "type": "array",
-        "minItems": 1,
-        "maxItems": 128,
-        "items": {
-          "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")",
-          "$ref": "#/components/schemas/BaseImage"
         }
       },
       "SaveToAssetResponse": {
@@ -21676,7 +21678,8 @@
             "description": "Optional tag applied to every newly-created object.",
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 50
               },
               {
                 "type": "null"
@@ -23683,6 +23686,7 @@
       "TilesProStyleImages": {
         "description": "Style reference tiles. When provided, generated tiles will match these tiles' style and dimensions. The tile_type, tile_size, tile_view, tile_view_angle, and tile_depth_ratio are ignored — the style tiles define the shape.",
         "type": "array",
+        "maxItems": 64,
         "items": {
           "$ref": "#/components/schemas/TilesProStyleImage"
         }
@@ -24690,15 +24694,21 @@
           },
           "x": {
             "title": "X",
-            "type": "number"
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
           },
           "y": {
             "title": "Y",
-            "type": "number"
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
           },
           "r": {
             "title": "R",
-            "type": "number"
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
         "required": [
@@ -24730,23 +24740,33 @@
           },
           "x": {
             "title": "X",
-            "type": "number"
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
           },
           "y": {
             "title": "Y",
-            "type": "number"
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
           },
           "r": {
             "title": "R",
-            "type": "number"
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
           },
           "sides": {
             "title": "Sides",
-            "type": "integer"
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 64
           },
           "phase": {
             "title": "Phase",
             "type": "number",
+            "minimum": -10000,
+            "maximum": 10000,
             "default": 0.0
           }
         },
@@ -24779,23 +24799,33 @@
           },
           "x": {
             "title": "X",
-            "type": "number"
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
           },
           "y": {
             "title": "Y",
-            "type": "number"
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
           },
           "w": {
             "title": "W",
-            "type": "number"
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
           },
           "h": {
             "title": "H",
-            "type": "number"
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
           },
           "radius": {
             "title": "Radius",
             "type": "number",
+            "minimum": 0,
+            "maximum": 10000,
             "default": 0
           }
         },
