@@ -6557,7 +6557,7 @@
               {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 300
+                "maxLength": 1000
               },
               {
                 "type": "null"
@@ -8633,7 +8633,7 @@
               {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 300
+                "maxLength": 1000
               },
               {
                 "type": "null"
@@ -14301,7 +14301,7 @@
             "description": "What to change (e.g. 'give him a red cape', 'make the armor gold')",
             "type": "string",
             "minLength": 1,
-            "maxLength": 500
+            "maxLength": 1000
           },
           "width": {
             "title": "Width",
@@ -16077,7 +16077,7 @@
             "title": "Animation Count",
             "description": "Number of animations for this character",
             "type": "integer",
-            "example": 0
+            "example": 12
           },
           "template_id": {
             "description": "Template used for character creation",
@@ -18807,7 +18807,7 @@
           "progress": {
             "type": "number",
             "format": "double",
-            "example": 0.0
+            "example": 0.05
           },
           "limit_type": {
             "type": "null"
@@ -23507,7 +23507,7 @@
           "mask": {
             "description": "The tile's bitmask. Edge/4: bit0=N bit1=E bit2=S bit3=W; edge/6: hex edges CCW from vertex 0; corner/4: NW<<3|NE<<2|SW<<1|SE.",
             "type": "integer",
-            "example": 0
+            "example": 5
           }
         },
         "required": [

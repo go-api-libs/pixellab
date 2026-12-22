@@ -11437,7 +11437,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 300,
+                "maxLength": 1000,
                 "minLength": 1
               },
               {
@@ -14231,7 +14231,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 300,
+                "maxLength": 1000,
                 "minLength": 1
               },
               {
@@ -19910,7 +19910,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 500,
+            "maxLength": 1000,
             "minLength": 1,
             "title": "Description",
             "description": "What to change (e.g. 'give him a red cape', 'make the armor gold')"
