@@ -2047,9 +2047,6 @@
           "401": {
             "description": "Invalid API token"
           },
-          "403": {
-            "description": "Object belongs to another user"
-          },
           "404": {
             "description": "Object not found"
           },
@@ -2102,9 +2099,6 @@
           },
           "401": {
             "description": "Invalid API token"
-          },
-          "403": {
-            "description": "Object belongs to another user"
           },
           "404": {
             "description": "Object not found"
@@ -2240,9 +2234,6 @@
           "401": {
             "description": "Invalid API token"
           },
-          "403": {
-            "description": "Object belongs to another user"
-          },
           "404": {
             "description": "Object not found"
           },
@@ -2265,7 +2256,7 @@
           "Object Library"
         ],
         "summary": "Export object as spritesheet",
-        "description": "Download an object as a single spritesheet image plus a layout JSON.\n\nThe response is a small ZIP holding two files named after the object:\n- `<name>.png` — one uniform-grid sheet: row 0 is the rotations (in the\n  standard direction order; a single-direction object gets a one-cell row),\n  then one row per animation-direction, columns are frames in playback order.\n  Every cell has the same size (the largest frame on the sheet); frames are\n  centred in their cell and never rescaled, so the object's pivot is always\n  the cell centre. Unused cells are transparent.\n- `<name>.json` — the layout: cell size, sheet size, column count, and a\n  row-by-row map saying which animation and direction each row shows.\n\n**Authentication:**\nRequires a valid API token. You can only export objects you created.\n\n**Status Codes:**\n- 200: ZIP file (sheet + layout JSON) ready for download\n- 400: Object has no rotation images yet (still generating or failed)\n- 401: Invalid API token\n- 403: Object belongs to another user\n- 404: Object not found",
+        "description": "Download an object as a single spritesheet image plus a layout JSON.\n\nThe response is a small ZIP holding two files named after the object:\n- `<name>.png` — one uniform-grid sheet: row 0 is the rotations (in the\n  standard direction order; a single-direction object gets a one-cell row),\n  then one row per animation-direction, columns are frames in playback order.\n  Every cell has the same size (the largest frame on the sheet); frames are\n  centred in their cell and never rescaled, so the object's pivot is always\n  the cell centre. Unused cells are transparent.\n- `<name>.json` — the layout: cell size, sheet size, column count, and a\n  row-by-row map saying which animation and direction each row shows.\n\n**Authentication:**\nRequires a valid API token. You can only export objects you created.\n\n**Status Codes:**\n- 200: ZIP file (sheet + layout JSON) ready for download\n- 400: Object has no rotation images yet (still generating or failed)\n- 401: Invalid API token\n- 404: Object not found",
         "operationId": "download_object_spritesheet_objects__object_id__spritesheet_get",
         "security": [
           {
@@ -2301,9 +2292,6 @@
           },
           "401": {
             "description": "Invalid API token"
-          },
-          "403": {
-            "description": "Object belongs to another user"
           },
           "404": {
             "description": "Object not found"

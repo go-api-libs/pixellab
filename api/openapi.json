@@ -1190,9 +1190,6 @@
           "401": {
             "$ref": "#/components/responses/GetObjectUnauthorized"
           },
-          "403": {
-            "$ref": "#/components/responses/GetObjectForbidden"
-          },
           "404": {
             "$ref": "#/components/responses/GetObjectNotFound"
           },
@@ -1224,9 +1221,6 @@
           },
           "401": {
             "$ref": "#/components/responses/DeleteObjectUnauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/DeleteObjectForbidden"
           },
           "404": {
             "$ref": "#/components/responses/DeleteObjectNotFound"
@@ -1306,9 +1300,6 @@
           "401": {
             "$ref": "#/components/responses/UpdateObjectTagsUnauthorized"
           },
-          "403": {
-            "$ref": "#/components/responses/UpdateObjectTagsForbidden"
-          },
           "404": {
             "$ref": "#/components/responses/UpdateObjectTagsNotFound"
           },
@@ -1334,7 +1325,7 @@
           "Object Library"
         ],
         "summary": "Export object as spritesheet",
-        "description": "Download an object as a single spritesheet image plus a layout JSON.\n\nThe response is a small ZIP holding two files named after the object:\n- `<name>.png` — one uniform-grid sheet: row 0 is the rotations (in the\n  standard direction order; a single-direction object gets a one-cell row),\n  then one row per animation-direction, columns are frames in playback order.\n  Every cell has the same size (the largest frame on the sheet); frames are\n  centred in their cell and never rescaled, so the object's pivot is always\n  the cell centre. Unused cells are transparent.\n- `<name>.json` — the layout: cell size, sheet size, column count, and a\n  row-by-row map saying which animation and direction each row shows.\n\n**Authentication:**\nRequires a valid API token. You can only export objects you created.\n\n**Status Codes:**\n- 200: ZIP file (sheet + layout JSON) ready for download\n- 400: Object has no rotation images yet (still generating or failed)\n- 401: Invalid API token\n- 403: Object belongs to another user\n- 404: Object not found",
+        "description": "Download an object as a single spritesheet image plus a layout JSON.\n\nThe response is a small ZIP holding two files named after the object:\n- `<name>.png` — one uniform-grid sheet: row 0 is the rotations (in the\n  standard direction order; a single-direction object gets a one-cell row),\n  then one row per animation-direction, columns are frames in playback order.\n  Every cell has the same size (the largest frame on the sheet); frames are\n  centred in their cell and never rescaled, so the object's pivot is always\n  the cell centre. Unused cells are transparent.\n- `<name>.json` — the layout: cell size, sheet size, column count, and a\n  row-by-row map saying which animation and direction each row shows.\n\n**Authentication:**\nRequires a valid API token. You can only export objects you created.\n\n**Status Codes:**\n- 200: ZIP file (sheet + layout JSON) ready for download\n- 400: Object has no rotation images yet (still generating or failed)\n- 401: Invalid API token\n- 404: Object not found",
         "operationId": "GetObjectSpritesheet",
         "responses": {
           "200": {
@@ -1345,9 +1336,6 @@
           },
           "401": {
             "$ref": "#/components/responses/GetObjectSpritesheetUnauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/GetObjectSpritesheetForbidden"
           },
           "404": {
             "$ref": "#/components/responses/GetObjectSpritesheetNotFound"
@@ -27649,9 +27637,6 @@
           }
         }
       },
-      "DeleteObjectForbidden": {
-        "description": "Object belongs to another user"
-      },
       "DeleteObjectNotFound": {
         "description": "Object not found"
       },
@@ -29013,9 +28998,6 @@
           }
         }
       },
-      "GetObjectForbidden": {
-        "description": "Object belongs to another user"
-      },
       "GetObjectGifBadRequest": {
         "description": "Not completed, or a bad parameter combination"
       },
@@ -29059,9 +29041,6 @@
       },
       "GetObjectSpritesheetBadRequest": {
         "description": "Object has no rotation images"
-      },
-      "GetObjectSpritesheetForbidden": {
-        "description": "Object belongs to another user"
       },
       "GetObjectSpritesheetNotFound": {
         "description": "Object not found"
@@ -31110,9 +31089,6 @@
       },
       "UpdateObjectTagsBadRequest": {
         "description": "Invalid tag format or validation error"
-      },
-      "UpdateObjectTagsForbidden": {
-        "description": "Object belongs to another user"
       },
       "UpdateObjectTagsNotFound": {
         "description": "Object not found"

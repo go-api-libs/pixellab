@@ -3355,9 +3355,8 @@ func (c *Client) GetObject(ctx context.Context, objectID uuid.UUID) (*GetObjectR
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
-		// Object belongs to another user
 		// Object not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -3437,9 +3436,8 @@ func (c *Client) DeleteObject(ctx context.Context, objectID uuid.UUID) (*DeleteO
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
-		// Object belongs to another user
 		// Object not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -3610,10 +3608,9 @@ func (c *Client) UpdateObjectTags(ctx context.Context, objectID uuid.UUID, body 
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid tag format or validation error
 		// Invalid API token
-		// Object belongs to another user
 		// Object not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -3655,7 +3652,6 @@ func (c *Client) UpdateObjectTags(ctx context.Context, objectID uuid.UUID, body 
 // - 200: ZIP file (sheet + layout JSON) ready for download
 // - 400: Object has no rotation images yet (still generating or failed)
 // - 401: Invalid API token
-// - 403: Object belongs to another user
 // - 404: Object not found
 //
 //	GET /objects/{object_id}/spritesheet
@@ -3698,10 +3694,9 @@ func (c *Client) GetObjectSpritesheet(ctx context.Context, objectID uuid.UUID) (
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound:
 		// Object has no rotation images
 		// Invalid API token
-		// Object belongs to another user
 		// Object not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:

@@ -8287,18 +8287,6 @@ func TestClient_Error(t *testing.T) {
 			}
 		})
 
-		t.Run("403 response without a body", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusForbidden, "", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			var apiErr *api.Error
-			if _, err := c.GetObject(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusForbidden {
-				t.Fatalf("got: %v, want an api.Error holding the response", err)
-			}
-		})
-
 		t.Run("404 response without a body", func(t *testing.T) {
 			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusNotFound, "", nil)))
 			if err != nil {
@@ -8545,18 +8533,6 @@ func TestClient_Error(t *testing.T) {
 
 			var apiErr *api.Error
 			if _, err := c.DeleteObject(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusUnauthorized {
-				t.Fatalf("got: %v, want an api.Error holding the response", err)
-			}
-		})
-
-		t.Run("403 response without a body", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusForbidden, "", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			var apiErr *api.Error
-			if _, err := c.DeleteObject(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusForbidden {
 				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
@@ -9085,18 +9061,6 @@ func TestClient_Error(t *testing.T) {
 			}
 		})
 
-		t.Run("403 response without a body", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusForbidden, "", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			var apiErr *api.Error
-			if _, err := c.UpdateObjectTags(t.Context(), uuid.Nil(), UpdateTagsRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusForbidden {
-				t.Fatalf("got: %v, want an api.Error holding the response", err)
-			}
-		})
-
 		t.Run("404 response without a body", func(t *testing.T) {
 			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusNotFound, "", nil)))
 			if err != nil {
@@ -9265,18 +9229,6 @@ func TestClient_Error(t *testing.T) {
 
 			var apiErr *api.Error
 			if _, err := c.GetObjectSpritesheet(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusUnauthorized {
-				t.Fatalf("got: %v, want an api.Error holding the response", err)
-			}
-		})
-
-		t.Run("403 response without a body", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusForbidden, "", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			var apiErr *api.Error
-			if _, err := c.GetObjectSpritesheet(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusForbidden {
 				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
