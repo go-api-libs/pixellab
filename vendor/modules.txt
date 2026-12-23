@@ -38,7 +38,7 @@ github.com/MarkRosemaker/openapi-compress/cmd/openapi-compress
 # github.com/MarkRosemaker/openapi-edit v0.0.0-20261223193911-efcc1a308e95
 ## explicit; go 1.27
 github.com/MarkRosemaker/openapi-edit
-# github.com/MarkRosemaker/openapi-enrich v0.0.0-20261223194011-c987d5efcfb1
+# github.com/MarkRosemaker/openapi-enrich v0.0.0-20261223194409-d33a1afa9327
 ## explicit; go 1.27
 github.com/MarkRosemaker/openapi-enrich
 github.com/MarkRosemaker/openapi-enrich/cmd/openapi-enrich
@@ -52,7 +52,7 @@ github.com/MarkRosemaker/openapi-merge
 # github.com/MarkRosemaker/ordmap v0.0.0-20261223193802-fd022309afef
 ## explicit; go 1.27
 github.com/MarkRosemaker/ordmap
-# github.com/MarkRosemaker/yaml v0.0.0-20261223185045-0247d876a627
+# github.com/MarkRosemaker/yaml v0.0.0-20261223194336-67ffb9ab73c7
 ## explicit; go 1.27
 github.com/MarkRosemaker/yaml
 # github.com/MarkRosemaker/yaml2json v0.0.0-20261223185035-fd9dd4be2411
