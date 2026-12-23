@@ -2855,7 +2855,7 @@
           "Tilesets"
         ],
         "summary": "Create top-down tileset (async processing)",
-        "description": "Creates a complete tileset for game development with seamlessly connecting tiles.\n\nA tileset is a collection of individual tiles (16 for standard, 25 for transition_size=1.0) that can be combined\nto create larger maps and environments. This endpoint generates tiles representing two terrain levels - \"lower\"\nand \"upper\" - that connect seamlessly when placed adjacent to each other.\n\n**Understanding Lower and Upper Terrain:**\n- **Lower terrain**: The base level terrain (e.g., water, grass, lava)\n- **Upper terrain**: The elevated terrain level (e.g., beach, dirt path, rock)\n- **Transition size**: Controls the visual height difference between levels. Larger transitions (0.25-0.5)\n  create a more pronounced elevation effect, making it appear as if the upper terrain is on a higher plane\n\n**Using the tiles (Wang corner autotiling):**\nDefine your terrain on a vertex grid — one terrain value (\"lower\"/\"upper\") per vertex, so a\nmap of W×H cells has (W+1)×(H+1) vertices. Each map cell reads its 4 corner vertices\n(NW, NE, SW, SE) and you place the tile whose `pattern_4x4` (or `corners`) matches those\nvalues. Adjacent cells share vertices, so tiles connect seamlessly by construction.\n\n**transition_size=1.0 (cliff tilesets):**\n- Returns 25 tiles instead of 16, and corners take a third value: \"transition\"\n- A cliff wall occupies the map cell BELOW the terrain boundary, so a cliff spans two rows\n- The 25 tiles cover only 21 distinct corner combinations — 4 wall-continuation tiles share\n  their corners with a twin. Select tiles by `pattern_4x4`, not by `corners` alone, or those\n  twins collapse into one another\n\nFeatures:\n- Returns individual tiles with unique IDs (16 for standard, 25 for transition_size=1.0)\n- Corner-based terrain classification (NW, NE, SW, SE)\n- A 4x4 terrain pattern per tile, for matching tiles against a painted map\n- Lower and upper terrain levels for elevation variety\n- Tile sizes: 16, 24 or 32 (standard); 16/32/64 with mode='pro'; 16/24/32/64 with mode='crisp'\n- mode='crisp': simple, clean pixel art with few colours and sharp edges, every pixel on the\n  grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of\n  an exact pixel height (`wall_height`); use pro for painted, highly detailed ground. A\n  finished set also comes as 47 tiles (`GET /tilesets/{tileset_id}?layout=47`) for free\n- Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision\n- Seamless tile connections for map creation\n- Vertical transitions support with transition_size=1.0\n- Style control via outline, shading, and detail parameters\n- Reference images for style guidance\n- Color palette control\n- A style image (mode='pro' or 'crisp'): a picture of your game's art, made in its style\n\nResponse format:\n- Each tile includes: UUID, name, description, base64 image, corner data, 4x4 pattern\n- Corner data specifies \"lower\", \"upper\", or \"transition\" terrain for each corner (NW, NE, SW, SE)\n- `pattern_4x4` encodes terrain as 0=lower, 1=upper, 2=transition, 255=wildcard. `row_1`/`row_2`\n  hold the four corners; `row_0`/`row_3` hold the terrain above/below (only meaningful for\n  transition tiles). This is the field to match on when placing tiles\n- `connections` is deprecated and not populated for new top-down tilesets — use `pattern_4x4` (or `corners`) instead\n- Metadata includes terrain prompts and creation timestamp\n\nCommon use cases:\n- **Beach environments**: water/sand with wet sand transitions\n- **Forest paths**: grass/dirt with muddy transitions\n- **Dungeon floors**: stone floor/walls with cracked stone transitions\n- **Snow landscapes**: snow/rock with icy transitions\n- **Desert oases**: sand/water with muddy bank transitions\n- **Lava caves**: rock/lava with molten rock transitions\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Generate a beach/ocean tileset\nresponse = client.generate_tileset(\n    lower_description=\"deep blue ocean water with gentle waves\",\n    upper_description=\"golden sandy beach\",\n    transition_description=\"wet sand with foam\",\n    tile_size=dict(width=16, height=16),\n    transition_size=0.5,\n    view=\"high top-down\"\n)\n\n# Access individual tiles\nfor tile in response.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    print(f\"  Corners: NW={tile.corners.NW}, NE={tile.corners.NE}, SW={tile.corners.SW}, SE={tile.corners.SE}\")\n    print(f\"  Pattern: {tile.pattern_4x4.row_1} / {tile.pattern_4x4.row_2}\")\n\n    # Save individual tile images\n    import base64\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
+        "description": "Creates a complete tileset for game development with seamlessly connecting tiles.\n\nA tileset is a collection of individual tiles (16 for standard, 25 for transition_size=1.0) that can be combined\nto create larger maps and environments. This endpoint generates tiles representing two terrain levels - \"lower\"\nand \"upper\" - that connect seamlessly when placed adjacent to each other.\n\n**Understanding Lower and Upper Terrain:**\n- **Lower terrain**: The base level terrain (e.g., water, grass, lava)\n- **Upper terrain**: The elevated terrain level (e.g., beach, dirt path, rock)\n- **Transition size**: Controls the visual height difference between levels. Larger transitions (0.25-0.5)\n  create a more pronounced elevation effect, making it appear as if the upper terrain is on a higher plane\n\n**Using the tiles (Wang corner autotiling):**\nDefine your terrain on a vertex grid — one terrain value (\"lower\"/\"upper\") per vertex, so a\nmap of W×H cells has (W+1)×(H+1) vertices. Each map cell reads its 4 corner vertices\n(NW, NE, SW, SE) and you place the tile whose `pattern_4x4` (or `corners`) matches those\nvalues. Adjacent cells share vertices, so tiles connect seamlessly by construction.\n\n**transition_size=1.0 (cliff tilesets):**\n- Returns 25 tiles instead of 16, and corners take a third value: \"transition\"\n- A cliff wall occupies the map cell BELOW the terrain boundary, so a cliff spans two rows\n- The 25 tiles cover only 21 distinct corner combinations — 4 wall-continuation tiles share\n  their corners with a twin. Select tiles by `pattern_4x4`, not by `corners` alone, or those\n  twins collapse into one another\n\nFeatures:\n- Returns individual tiles with unique IDs (16 for standard, 25 for transition_size=1.0)\n- Corner-based terrain classification (NW, NE, SW, SE)\n- A 4x4 terrain pattern per tile, for matching tiles against a painted map\n- Lower and upper terrain levels for elevation variety\n- Tile sizes: 16, 24 or 32 (standard); 16/32/64 with mode='pro'; 16/24/32/64 with mode='crisp'\n- mode='crisp': simple, clean pixel art with few colours and sharp edges, every pixel on the\n  grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of\n  an exact pixel height (`wall_height`); use pro for painted, highly detailed ground. A\n  finished set also comes as 47 tiles (`GET /tilesets/{tileset_id}?layout=47`) for free, and\n  `PATCH /tilesets/{tileset_id}/shape` changes its corners, edges and wall for free\n- Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision\n- Seamless tile connections for map creation\n- Vertical transitions support with transition_size=1.0\n- Style control via outline, shading, and detail parameters\n- Reference images for style guidance\n- Color palette control\n- A style image (mode='pro' or 'crisp'): a picture of your game's art, made in its style\n\nResponse format:\n- Each tile includes: UUID, name, description, base64 image, corner data, 4x4 pattern\n- Corner data specifies \"lower\", \"upper\", or \"transition\" terrain for each corner (NW, NE, SW, SE)\n- `pattern_4x4` encodes terrain as 0=lower, 1=upper, 2=transition, 255=wildcard. `row_1`/`row_2`\n  hold the four corners; `row_0`/`row_3` hold the terrain above/below (only meaningful for\n  transition tiles). This is the field to match on when placing tiles\n- `connections` is deprecated and not populated for new top-down tilesets — use `pattern_4x4` (or `corners`) instead\n- Metadata includes terrain prompts and creation timestamp\n\nCommon use cases:\n- **Beach environments**: water/sand with wet sand transitions\n- **Forest paths**: grass/dirt with muddy transitions\n- **Dungeon floors**: stone floor/walls with cracked stone transitions\n- **Snow landscapes**: snow/rock with icy transitions\n- **Desert oases**: sand/water with muddy bank transitions\n- **Lava caves**: rock/lava with molten rock transitions\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Generate a beach/ocean tileset\nresponse = client.generate_tileset(\n    lower_description=\"deep blue ocean water with gentle waves\",\n    upper_description=\"golden sandy beach\",\n    transition_description=\"wet sand with foam\",\n    tile_size=dict(width=16, height=16),\n    transition_size=0.5,\n    view=\"high top-down\"\n)\n\n# Access individual tiles\nfor tile in response.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    print(f\"  Corners: NW={tile.corners.NW}, NE={tile.corners.NE}, SW={tile.corners.SW}, SE={tile.corners.SE}\")\n    print(f\"  Pattern: {tile.pattern_4x4.row_1} / {tile.pattern_4x4.row_2}\")\n\n    # Save individual tile images\n    import base64\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
         "operationId": "CreateTileset",
         "requestBody": {
           "$ref": "#/components/requestBodies/CreateTileset"
@@ -2988,6 +2988,46 @@
           },
           "422": {
             "$ref": "#/components/responses/UpdateTilesetUnprocessableEntity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/tilesets/{tileset_id}/shape": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/tileset_id"
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Tilesets"
+        ],
+        "summary": "Change a crisp tileset's shape",
+        "description": "Changes the corners, edges, width or wall height of a finished mode='crisp' tileset, top-down or sidescroller. Free. Every tile keeps its id and gets a new image, so read the tileset again; hand edits to its tiles are lost.",
+        "operationId": "UpdateTilesetShape",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/UpdateTilesetShape"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/UpdateTilesetShapeOk"
+          },
+          "400": {
+            "$ref": "#/components/responses/UpdateTilesetShapeBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/UpdateTilesetShapeUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/UpdateTilesetShapeNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/UpdateTilesetShapeUnprocessableEntity"
           }
         },
         "security": [
@@ -5949,7 +5989,7 @@
           "Tiles"
         ],
         "summary": "Create texture",
-        "description": "Make one seamless pixel art texture: it repeats in every direction without a visible seam.\n\nSimple, clean pixel art with few colours and sharp edges, every pixel on the grid. Good for\nfloors, walls and ground fills (brick, cobblestone, planks, lava, sand), retro and Game Boy\nstyle games, and strict palettes (`target_palette`). For two terrains that meet, use\n`/create-tileset`; for a picture of an object, use an image endpoint.\n\n### Cost\n10 generations at 16 and 32 px, 15 at 64 px, charged only when the texture is delivered.\nNeeds a Tier 1+ plan.\n\n### Usage\n1. POST here (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds (10-60 s)\n3. When `status` is `completed`, the texture is in `last_response.images` (PNG base64)",
+        "description": "Make one seamless pixel art texture: it repeats in every direction without a visible seam.\n\nSimple, clean pixel art with few colours and sharp edges, every pixel on the grid. Good for\nfloors, walls and ground fills (brick, cobblestone, planks, lava, sand), retro and Game Boy\nstyle games, and strict palettes (`target_palette`). For two terrains that meet, use\n`/create-tileset`; for a picture of an object, use an image endpoint.\n\n### Cost\n10 generations up to 48 px, 15 at 64 px, charged only when the texture is delivered.\nNeeds a Tier 1+ plan.\n\n### Usage\n1. POST here (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds (10-60 s)\n3. When `status` is `completed`, the texture is in `last_response.images` (PNG base64)",
         "operationId": "CreateTexture",
         "requestBody": {
           "$ref": "#/components/requestBodies/CreateTexture"
@@ -6373,7 +6413,7 @@
           "Object Creation"
         ],
         "summary": "Create object (Pro Flash)",
-        "description": "Generate a south-facing object from description and optionally add V3 views.\n\nFirst-direction generation is included in this one call. Set image_size and\noptional style_image; n_directions=1 generates one image, n_directions=8 also\ngenerates rotations. Alternatively pass source_image_id or first_frame to\nreuse a chosen image: one-direction finalization is then free and eight views\ncharge only rotations. Objects have no skeleton. The job reports billing_stages.\nPoll the job, then read /v2/objects/{object_id}; download through\n/mcp/objects/{object_id}/download (one-direction PNG or eight-direction ZIP).",
+        "description": "Generate an object from description and optionally add V3 views.\n\nWith n_directions=1 it faces the way the description says, south if it does\nnot say; with n_directions=8 the first image always faces south.\n\nFirst-direction generation is included in this one call. Set image_size and\noptional style_image; n_directions=1 generates one image, n_directions=8 also\ngenerates rotations. Alternatively pass source_image_id or first_frame to\nreuse a chosen image: one-direction finalization is then free and eight views\ncharge only rotations. Objects have no skeleton. The job reports billing_stages.\nPoll the job, then read /v2/objects/{object_id}; download through\n/mcp/objects/{object_id}/download (one-direction PNG or eight-direction ZIP).",
         "operationId": "CreateObjectProFlash",
         "requestBody": {
           "$ref": "#/components/requestBodies/CreateObjectProFlash"
@@ -12172,6 +12212,75 @@
               }
             ]
           },
+          "roundness": {
+            "title": "Roundness",
+            "description": "mode='crisp' only. The platforms' corners: 0 = square, 1 = round, 2 = cut at 45 degrees. Omit for corners that fit the description.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raggedness": {
+            "title": "Raggedness",
+            "description": "mode='crisp' only. How rough the platforms' edges are, 0 = clean to 1 = rough. Omit for clean edges.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boundary_amplitude": {
+            "title": "Boundary Amplitude",
+            "description": "mode='crisp' only. How much the platforms' edges wave, 0 = straight to 0.3 = the most. Omit for what fits the description.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boundary_seed": {
+            "title": "Boundary Seed",
+            "description": "mode='crisp' only. Which wave and rough edge is drawn: another number, another edge.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width_change": {
+            "title": "Width Change",
+            "description": "mode='crisp' only. The raised ground (in a side view the platforms) narrower or wider, in percent of a tile: -12 to 8. Omit for the width that fits the description.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -12,
+                "maximum": 8
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "lower_base_tile_id": {
             "title": "Lower Base Tile Id",
             "description": "mode='pro' or 'crisp'. A base tile id of an earlier sidescroller tileset (its terrain_ids / the lower tile's id from GET /tilesets/{tileset_id}): the platform body is reused, so describe the same body in lower_description and the new top in transition_description.",
@@ -12461,11 +12570,13 @@
           },
           "size": {
             "title": "Size",
-            "description": "Width and height in px: 16, 32 or 64.",
+            "description": "Width and height in px: 16, 24, 32, 48 or 64.",
             "type": "integer",
             "enum": [
               16,
+              24,
               32,
+              48,
               64
             ],
             "default": 32
@@ -12949,7 +13060,7 @@
           },
           "raggedness": {
             "title": "Raggedness",
-            "description": "Terrain boundary wobble, 0 = clean lines to 1 = rough. Both modes; tall pro sets (transition_size above 0.4) are half as rough. Omit for the default: 0 on pro, 0.45 on standard.",
+            "description": "Terrain boundary wobble, 0 = clean lines to 1 = rough; half as rough on pro above transition_size 0.4. Omit for the default: standard 0.45, else 0.",
             "anyOf": [
               {
                 "type": "number",
@@ -13023,7 +13134,7 @@
           },
           "roundness": {
             "title": "Roundness",
-            "description": "mode='pro' or shape_style only. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro'. Omit for the default (0.85 on pro, 0.6 with shape_style). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees.",
+            "description": "mode='pro' or 'crisp', or shape_style. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro' or 'crisp'. Omit for the default (0.85 on pro, 0.6 with shape_style, what fits the description on crisp). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees.",
             "anyOf": [
               {
                 "type": "number",
@@ -13037,18 +13148,44 @@
           },
           "boundary_amplitude": {
             "title": "Boundary Amplitude",
-            "description": "Uneven boundary: mode='pro' (any transition_size), or standard with transition_size up to 0.5. How far the border between the terrains meanders instead of running straight, 0 = straight (default) to 0.3 = the most. Tiles still connect seamlessly. On a raised pro set a taller bank gets a gentler curve (half at transition_size 0.25), and tall walls (above 0.4) gentler still.",
-            "type": "number",
-            "minimum": 0,
-            "maximum": 0.3,
-            "default": 0.0
+            "description": "Uneven boundary: mode='pro' (any transition_size), or standard with transition_size up to 0.5. How far the border between the terrains meanders instead of running straight, 0 = straight (default) to 0.3 = the most. Tiles still connect seamlessly. On a raised pro set a taller bank gets a gentler curve (half at transition_size 0.25), and tall walls (above 0.4) gentler still. mode='crisp' takes it at every height; omit it there for what fits the description.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.3
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "boundary_seed": {
             "title": "Boundary Seed",
             "description": "Boundary shape for boundary_amplitude: another number gives a different meander at the same amount; the same number gives the same shape.",
-            "type": "integer",
-            "minimum": 0,
-            "default": 0
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width_change": {
+            "title": "Width Change",
+            "description": "mode='crisp' only. The raised ground (in a side view the platforms) narrower or wider, in percent of a tile: -12 to 8. Omit for the width that fits the description.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -12,
+                "maximum": 8
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "step_slope": {
             "title": "Step Slope",
@@ -25844,6 +25981,131 @@
           "name"
         ]
       },
+      "UpdateTilesetShapeRequest": {
+        "title": "ChangeTilesetShapeRequest",
+        "description": "What to change on a finished mode='crisp' set; what is left out stays.",
+        "type": "object",
+        "properties": {
+          "roundness": {
+            "title": "Roundness",
+            "description": "Corners: 0 square, 1 round, 2 cut at 45 degrees.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raggedness": {
+            "title": "Raggedness",
+            "description": "How rough the edges are, 0 clean to 1 rough.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boundary_amplitude": {
+            "title": "Boundary Amplitude",
+            "description": "How much the edges wave, 0 straight to 0.3 the most.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boundary_seed": {
+            "title": "Boundary Seed",
+            "description": "Which wave and rough edge is drawn: another number, another edge.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width_change": {
+            "title": "Width Change",
+            "description": "Raised ground (side view: platforms) narrower or wider, in percent of a tile: -12 to 8.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -12,
+                "maximum": 8
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wall_height": {
+            "title": "Wall Height",
+            "description": "Top-down walls only: the height in pixels, up to the one the set was made with (whole tiles if that was over one tile). 0 takes the wall away.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateTilesetShapeResponse": {
+        "title": "ChangeTilesetShapeResponse",
+        "type": "object",
+        "properties": {
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "example": {
+              "type": "usd",
+              "usd": 0.02
+            }
+          },
+          "tileset_id": {
+            "title": "Tileset Id",
+            "description": "The same tileset; its tile ids stay too",
+            "type": "string",
+            "format": "uuid"
+          },
+          "wall_height": {
+            "title": "Wall Height",
+            "description": "The wall's height now, in pixels",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tileset_id",
+          "wall_height"
+        ]
+      },
       "UpdateUIAssetRequest": {
         "title": "UpdateUIAssetRequest",
         "type": "object",
@@ -31881,6 +32143,35 @@
           }
         }
       },
+      "UpdateTilesetShapeBadRequest": {
+        "description": "Not a crisp tileset"
+      },
+      "UpdateTilesetShapeNotFound": {
+        "description": "Tileset not found"
+      },
+      "UpdateTilesetShapeOk": {
+        "description": "Shape changed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateTilesetShapeResponse"
+            }
+          }
+        }
+      },
+      "UpdateTilesetShapeUnauthorized": {
+        "description": "Invalid API token"
+      },
+      "UpdateTilesetShapeUnprocessableEntity": {
+        "description": "A value this tileset can't have",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      },
       "UpdateTilesetUnauthorized": {
         "description": "Invalid API token"
       },
@@ -33624,6 +33915,16 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/RenameRequest"
+            }
+          }
+        }
+      },
+      "UpdateTilesetShape": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateTilesetShapeRequest"
             }
           }
         }

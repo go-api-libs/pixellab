@@ -7734,7 +7734,8 @@ func (c *Client) ListTilesets(ctx context.Context, params *ListTilesetsParams) (
 //   - mode='crisp': simple, clean pixel art with few colours and sharp edges, every pixel on the
 //     grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of
 //     an exact pixel height (`wall_height`); use pro for painted, highly detailed ground. A
-//     finished set also comes as 47 tiles (`GET /tilesets/{tileset_id}?layout=47`) for free
+//     finished set also comes as 47 tiles (`GET /tilesets/{tileset_id}?layout=47`) for free, and
+//     `PATCH /tilesets/{tileset_id}/shape` changes its corners, edges and wall for free
 //   - Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision
 //   - Seamless tile connections for map creation
 //   - Vertical transitions support with transition_size=1.0
@@ -8148,6 +8149,82 @@ func (c *Client) UpdateTileset(ctx context.Context, tilesetID uuid.UUID, body Re
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Changes the corners, edges, width or wall height of a finished mode='crisp' tileset, top-down or sidescroller. Free. Every tile keeps its id and gets a new image, so read the tileset again; hand edits to its tiles are lost.
+//
+//	PATCH /tilesets/{tileset_id}/shape
+func (c *Client) UpdateTilesetShape(ctx context.Context, tilesetID uuid.UUID, body UpdateTilesetShapeRequest) (*UpdateTilesetShapeResponse, error) {
+	u := c.baseURL.JoinPath("tilesets", tilesetID.String(), "shape")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPatch,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Shape changed
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out UpdateTilesetShapeResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound:
+		// Not a crisp tileset
+		// Invalid API token
+		// Tileset not found
+		return nil, api.NewErrStatusCode(rsp)
+	case http.StatusUnprocessableEntity:
+		// A value this tileset can't have
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out HTTPValidationError
@@ -14566,7 +14643,7 @@ func (c *Client) RemoveBackground(ctx context.Context, body RemoveBackgroundRequ
 // `/create-tileset`; for a picture of an object, use an image endpoint.
 //
 // ### Cost
-// 10 generations at 16 and 32 px, 15 at 64 px, charged only when the texture is delivered.
+// 10 generations up to 48 px, 15 at 64 px, charged only when the texture is delivered.
 // Needs a Tier 1+ plan.
 //
 // ### Usage
@@ -15740,7 +15817,10 @@ func (c *Client) CreateCharacterProFlash(ctx context.Context, body CreateCharact
 	}
 }
 
-// Generate a south-facing object from description and optionally add V3 views.
+// Generate an object from description and optionally add V3 views.
+//
+// With n_directions=1 it faces the way the description says, south if it does
+// not say; with n_directions=8 the first image always faces south.
 //
 // First-direction generation is included in this one call. Set image_size and
 // optional style_image; n_directions=1 generates one image, n_directions=8 also

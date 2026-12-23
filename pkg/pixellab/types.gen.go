@@ -2213,6 +2213,16 @@ type CreateSidescrollerTilesetRequest struct {
 	Enhance *bool `json:"enhance,omitzero"`
 	// mode='standard' only. How thick the platform body is, 0 = thin to 1 = thick; omit to adapt it to transition_size (the website's 'auto').
 	PlatformThickness *float64 `json:"platform_thickness,omitzero"`
+	// mode='crisp' only. The platforms' corners: 0 = square, 1 = round, 2 = cut at 45 degrees. Omit for corners that fit the description.
+	Roundness *float64 `json:"roundness,omitzero"`
+	// mode='crisp' only. How rough the platforms' edges are, 0 = clean to 1 = rough. Omit for clean edges.
+	Raggedness *float64 `json:"raggedness,omitzero"`
+	// mode='crisp' only. How much the platforms' edges wave, 0 = straight to 0.3 = the most. Omit for what fits the description.
+	BoundaryAmplitude *float64 `json:"boundary_amplitude,omitzero"`
+	// mode='crisp' only. Which wave and rough edge is drawn: another number, another edge.
+	BoundarySeed *int `json:"boundary_seed,omitzero"`
+	// mode='crisp' only. The raised ground (in a side view the platforms) narrower or wider, in percent of a tile: -12 to 8. Omit for the width that fits the description.
+	WidthChange *int `json:"width_change,omitzero"`
 	// mode='pro' or 'crisp'. A base tile id of an earlier sidescroller tileset (its terrain_ids / the lower tile's id from GET /tilesets/{tileset_id}): the platform body is reused, so describe the same body in lower_description and the new top in transition_description.
 	LowerBaseTileID string `json:"lower_base_tile_id,omitzero"`
 	// Size of individual tiles within the tileset (square: width = height)
@@ -2289,7 +2299,7 @@ func (v *CreateSoundEffectResponse) unknownEnum() bool {
 type CreateTextureRequest struct {
 	// The material, e.g. 'mossy cobblestone' or 'worn wooden planks'.
 	Description string `json:"description"`
-	// Width and height in px: 16, 32 or 64.
+	// Width and height in px: 16, 24, 32, 48 or 64.
 	Size int `json:"size,omitzero"`
 	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of the texture is one of them; max_colors (2-64) caps the colours of the texture.
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
@@ -2422,7 +2432,7 @@ type CreateTilesetRequest struct {
 	SpreadX *float64 `json:"spread_x,omitzero"`
 	// No effect - the Pro pipeline no longer uses it; kept so existing calls work.
 	SlopeSize float64 `json:"slope_size,omitzero"`
-	// Terrain boundary wobble, 0 = clean lines to 1 = rough. Both modes; tall pro sets (transition_size above 0.4) are half as rough. Omit for the default: 0 on pro, 0.45 on standard.
+	// Terrain boundary wobble, 0 = clean lines to 1 = rough; half as rough on pro above transition_size 0.4. Omit for the default: standard 0.45, else 0.
 	Raggedness *float64 `json:"raggedness,omitzero"`
 	// mode='standard', transition_size above 0. How thick the wall reads on the top rim and down both sides of the front face, 0-1 (transition_size sets the face depth). Omit for the default width.
 	SideWallThickness *float64 `json:"side_wall_thickness,omitzero"`
@@ -2434,12 +2444,14 @@ type CreateTilesetRequest struct {
 	LowerWalkable *bool `json:"lower_walkable,omitzero"`
 	// Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. A terrain reused through upper_base_tile_id keeps its own.
 	UpperWalkable *bool `json:"upper_walkable,omitzero"`
-	// mode='pro' or shape_style only. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro'. Omit for the default (0.85 on pro, 0.6 with shape_style). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees.
+	// mode='pro' or 'crisp', or shape_style. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro' or 'crisp'. Omit for the default (0.85 on pro, 0.6 with shape_style, what fits the description on crisp). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees.
 	Roundness *float64 `json:"roundness,omitzero"`
-	// Uneven boundary: mode='pro' (any transition_size), or standard with transition_size up to 0.5. How far the border between the terrains meanders instead of running straight, 0 = straight (default) to 0.3 = the most. Tiles still connect seamlessly. On a raised pro set a taller bank gets a gentler curve (half at transition_size 0.25), and tall walls (above 0.4) gentler still.
-	BoundaryAmplitude float64 `json:"boundary_amplitude,omitzero"`
+	// Uneven boundary: mode='pro' (any transition_size), or standard with transition_size up to 0.5. How far the border between the terrains meanders instead of running straight, 0 = straight (default) to 0.3 = the most. Tiles still connect seamlessly. On a raised pro set a taller bank gets a gentler curve (half at transition_size 0.25), and tall walls (above 0.4) gentler still. mode='crisp' takes it at every height; omit it there for what fits the description.
+	BoundaryAmplitude *float64 `json:"boundary_amplitude,omitzero"`
 	// Boundary shape for boundary_amplitude: another number gives a different meander at the same amount; the same number gives the same shape.
-	BoundarySeed int `json:"boundary_seed,omitzero"`
+	BoundarySeed *int `json:"boundary_seed,omitzero"`
+	// mode='crisp' only. The raised ground (in a side view the platforms) narrower or wider, in percent of a tile: -12 to 8. Omit for the width that fits the description.
+	WidthChange *int `json:"width_change,omitzero"`
 	// Edge steepness: mode='pro' with transition_size 0.25 only (a raised 16-tile set). How the bank between the terrains falls: 0 = a cliff, straight down (default), up to 2.0 = a gentle slope spread over more ground.
 	StepSlope float64 `json:"step_slope,omitzero"`
 	// mode='pro' only. The two diagonal tiles (upper terrain in opposite corners): true joins the two upper corners through the middle into one area; false (default) leaves the lower terrain running between them. On tall walls (transition_size above 0.4) the upper corner's wall turns forward to meet the lower block.
@@ -7510,6 +7522,37 @@ type UpdateTilesetResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *UpdateTilesetResponse) unknownEnum() bool {
+	return v.Usage != nil && v.Usage.unknownEnum()
+}
+
+// What to change on a finished mode='crisp' set; what is left out stays.
+type UpdateTilesetShapeRequest struct {
+	// Corners: 0 square, 1 round, 2 cut at 45 degrees.
+	Roundness *float64 `json:"roundness,omitzero"`
+	// How rough the edges are, 0 clean to 1 rough.
+	Raggedness *float64 `json:"raggedness,omitzero"`
+	// How much the edges wave, 0 straight to 0.3 the most.
+	BoundaryAmplitude *float64 `json:"boundary_amplitude,omitzero"`
+	// Which wave and rough edge is drawn: another number, another edge.
+	BoundarySeed *int `json:"boundary_seed,omitzero"`
+	// Raised ground (side view: platforms) narrower or wider, in percent of a tile: -12 to 8.
+	WidthChange *int `json:"width_change,omitzero"`
+	// Top-down walls only: the height in pixels, up to the one the set was made with (whole tiles if that was over one tile). 0 takes the wall away.
+	WallHeight *int `json:"wall_height,omitzero"`
+}
+
+// UpdateTilesetShapeResponse defines a model
+type UpdateTilesetShapeResponse struct {
+	Usage *Usage `json:"usage,omitzero"`
+	// The same tileset; its tile ids stay too
+	TilesetID uuid.UUID `json:"tileset_id"`
+	// The wall's height now, in pixels
+	WallHeight int `json:"wall_height"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *UpdateTilesetShapeResponse) unknownEnum() bool {
 	return v.Usage != nil && v.Usage.unknownEnum()
 }
 

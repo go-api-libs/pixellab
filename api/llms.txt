@@ -194,6 +194,7 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 - [`GET /tilesets/{tileset_id}`](https://api.pixellab.ai/v2/redoc#operation/get_tileset_tilesets__tileset_id__get): Get generated tileset by ID
 - [`DELETE /tilesets/{tileset_id}`](https://api.pixellab.ai/v2/redoc#operation/delete_topdown_tileset_tilesets__tileset_id__delete): Delete a top-down tileset
 - [`PATCH /tilesets/{tileset_id}`](https://api.pixellab.ai/v2/redoc#operation/patch_tileset_tilesets__tileset_id__patch): Rename a tileset
+- [`PATCH /tilesets/{tileset_id}/shape`](https://api.pixellab.ai/v2/redoc#operation/change_tileset_shape_tilesets__tileset_id__shape_patch): Change a crisp tileset's shape
 - [`POST /tilesets/import`](https://api.pixellab.ai/v2/redoc#operation/import_tileset_tilesets_import_post): Import your own tileset (free)
 - [`POST /tilesets-sidescroller`](https://api.pixellab.ai/v2/redoc#operation/generate_tileset_sidescroller_tilesets_sidescroller_post): Create a sidescroller tileset · alias of /create-tileset-sidescroller
 - [`GET /tilesets-sidescroller`](https://api.pixellab.ai/v2/redoc#operation/list_sidescroller_tilesets_tilesets_sidescroller_get): List your sidescroller tilesets
