@@ -8,7 +8,7 @@ This file is generated from the live API on every deploy, so the endpoint list i
 
 - **In a coding agent** (Claude Code, Cursor, Codex, Windsurf): connect the MCP server at `https://api.pixellab.ai/mcp`. It is hosted, so there is nothing to install. It authenticates with the same API token, and its tools are made for agents. The [setup page](https://www.pixellab.ai/mcp) has the steps for each client, and the [MCP tool guide](https://api.pixellab.ai/mcp/docs) documents every tool and parameter.
 - **In code you are writing** (an app, a script, a game backend): call the REST API at `https://api.pixellab.ai/v2`. Send `Authorization: Bearer YOUR_API_TOKEN` on every request. Some endpoints answer with the result; others are asynchronous and return a job id that you poll until the result is ready. Each endpoint's response schema says which.
-- Take parameters and enum values from the [OpenAPI spec](https://api.pixellab.ai/v2/openapi.json) rather than guessing them. Each endpoint below links its own reference.
+- Take parameters and enum values from the [OpenAPI spec](https://api.pixellab.ai/v2/openapi.json) rather than guessing them. Its paths, like the ones below, are relative to `https://api.pixellab.ai/v2`. Each endpoint below links its own reference.
 - Generations spend the account's generations or credits. Ask the user before running a large batch.
 
 ## API reference
@@ -231,6 +231,13 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 - [`GET /rooms/{room_id}/pack.zip`](https://api.pixellab.ai/v2/redoc#operation/room_pack_zip_rooms__room_id__pack_zip_get): Download a room pack
 - [`GET /rooms/{room_id}/kit.zip`](https://api.pixellab.ai/v2/redoc#operation/room_kit_zip_rooms__room_id__kit_zip_get): Download a room's building kit
 
+#### Parallax Backgrounds
+
+- [`POST /create-parallax-background`](https://api.pixellab.ai/v2/redoc#operation/create_parallax_background_create_parallax_background_post): Create parallax background
+- [`GET /parallax-backgrounds`](https://api.pixellab.ai/v2/redoc#operation/list_parallax_backgrounds_parallax_backgrounds_get): List parallax backgrounds
+- [`GET /parallax-backgrounds/{background_id}`](https://api.pixellab.ai/v2/redoc#operation/get_parallax_background_parallax_backgrounds__background_id__get): Get parallax background
+- [`DELETE /parallax-backgrounds/{background_id}`](https://api.pixellab.ai/v2/redoc#operation/delete_parallax_background_parallax_backgrounds__background_id__delete): Delete parallax background
+
 ### Interface & dialogue
 
 #### Game UI
@@ -313,13 +320,6 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 
 - [`POST /uploads`](https://api.pixellab.ai/v2/redoc#operation/create_upload_uploads_post): Upload an image to reference from other tools
 - [`POST /uploads/{ticket}`](https://api.pixellab.ai/v2/redoc#operation/create_upload_with_ticket_uploads__ticket__post): Upload an image with an upload URL from the MCP tool
-
-### Parallax Backgrounds
-
-- [`POST /create-parallax-background`](https://api.pixellab.ai/v2/redoc#operation/create_parallax_background_create_parallax_background_post): Create parallax background
-- [`GET /parallax-backgrounds`](https://api.pixellab.ai/v2/redoc#operation/list_parallax_backgrounds_parallax_backgrounds_get): List parallax backgrounds
-- [`GET /parallax-backgrounds/{background_id}`](https://api.pixellab.ai/v2/redoc#operation/get_parallax_background_parallax_backgrounds__background_id__get): Get parallax background
-- [`DELETE /parallax-backgrounds/{background_id}`](https://api.pixellab.ai/v2/redoc#operation/delete_parallax_background_parallax_backgrounds__background_id__delete): Delete parallax background
 
 ## Guides
 

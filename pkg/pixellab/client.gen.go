@@ -10390,7 +10390,7 @@ func (c *Client) GetRoomKitZip(ctx context.Context, roomID uuid.UUID) (io.ReadCl
 // Returns at once with a `background_id`; it usually takes 5-20 minutes. Poll
 // `GET /parallax-backgrounds/{background_id}` until `status` is `completed`.
 //
-// Costs 90 generations from a description, 75 from a picture (50 for a small one, such as 320x180 or 256x256), or credits;
+// Costs 90 generations from a description, 75 from a picture (50 for a small one, such as 320x180 or 256x256), and 70 more with `fix_layers`; or credits:
 // the response says how many. Nothing is charged if it fails.
 //
 //	POST /create-parallax-background
@@ -11330,7 +11330,7 @@ func (c *Client) CreateCharacterEquipmentItem(ctx context.Context, characterID u
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		// Every background slot of the plan is in use
+		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
@@ -11679,7 +11679,7 @@ func (c *Client) FitCharacterEquipmentHair(ctx context.Context, characterID uuid
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		// Every background slot of the plan is in use
+		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
@@ -11701,7 +11701,7 @@ func (c *Client) FitCharacterEquipmentHair(ctx context.Context, characterID uuid
 	}
 }
 
-// Put items (default: every worn item) on every direction of one of the character's animations they are missing from: one dressing picture per item, each item cut out as its own layer per frame. Tier 1+; returns a job id and the cost.
+// Put items (default: every worn item) on every direction of one of the character's animations they are missing from: one dressing picture per item, each item cut out as its own layer per frame. Costs far more than the item did and copies what is wrong with it, so look at each item alone first: GET /characters/{character_id}/spritesheet?outfit=<item_id>. Tier 1+; returns a job id and the cost.
 //
 //	POST /characters/{character_id}/equipment/animations/{animation_group_id}
 func (c *Client) CharacterEquipmentAnimation(ctx context.Context, characterID uuid.UUID, animationGroupID uuid.UUID, body CharacterEquipmentAnimationRequest) error {
@@ -11752,7 +11752,7 @@ func (c *Client) CharacterEquipmentAnimation(ctx context.Context, characterID uu
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		// Every background slot of the plan is in use
+		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error
@@ -11825,7 +11825,7 @@ func (c *Client) TakeCharacterEquipmentApart(ctx context.Context, characterID uu
 		// Character, item or animation not found
 		// The equipment isn't in a state for this (still being made...)
 		// The character is still generating
-		// Every background slot of the plan is in use
+		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation Error

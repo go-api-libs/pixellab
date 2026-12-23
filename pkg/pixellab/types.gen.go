@@ -1176,7 +1176,7 @@ func (v *CreateCharacterAnimationResponse) unknownEnum() bool {
 type CreateCharacterEquipmentItemRequest struct {
 	// The body part. A person: head, hair, top (shirts, dresses), bottoms (pants, with knee guards), shoes, shoulders, back, arms, hands, waist. Four legs (bear, cat, dog, horse, lion): tack, saddle, barding, legwear.
 	Slot CreateCharacterEquipmentItemRequestSlot `json:"slot"`
-	// The item alone, e.g. 'a steel knight helmet with a visor'.
+	// This one piece and nothing else, e.g. 'a steel knight helmet with a visor'. It is drawn from these words, not from the slot: gloves, boots, trousers and a helmet that each began 'ranger leather armor, ...' came back as whole outfits. For a matching set, start with the piece and repeat only material and colours ('brown leather gloves, brass rivets').
 	Description string `json:"description"`
 	// What the item is called instead of its description (optional). The description stays what it is drawn from.
 	Name string `json:"name,omitzero"`
@@ -1396,7 +1396,7 @@ type CreateCharacterStateRequest struct {
 	EditDescription string `json:"edit_description,omitzero"`
 	NoBackground    *bool  `json:"no_background,omitzero"`
 	Seed            *int   `json:"seed,omitzero"`
-	// Optional larger canvas for the state, for edits that add something big (a weapon, wings) needing room beyond the character's tight canvas. Width/height must be multiples of 4 and no smaller than the source character's size. Omit to keep the source size.
+	// Optional larger canvas for the state, for edits that add something big (a weapon, wings) needing room beyond the character's tight canvas. Width/height must be multiples of 4 and no smaller than the source character's size. Omit to keep the source size, or the next size the result fits on when the edit reaches past it.
 	// Width: 32-256 px. Height: 32-256 px.
 	OverrideFrameSize ImageSize `json:"override_frame_size,omitzero"`
 	// Name for the new state. Defaults to the edit description truncated to 20 characters.
@@ -2118,6 +2118,8 @@ type CreateParallaxBackgroundRequest struct {
 	ReferenceImages ReferenceImages `json:"reference_images,omitzero"`
 	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of every layer is one of them; max_colors (2-64) caps the colours of every layer.
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
+	// Check the finished layers for things that float, stand in two layers or got lost, and fix them. Recommended; 70 generations more
+	FixLayers bool `json:"fix_layers,omitzero"`
 }
 
 // CreateParallaxBackgroundResponse defines a model
