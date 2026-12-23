@@ -142,7 +142,17 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("CreatePortraitCharacterProRequestDirection(%v): valid, though no member", "not a member")
 	}
 
-	for _, v := range []CreateTilesetMode{CreateTilesetModeStandard, CreateTilesetModePro} {
+	for _, v := range []CreateTilesProRequestQuality{CreateTilesProRequestQualityPro, CreateTilesProRequestQualityCrisp} {
+		if !v.Valid() {
+			t.Errorf("CreateTilesProRequestQuality %v: not valid", v)
+		}
+	}
+
+	if CreateTilesProRequestQuality("not a member").Valid() {
+		t.Errorf("CreateTilesProRequestQuality(%v): valid, though no member", "not a member")
+	}
+
+	for _, v := range []CreateTilesetMode{CreateTilesetModeStandard, CreateTilesetModePro, CreateTilesetModeCrisp} {
 		if !v.Valid() {
 			t.Errorf("CreateTilesetMode %v: not valid", v)
 		}
@@ -262,6 +272,16 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("GenerateFontProRequestWeight(%v): valid, though no member", "not a member")
 	}
 
+	for _, v := range []GetParallaxBackgroundResponseStatus{GetParallaxBackgroundResponseStatusProcessing, GetParallaxBackgroundResponseStatusCompleted, GetParallaxBackgroundResponseStatusFailed} {
+		if !v.Valid() {
+			t.Errorf("GetParallaxBackgroundResponseStatus %v: not valid", v)
+		}
+	}
+
+	if GetParallaxBackgroundResponseStatus("not a member").Valid() {
+		t.Errorf("GetParallaxBackgroundResponseStatus(%v): valid, though no member", "not a member")
+	}
+
 	for _, v := range []HumanoidJoint{HumanoidJointNose, HumanoidJointNeck, HumanoidJointRightShoulder, HumanoidJointRightElbow, HumanoidJointRightArm, HumanoidJointLeftShoulder, HumanoidJointLeftElbow, HumanoidJointLeftArm, HumanoidJointRightHip, HumanoidJointRightKnee, HumanoidJointRightLeg, HumanoidJointLeftHip, HumanoidJointLeftKnee, HumanoidJointLeftLeg, HumanoidJointRightEye, HumanoidJointLeftEye, HumanoidJointRightEar, HumanoidJointLeftEar} {
 		if !v.Valid() {
 			t.Errorf("HumanoidJoint %v: not valid", v)
@@ -312,7 +332,7 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("KeepTerrain(%v): valid, though no member", "not a member")
 	}
 
-	for _, v := range []Layout{LayoutTileset15, LayoutWang, LayoutGodot} {
+	for _, v := range []Layout{LayoutTileset15, LayoutWang, LayoutGodot, LayoutFourSeven} {
 		if !v.Valid() {
 			t.Errorf("Layout %v: not valid", v)
 		}

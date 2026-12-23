@@ -49,6 +49,7 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 	json.MarshalToFunc(api.KnownEnum[CreateCharacterProRequestMethod]),
 	json.MarshalToFunc(api.KnownEnum[CreateObjectAnimationMode]),
 	json.MarshalToFunc(api.KnownEnum[CreatePortraitCharacterProRequestDirection]),
+	json.MarshalToFunc(api.KnownEnum[CreateTilesProRequestQuality]),
 	json.MarshalToFunc(api.KnownEnum[CreateTilesetMode]),
 	json.MarshalToFunc(api.KnownEnum[CreateVocalAnimationEngine]),
 	json.MarshalToFunc(api.KnownEnum[Detail]),
@@ -160,7 +161,7 @@ type ListTilesetsParams struct {
 
 // GetTilesetParams holds the query parameters for GetTileset.
 type GetTilesetParams struct {
-	// Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out).
+	// Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out), '47' for mode='crisp' sets only: 47 tiles drawn for Godot's 3x3 'match corners and sides' autotile, 12x4 cells of one tile each (walls get lower: ground and wall share a tile).
 	Layout Layout
 }
 
@@ -172,7 +173,7 @@ type ListSidescrollerTilesetsParams struct {
 
 // GetSidescrollerTilesetParams holds the query parameters for GetSidescrollerTileset.
 type GetSidescrollerTilesetParams struct {
-	// Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out).
+	// Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out), '47' for mode='crisp' sets only: 47 tiles drawn for Godot's 3x3 'match corners and sides' autotile, 12x4 cells of one tile each (walls get lower: ground and wall share a tile).
 	Layout Layout
 }
 
@@ -192,6 +193,12 @@ type ListIsometricTilesParams struct {
 
 // ListRoomsParams holds the query parameters for ListRooms.
 type ListRoomsParams struct {
+	Limit  int
+	Offset int
+}
+
+// ListParallaxBackgroundsParams holds the query parameters for ListParallaxBackgrounds.
+type ListParallaxBackgroundsParams struct {
 	Limit  int
 	Offset int
 }
@@ -2089,6 +2096,46 @@ type CreateObjectStateRequest struct {
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
 }
 
+// CreateParallaxBackgroundRequest defines a model
+type CreateParallaxBackgroundRequest struct {
+	// What the background shows: a pixel art picture is painted from it, then split into layers. Give this or `image`, not both; every other field goes with `description`
+	Description string `json:"description,omitzero"`
+	// Instead of `description`: a picture (PNG, JPEG or WebP, up to 2048 px a side) to split into layers as it is. It keeps its size up to 512 px a side, but making it loop may widen it (352 px came back 448); a bigger one is brought down to its own pixel grid
+	Image BaseImage `json:"image,omitzero"`
+	// How tall the background is, in px (default 216; about 480 to 512 wide). One background pixel is one tile pixel: 216 suits 16 px tiles, 384 suits 24-32 px, 480 suits 48 px and up
+	Height int `json:"height,omitzero"`
+	// What is in each layer. What a line names is painted and stays in its layer
+	Layers *LayerDescriptions `json:"layers,omitzero"`
+	// One of your sidescroller tilesets for the background to go with: it takes the tiles' look and, unless `target_palette` is given, their palette. Not with `style_image`
+	TilesetID uuid.UUID `json:"tileset_id,omitzero"`
+	// Instead of `tileset_id`: a tile sheet of your own, up to 512 px a side
+	TilesetImage BaseImage `json:"tileset_image,omitzero"`
+	// A pixel art picture up to 512 px a side whose look the background copies
+	StyleImage BaseImage `json:"style_image,omitzero"`
+	// Up to 3 pictures of things to put in the scene; the description may call them 'reference image 1', 2 and 3
+	ReferenceImages ReferenceImages `json:"reference_images,omitzero"`
+	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of every layer is one of them; max_colors (2-64) caps the colours of every layer.
+	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
+}
+
+// CreateParallaxBackgroundResponse defines a model
+type CreateParallaxBackgroundResponse struct {
+	Usage *Usage `json:"usage,omitzero"`
+	// Poll GET /parallax-backgrounds/{background_id}
+	BackgroundID    uuid.UUID `json:"background_id"`
+	BackgroundJobID uuid.UUID `json:"background_job_id"`
+	Status          JobStatus `json:"status,omitzero"`
+	// What it costs once it is ready
+	Generations float64 `json:"generations"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *CreateParallaxBackgroundResponse) unknownEnum() bool {
+	return v.Usage != nil && v.Usage.unknownEnum() ||
+		v.Status != "" && !v.Status.Valid()
+}
+
 // Request model for portrait-character-pro endpoint.
 type CreatePortraitCharacterProRequest struct {
 	// portrait_to_character: input is a bust portrait, output a full-body character sprite. character_to_portrait: input is a full-body character, output a bust portrait.
@@ -2160,16 +2207,16 @@ type CreateSidescrollerTilesetRequest struct {
 	LowerDescription string `json:"lower_description"`
 	// Description of the decorative layer on top of the platform (e.g., 'moss and vines', 'snow cover', 'rust stains'). Needed when transition_size is above 0 (or a transition_reference_image on standard).
 	TransitionDescription string `json:"transition_description,omitzero"`
-	// Pro needs a Tier 1+ plan (not a trial). "standard" (default): the website's standard sidescroller tileset (pixen, side view), 1 generation, ~30 s. "pro": the richest platforms - painted texture, a cleaner cap - 15 generations for 16/32 px tiles, a few minutes. Before 2026-11 this endpoint ran an older sidescroller model (2-3 generations) for every request; that model is no longer offered.
+	// Pro needs a Tier 1+ plan (not a trial). "standard" (default): the website's standard sidescroller tileset (pixen, side view), 1 generation, ~30 s. "pro": the richest platforms - painted texture, a cleaner cap - 15 generations for 16/32 px tiles, a few minutes. Before 2026-11 this endpoint ran an older sidescroller model (2-3 generations) for every request; that model is no longer offered. "crisp": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px.
 	Mode CreateTilesetMode `json:"mode,omitzero"`
 	// mode='standard' only. AI-enhances the platform and surface descriptions and picks matching base colours before generation. The stored tileset keeps the enhanced text; your original prompts are kept in its metadata.
 	Enhance *bool `json:"enhance,omitzero"`
 	// mode='standard' only. How thick the platform body is, 0 = thin to 1 = thick; omit to adapt it to transition_size (the website's 'auto').
 	PlatformThickness *float64 `json:"platform_thickness,omitzero"`
-	// mode='pro' only. A base tile id of an earlier sidescroller tileset (its terrain_ids / the lower tile's id from GET /tilesets/{tileset_id}): the platform body is reused, so describe the same body in lower_description and the new top in transition_description.
+	// mode='pro' or 'crisp'. A base tile id of an earlier sidescroller tileset (its terrain_ids / the lower tile's id from GET /tilesets/{tileset_id}): the platform body is reused, so describe the same body in lower_description and the new top in transition_description.
 	LowerBaseTileID string `json:"lower_base_tile_id,omitzero"`
 	// Size of individual tiles within the tileset (square: width = height)
-	// Width and height: 16 or 32
+	// Width and height: 16 or 32; crisp also 24 and 64
 	// Width: any, 16 by default. Height: any, 16 by default.
 	TileSize ImageSize `json:"tile_size,omitzero"`
 	// No effect: standard runs on pixen and pro ignores it; kept so existing calls work.
@@ -2189,16 +2236,18 @@ type CreateSidescrollerTilesetRequest struct {
 	TilesetAdherenceFreedom *float64 `json:"tileset_adherence_freedom,omitzero"`
 	// No effect: standard runs on pixen and pro ignores it; kept so existing calls work.
 	TilesetAdherence *float64 `json:"tileset_adherence,omitzero"`
-	// Size of the surface layer on top of the platform (0 = none, 0.25 = light, 0.5 = heavy). Both pipelines stop at half a tile.
+	// Size of the surface layer on top of the platform (0 = none, 0.25 = light, 0.5 = heavy). Not for mode='crisp', which always draws the top.
 	TransitionSize float64 `json:"transition_size,omitzero"`
-	// mode='pro' only. A tile_size PNG of the platform body to keep (as lower_base_tile_id does with an earlier tileset's tile).
+	// mode='pro' or 'crisp'. A tile_size PNG of the platform body to keep (as lower_base_tile_id does with an earlier tileset's tile).
 	LowerReferenceImage BaseImage `json:"lower_reference_image,omitzero"`
 	// mode='standard' only. A tile_size PNG the surface layer is textured from.
 	TransitionReferenceImage BaseImage `json:"transition_reference_image,omitzero"`
 	// No effect: standard runs on pixen and pro ignores it; kept so existing calls work.
 	ColorImage BaseImage `json:"color_image,omitzero"`
-	// mode='pro' only. A picture of your game's own art (PNG or JPEG, pixel art at its own size, up to 1024 px a side): the tileset is painted as if it came from that game - its colours, shading, outlines and amount of detail. The terrains take their colours from the picture, so a dirt path in an all-green game comes out green. Not with palette colours (max_colors alone is fine).
+	// mode='pro' or 'crisp'. A picture of your game's own art (PNG or JPEG, pixel art at its own size, up to 1024 px a side): the tileset is painted as if it came from that game - its colours, shading, outlines and amount of detail. The terrains take their colours from the picture, so a dirt path in an all-green game comes out green. Not with palette colours (max_colors alone is fine).
 	StyleImage BaseImage `json:"style_image,omitzero"`
+	// mode='crisp' only: `colors` (2 or more hex colours the whole set is made of, with an optional `name`) and/or `max_colors`.
+	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
 	// Seed for reproducible generation
 	Seed *int `json:"seed,omitzero"`
 }
@@ -2236,13 +2285,27 @@ func (v *CreateSoundEffectResponse) unknownEnum() bool {
 		v.SoundEffect.unknownEnum()
 }
 
+// CreateTextureRequest defines a model
+type CreateTextureRequest struct {
+	// The material, e.g. 'mossy cobblestone' or 'worn wooden planks'.
+	Description string `json:"description"`
+	// Width and height in px: 16, 32 or 64.
+	Size int `json:"size,omitzero"`
+	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of the texture is one of them; max_colors (2-64) caps the colours of the texture.
+	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
+}
+
 // Request model for tiles pro generation endpoint
 type CreateTilesProRequest struct {
 	// Text description of the tiles. For best control, number each tile variation: '1). grass tile 2). stone tile 3). lava tile'.
 	Description string `json:"description"`
+	// pro: a painted sheet, always full. crisp: clean pixels at exactly the tile size, and you choose how many tiles (n_tiles); 32px, or 16px for square_topdown; no style tiles, tilesets, buildings or tile_height. Takes about a minute. 20 generations up to 8 tiles, 25 up to 16, 10 for tile_feature='roads'.
+	Quality CreateTilesProRequestQuality `json:"quality,omitzero"`
+	// quality='crisp' only: how many independent tiles, 1-16 (default 8). A path set is always 18.
+	NTiles int `json:"n_tiles,omitzero"`
 	// Shape of the tiles. hex: flat-top hexagonal, hex_pointy: pointy-top hexagonal, isometric: diamond/rhombus, oblique: true square top with the depth extruded diagonally down-right at 45 degrees (tileset/building only), octagon: 8-sided polygon, square_topdown: square at angle.
 	TileType TileType `json:"tile_type,omitzero"`
-	// Tile size in pixels (16-128). 32px is recommended for most use cases. Connectable sets (tile_feature) have tighter per-shape ranges; square top-down roads are exactly 32.
+	// Tile size in pixels (16-128). 32px is recommended for most use cases. Connectable sets (tile_feature) have tighter per-shape ranges; square top-down roads are exactly 32 (16 or 32 in quality 'crisp').
 	TileSize int `json:"tile_size,omitzero"`
 	// Tile height in pixels for non-square tiles (e.g., 128 for 64x128 tiles). When omitted, height is computed from tile_type geometry and view angle.
 	TileHeight int `json:"tile_height,omitzero"`
@@ -2254,7 +2317,7 @@ type CreateTilesProRequest struct {
 	TileDepthRatio *float64 `json:"tile_depth_ratio,omitzero"`
 	// Isometric top/bottom cap width: 2px classic or 4px modern. Only used when tile_type='isometric'.
 	TileFlatTopPx int `json:"tile_flat_top_px,omitzero"`
-	// Tile guide style. outline: gray shading with outlines, and the tiles keep a dark inner outline. segmentation: color zones, and the tiles are drawn with NO dark outline, border or rim - the surface runs cleanly to the tile edge, for ground that should not show a grid.
+	// Tile guide style. outline: gray shading with outlines, and the tiles keep a dark inner outline. segmentation: color zones, and the tiles are drawn with NO dark outline, border or rim - the surface runs cleanly to the tile edge, for ground that should not show a grid. Left out, quality 'crisp' uses segmentation.
 	OutlineMode OutlineMode `json:"outline_mode,omitzero"`
 	// Generate a connectable set instead of independent tiles. roads: 18-config path autotiles (square_topdown, isometric). tileset: terrain transition — a 16-tile corner set for square_topdown/isometric/oblique, or a 32-tile coastline for hex/hex_pointy; describe it as a transition ("grass to water"), first terrain is the main one. building: construction kit — floor, connectable walls, doorways, pillar and staircase (square_topdown, isometric, oblique). Connectable sets return per-tile placement rules; see GET /tiles-pro/{tile_id}. Cannot be combined with style_images. Note: for square top-down terrain transitions, /create-tileset is the dedicated tileset model and offers transition width, per-terrain reference images and style matching.
 	TileFeature TileFeature `json:"tile_feature,omitzero"`
@@ -2296,18 +2359,37 @@ type CreateTilesProRequest struct {
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
 }
 
+// pro: a painted sheet, always full. crisp: clean pixels at exactly the tile size, and you choose how many tiles (n_tiles); 32px, or 16px for square_topdown; no style tiles, tilesets, buildings or tile_height. Takes about a minute. 20 generations up to 8 tiles, 25 up to 16, 10 for tile_feature='roads'.
+type CreateTilesProRequestQuality string
+
+const (
+	CreateTilesProRequestQualityPro   CreateTilesProRequestQuality = "pro"
+	CreateTilesProRequestQualityCrisp CreateTilesProRequestQuality = "crisp"
+)
+
+// Valid indicates whether the value is a known member of the CreateTilesProRequestQuality enum.
+func (e CreateTilesProRequestQuality) Valid() bool {
+	switch e {
+	case CreateTilesProRequestQualityPro, CreateTilesProRequestQualityCrisp:
+		return true
+	default:
+		return false
+	}
+}
+
 // CreateTilesetMode defines a model
 type CreateTilesetMode string
 
 const (
 	CreateTilesetModeStandard CreateTilesetMode = "standard"
 	CreateTilesetModePro      CreateTilesetMode = "pro"
+	CreateTilesetModeCrisp    CreateTilesetMode = "crisp"
 )
 
 // Valid indicates whether the value is a known member of the CreateTilesetMode enum.
 func (e CreateTilesetMode) Valid() bool {
 	switch e {
-	case CreateTilesetModeStandard, CreateTilesetModePro:
+	case CreateTilesetModeStandard, CreateTilesetModePro, CreateTilesetModeCrisp:
 		return true
 	default:
 		return false
@@ -2327,10 +2409,10 @@ type CreateTilesetRequest struct {
 	// Optional ID to identify the upper base tile in metadata
 	UpperBaseTileID string `json:"upper_base_tile_id,omitzero"`
 	// Size of individual tiles within the tileset
-	// Width and height: 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'.
+	// Width and height: 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'; any of those for mode='crisp'.
 	// Width: any, 16 by default. Height: any, 16 by default.
 	TileSize ImageSize `json:"tile_size,omitzero"`
-	// Pro needs a Tier 1+ plan (not a trial). Generation pipeline. "standard": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. "pro": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly.
+	// Pro needs a Tier 1+ plan (not a trial). Generation pipeline. "standard": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. "pro": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly. "crisp": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px.
 	Mode CreateTilesetMode `json:"mode,omitzero"`
 	// Procedural boundary geometry for mode='standard'; 'round' when omitted, as on the website. mode='standard' ONLY — passing it with mode='pro' is rejected (pro's own shape controls are raggedness, roundness, boundary_amplitude and step_slope). Set 'square' or 'round' to generate with that exact tileset layout. Supports square 16, 24 or 32px tiles.
 	ShapeStyle ShapeStyle `json:"shape_style,omitzero"`
@@ -2340,17 +2422,17 @@ type CreateTilesetRequest struct {
 	SpreadX *float64 `json:"spread_x,omitzero"`
 	// No effect - the Pro pipeline no longer uses it; kept so existing calls work.
 	SlopeSize float64 `json:"slope_size,omitzero"`
-	// Terrain boundary wobble, 0 = clean lines to 1 = rough. Both modes; tall pro sets (transition_size above 0.4) are half as rough. Omit for the generator's default: 0 on pro, 0.45 on standard (the website's Standard tab starts at 0).
+	// Terrain boundary wobble, 0 = clean lines to 1 = rough. Both modes; tall pro sets (transition_size above 0.4) are half as rough. Omit for the default: 0 on pro, 0.45 on standard.
 	Raggedness *float64 `json:"raggedness,omitzero"`
-	// mode='standard', transition_size above 0. How thick the wall reads on the top rim and down both sides of the front face, 0-1 (transition_size sets the face depth). Omit for the default width (the website starts at 0.1).
+	// mode='standard', transition_size above 0. How thick the wall reads on the top rim and down both sides of the front face, 0-1 (transition_size sets the face depth). Omit for the default width.
 	SideWallThickness *float64 `json:"side_wall_thickness,omitzero"`
-	// mode='standard', transition_size above 0. Which side of the border the wall sits on: 0 = it sticks out past the terrain (the default when omitted), 1 = it is carved into the terrain so the shape stays put (the website starts at 0.5).
+	// mode='standard', transition_size above 0. Which side of the border the wall sits on: 0 = it sticks out past the terrain (the default when omitted), 1 = it is carved into the terrain.
 	SideWallPlacement *float64 `json:"side_wall_placement,omitzero"`
-	// mode='standard'. Which wobble raggedness draws (0-99, the website's Reshuffle): another number gives a different boundary at the same raggedness.
+	// mode='standard'. Which wobble raggedness draws (0-99): another number gives a different boundary at the same raggedness.
 	ShapeSeed int `json:"shape_seed,omitzero"`
-	// Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from the terrain's name). Feeds the map and engine-export collision. Only for a terrain this tileset makes: a terrain reused through lower_base_tile_id keeps its own tileset's answer.
+	// Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. A terrain reused through lower_base_tile_id keeps its own.
 	LowerWalkable *bool `json:"lower_walkable,omitzero"`
-	// Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from the terrain's name). Feeds the map and engine-export collision. Only for a terrain this tileset makes: a terrain reused through upper_base_tile_id keeps its own tileset's answer.
+	// Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. A terrain reused through upper_base_tile_id keeps its own.
 	UpperWalkable *bool `json:"upper_walkable,omitzero"`
 	// mode='pro' or shape_style only. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro'. Omit for the default (0.85 on pro, 0.6 with shape_style). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees.
 	Roundness *float64 `json:"roundness,omitzero"`
@@ -2384,19 +2466,21 @@ type CreateTilesetRequest struct {
 	TilesetAdherenceFreedom *float64 `json:"tileset_adherence_freedom,omitzero"`
 	// No effect: standard runs on pixen and pro ignores it; kept so existing calls work.
 	TilesetAdherence *float64 `json:"tileset_adherence,omitzero"`
-	// Size of transition area. Pro accepts 0, 0.25, 0.5, or 1.0. Standard accepts any value from 0 to 1; values above 0.5 use the extended 4x8 layout, which needs 16px tiles. Pro reads it as the HEIGHT of the upper terrain, not a blend width: 0 = flat ground, 0.25 = a low raised bank, 0.5 = low walls, 1.0 = walls a full tile tall (above 0.4 the set has tall walls and 25 tiles).
+	// Size of transition area. Pro accepts 0, 0.25, 0.5, or 1.0. Standard accepts any value from 0 to 1; values above 0.5 use the extended 4x8 layout, which needs 16px tiles. Pro reads it as the HEIGHT of the upper terrain, not a blend width: 0 = flat ground, 0.25 = a low raised bank, 0.5 = low walls, 1.0 = walls a full tile tall (above 0.4 the set has tall walls and 25 tiles). Leave it at 0 for mode='crisp', which takes wall_height.
 	TransitionSize float64 `json:"transition_size,omitzero"`
+	// mode='crisp' only (it takes this instead of transition_size): the wall's height in pixels. 0 is flat ground; up to one tile any height; or exactly 2 or 3 tiles (32 or 48 at 16 px tiles). The wall takes its look from transition_description.
+	WallHeight int `json:"wall_height,omitzero"`
 	// Reference image for lower terrain style
 	LowerReferenceImage BaseImage `json:"lower_reference_image,omitzero"`
 	// Reference image for upper terrain style
 	UpperReferenceImage BaseImage `json:"upper_reference_image,omitzero"`
 	// Reference image for transition area style
 	TransitionReferenceImage BaseImage `json:"transition_reference_image,omitzero"`
-	// No effect on standard (pixen picks its own colours); for pro, use target_palette.
+	// No effect on standard (pixen picks its own colours); for pro and crisp, use target_palette.
 	ColorImage BaseImage `json:"color_image,omitzero"`
-	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of the tileset (mode='pro' only) is one of them; max_colors (2-64) caps the colours of the tileset (mode='pro' only).
+	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of the tileset (mode='pro' or 'crisp') is one of them; max_colors (2-64) caps the colours of the tileset (mode='pro' or 'crisp').
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
-	// mode='pro' only. A picture of your game's own art (PNG or JPEG, pixel art at its own size, up to 1024 px a side): the tileset is painted as if it came from that game - its colours, shading, outlines and amount of detail. The terrains take their colours from the picture, so a dirt path in an all-green game comes out green. Not with palette colours (max_colors alone is fine).
+	// mode='pro' or 'crisp'. A picture of your game's own art (PNG or JPEG, pixel art at its own size, up to 1024 px a side): the tileset is painted as if it came from that game - its colours, shading, outlines and amount of detail. The terrains take their colours from the picture, so a dirt path in an all-green game comes out green. Not with palette colours (max_colors alone is fine).
 	StyleImage BaseImage `json:"style_image,omitzero"`
 	// Seed for reproducible generation
 	Seed *int `json:"seed,omitzero"`
@@ -3775,6 +3859,60 @@ func (v *GetObjectResponse) unknownEnum() bool {
 		v.Animations.unknownEnum()
 }
 
+// GetParallaxBackgroundResponse defines a model
+type GetParallaxBackgroundResponse struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Empty for one made from a picture
+	Description string                              `json:"description"`
+	Status      GetParallaxBackgroundResponseStatus `json:"status"`
+	// While processing
+	Step string `json:"step,omitzero"`
+	// While processing
+	ProgressPercent *int `json:"progress_percent,omitzero"`
+	// Why it failed (nothing was charged)
+	Err    string `json:"error,omitzero"`
+	Width  int    `json:"width"`
+	Height int    `json:"height"`
+	// Back to front, the order to draw them in; empty until completed
+	Layers    ParallaxLayers `json:"layers"`
+	CreatedAt string         `json:"created_at"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *GetParallaxBackgroundResponse) unknownEnum() bool {
+	return v.Status != "" && !v.Status.Valid()
+}
+
+// GetParallaxBackgroundResponseStatus defines a model
+type GetParallaxBackgroundResponseStatus string
+
+const (
+	GetParallaxBackgroundResponseStatusProcessing GetParallaxBackgroundResponseStatus = "processing"
+	GetParallaxBackgroundResponseStatusCompleted  GetParallaxBackgroundResponseStatus = "completed"
+	GetParallaxBackgroundResponseStatusFailed     GetParallaxBackgroundResponseStatus = "failed"
+)
+
+// Valid indicates whether the value is a known member of the GetParallaxBackgroundResponseStatus enum.
+func (e GetParallaxBackgroundResponseStatus) Valid() bool {
+	switch e {
+	case GetParallaxBackgroundResponseStatusProcessing, GetParallaxBackgroundResponseStatusCompleted, GetParallaxBackgroundResponseStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Newest first
+type GetParallaxBackgroundResponses []GetParallaxBackgroundResponse
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v GetParallaxBackgroundResponses) unknownEnum() bool {
+	return slices.ContainsFunc(v, func(x GetParallaxBackgroundResponse) bool { return x.unknownEnum() })
+}
+
 // GetPortraitCharacterProJobResponse defines a model
 type GetPortraitCharacterProJobResponse struct {
 	Usage *Usage `json:"usage,omitzero"`
@@ -4684,19 +4822,32 @@ type LastResponseUsage struct {
 	Seconds float64 `json:"seconds"`
 }
 
-// Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out).
+// What is in each layer, back to front, as short lines; any may be left out.
+type LayerDescriptions struct {
+	// The sky, or the back wall of a place indoors
+	Sky string `json:"sky,omitzero"`
+	// What is farthest away
+	Far string `json:"far,omitzero"`
+	// What is at middle distance
+	Middle string `json:"middle,omitzero"`
+	// What is closest, along the bottom
+	Near string `json:"near,omitzero"`
+}
+
+// Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out), '47' for mode='crisp' sets only: 47 tiles drawn for Godot's 3x3 'match corners and sides' autotile, 12x4 cells of one tile each (walls get lower: ground and wall share a tile).
 type Layout string
 
 const (
 	LayoutTileset15 Layout = "tileset15"
 	LayoutWang      Layout = "wang"
 	LayoutGodot     Layout = "godot"
+	LayoutFourSeven Layout = "47"
 )
 
 // Valid indicates whether the value is a known member of the Layout enum.
 func (e Layout) Valid() bool {
 	switch e {
-	case LayoutTileset15, LayoutWang, LayoutGodot:
+	case LayoutTileset15, LayoutWang, LayoutGodot, LayoutFourSeven:
 		return true
 	default:
 		return false
@@ -4816,6 +4967,21 @@ type ListObjectsResponse struct {
 func (v *ListObjectsResponse) unknownEnum() bool {
 	return v.Usage != nil && v.Usage.unknownEnum() ||
 		v.Objects.unknownEnum()
+}
+
+// ListParallaxBackgroundsResponse defines a model
+type ListParallaxBackgroundsResponse struct {
+	Usage *Usage `json:"usage,omitzero"`
+	// Newest first
+	Backgrounds GetParallaxBackgroundResponses `json:"backgrounds"`
+	Total       int                            `json:"total"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *ListParallaxBackgroundsResponse) unknownEnum() bool {
+	return v.Usage != nil && v.Usage.unknownEnum() ||
+		v.Backgrounds.unknownEnum()
 }
 
 // ListRoomsResponse defines a model
@@ -5261,7 +5427,7 @@ func (e Outline) Valid() bool {
 	}
 }
 
-// Tile guide style. outline: gray shading with outlines, and the tiles keep a dark inner outline. segmentation: color zones, and the tiles are drawn with NO dark outline, border or rim - the surface runs cleanly to the tile edge, for ground that should not show a grid.
+// Tile guide style. outline: gray shading with outlines, and the tiles keep a dark inner outline. segmentation: color zones, and the tiles are drawn with NO dark outline, border or rim - the surface runs cleanly to the tile edge, for ground that should not show a grid. Left out, quality 'crisp' uses segmentation.
 type OutlineMode string
 
 const (
@@ -5316,6 +5482,21 @@ func (v *OvalInpainting) unmarshalJSONMember(dec *jsontext.Decoder, name string)
 
 	return false, nil
 }
+
+// ParallaxLayer defines a model
+type ParallaxLayer struct {
+	// sky, far, middle or near
+	Slot string `json:"slot"`
+	// What the layer shows
+	Name string `json:"name"`
+	// The layer as a transparent PNG, the background's size. It repeats sideways without a seam
+	URL string `json:"url"`
+	// The share of the camera's movement it scrolls by; 0 stays still
+	Speed float64 `json:"speed"`
+}
+
+// Back to front, the order to draw them in; empty until completed
+type ParallaxLayers []ParallaxLayer
 
 // Its furniture cut out as movable pieces: only when asked
 type PiecesStatus string
@@ -5478,6 +5659,9 @@ type ReduceColorsResponse struct {
 func (v *ReduceColorsResponse) unknownEnum() bool {
 	return v.Usage != nil && v.Usage.unknownEnum()
 }
+
+// Up to 3 pictures of things to put in the scene; the description may call them 'reference image 1', 2 and 3
+type ReferenceImages []BaseImage
 
 // Request model for remove-background endpoint
 type RemoveBackgroundRequest struct {
@@ -5966,7 +6150,7 @@ type SetTilesetImportRequest struct {
 	// A top-down Wang terrain tileset or a sidescroller platform tileset.
 	TilesetMode TilesetMode `json:"tileset_mode,omitzero"`
 	// Square 16, 24, 32 or 64. Read from the sheet when omitted; give it when a size reads two ways (256x256 is a 64px 4x4 sheet or a 32px 8-wide one - omitted, the 4x4 reading wins). Must match the sheet.
-	// Width and height: 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'.
+	// Width and height: 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'; any of those for mode='crisp'.
 	// Width: any, 16 by default. Height: any, 16 by default.
 	TileSize ImageSize `json:"tile_size,omitzero"`
 	// The lower terrain (sidescroller: the platform). 'Lower' when omitted.
@@ -6864,7 +7048,7 @@ func (e TilesetMode) Valid() bool {
 
 // The whole tileset as one PNG, in the layout asked for with ?layout=.
 type TilesetSheet struct {
-	// Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out).
+	// Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out), '47' for mode='crisp' sets only: 47 tiles drawn for Godot's 3x3 'match corners and sides' autotile, 12x4 cells of one tile each (walls get lower: ground and wall share a tile).
 	Layout Layout `json:"layout"`
 	// The sheet as a PNG
 	Image BaseImage `json:"image"`
@@ -6872,6 +7056,8 @@ type TilesetSheet struct {
 	Width int `json:"width"`
 	// Sheet height in pixels
 	Height int `json:"height"`
+	// layout=47 only: a Godot 4 TileSet (.tres) with the terrain rules set. Save the sheet as tileset_47.png beside it.
+	GodotTileset string `json:"godot_tileset,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode

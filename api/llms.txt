@@ -212,6 +212,7 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 - [`GET /isometric-tiles/{tile_id}`](https://api.pixellab.ai/v2/redoc#operation/get_isometric_tile_isometric_tiles__tile_id__get): Get generated isometric tile by ID
 - [`DELETE /isometric-tiles/{tile_id}`](https://api.pixellab.ai/v2/redoc#operation/delete_isometric_tile_isometric_tiles__tile_id__delete): Delete an isometric tile
 - [`GET /isometric-tiles`](https://api.pixellab.ai/v2/redoc#operation/list_isometric_tiles_isometric_tiles_get): List user's isometric tiles
+- [`POST /create-texture`](https://api.pixellab.ai/v2/redoc#operation/create_texture_create_texture_post): Create texture
 
 #### Map Objects
 
@@ -311,6 +312,13 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 
 - [`POST /uploads`](https://api.pixellab.ai/v2/redoc#operation/create_upload_uploads_post): Upload an image to reference from other tools
 - [`POST /uploads/{ticket}`](https://api.pixellab.ai/v2/redoc#operation/create_upload_with_ticket_uploads__ticket__post): Upload an image with an upload URL from the MCP tool
+
+### Parallax Backgrounds
+
+- [`POST /create-parallax-background`](https://api.pixellab.ai/v2/redoc#operation/create_parallax_background_create_parallax_background_post): Create parallax background
+- [`GET /parallax-backgrounds`](https://api.pixellab.ai/v2/redoc#operation/list_parallax_backgrounds_parallax_backgrounds_get): List parallax backgrounds
+- [`GET /parallax-backgrounds/{background_id}`](https://api.pixellab.ai/v2/redoc#operation/get_parallax_background_parallax_backgrounds__background_id__get): Get parallax background
+- [`DELETE /parallax-backgrounds/{background_id}`](https://api.pixellab.ai/v2/redoc#operation/delete_parallax_background_parallax_backgrounds__background_id__delete): Delete parallax background
 
 ## Guides
 

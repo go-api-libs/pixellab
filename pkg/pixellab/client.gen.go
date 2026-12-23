@@ -1955,9 +1955,8 @@ func (c *Client) GetCharacter(ctx context.Context, characterID uuid.UUID) (*GetC
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusTooManyRequests:
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusTooManyRequests:
 		// Invalid API token
-		// Character belongs to another user
 		// Character not found
 		// Too many requests
 		return nil, api.NewErrStatusCode(rsp)
@@ -2446,10 +2445,9 @@ func (c *Client) UpdateCharacterTags(ctx context.Context, characterID uuid.UUID,
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusTooManyRequests:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound, http.StatusTooManyRequests:
 		// Invalid tag format or validation error
 		// Invalid API token
-		// Character belongs to another user
 		// Character not found
 		// Too many requests
 		return nil, api.NewErrStatusCode(rsp)
@@ -7728,18 +7726,22 @@ func (c *Client) ListTilesets(ctx context.Context, params *ListTilesetsParams) (
 //     twins collapse into one another
 //
 // Features:
-// - Returns individual tiles with unique IDs (16 for standard, 25 for transition_size=1.0)
-// - Corner-based terrain classification (NW, NE, SW, SE)
-// - A 4x4 terrain pattern per tile, for matching tiles against a painted map
-// - Lower and upper terrain levels for elevation variety
-// - Tile sizes: 16, 24 or 32 (standard); 16/32/64 with mode='pro'
-// - Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision
-// - Seamless tile connections for map creation
-// - Vertical transitions support with transition_size=1.0
-// - Style control via outline, shading, and detail parameters
-// - Reference images for style guidance
-// - Color palette control
-// - A style image (mode='pro'): a picture of your game's art, painted in its style
+//   - Returns individual tiles with unique IDs (16 for standard, 25 for transition_size=1.0)
+//   - Corner-based terrain classification (NW, NE, SW, SE)
+//   - A 4x4 terrain pattern per tile, for matching tiles against a painted map
+//   - Lower and upper terrain levels for elevation variety
+//   - Tile sizes: 16, 24 or 32 (standard); 16/32/64 with mode='pro'; 16/24/32/64 with mode='crisp'
+//   - mode='crisp': simple, clean pixel art with few colours and sharp edges, every pixel on the
+//     grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of
+//     an exact pixel height (`wall_height`); use pro for painted, highly detailed ground. A
+//     finished set also comes as 47 tiles (`GET /tilesets/{tileset_id}?layout=47`) for free
+//   - Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision
+//   - Seamless tile connections for map creation
+//   - Vertical transitions support with transition_size=1.0
+//   - Style control via outline, shading, and detail parameters
+//   - Reference images for style guidance
+//   - Color palette control
+//   - A style image (mode='pro' or 'crisp'): a picture of your game's art, made in its style
 //
 // Response format:
 //   - Each tile includes: UUID, name, description, base64 image, corner data, 4x4 pattern
@@ -7910,11 +7912,12 @@ func (c *Client) CreateTileset(ctx context.Context, body CreateTilesetRequest) (
 //     rather than `corners` alone — 4 wall-continuation tiles are distinguishable no other way
 //   - Generation metadata and parameters
 //   - Terrain descriptions and style settings
-//   - With `?layout=tileset15|wang|godot`, also `sheet`: the whole set as one PNG in the layout
+//   - With `?layout=tileset15|wang|godot|47`, also `sheet`: the whole set as one PNG in the layout
 //     the website's download offers (`tileset15` the canonical 4x4 / 4x8 sheet, `wang` the
 //     5-wide Wang arrangement, `godot` Godot's 3x3 autotile sheet). An `extended` set's tileset15
 //     sheet is 6 tiles wide (its steps and wall feet in 2 columns on the right) and has no
-//     `wang` / `godot` arrangement (422)
+//     `wang` / `godot` arrangement (422). `47` is for mode='crisp' sets: 47 tiles in Godot's 3x3
+//     "match corners and sides" layout (12x4), with a Godot 4 tileset file in `sheet.godot_tileset`
 //
 // Example usage:
 // ```python
@@ -8064,9 +8067,8 @@ func (c *Client) DeleteTileset(ctx context.Context, tilesetID uuid.UUID) (*Delet
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
-		// Tileset belongs to another user
 		// Tileset not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -8335,6 +8337,11 @@ func (c *Client) ListSidescrollerTilesets(ctx context.Context, params *ListSides
 //     minutes; needs a Tier 1+ plan. Connect to an earlier tileset's platform body with
 //     `lower_base_tile_id` (or `lower_reference_image`).
 //     `style_image`: a picture of your game's art; the platforms are painted in its style.
+//   - **`crisp`**: simple, clean pixel art with few colours and sharp edges, every pixel on the
+//     grid. Best for small tiles, retro and Game Boy style games and strict palettes
+//     (`target_palette`); use pro for painted, highly detailed platforms. 16, 24, 32 or 64 px
+//     tiles; 15 generations, 25 at 64 px; needs a Tier 1+ plan. A finished set also comes as
+//     47 tiles for Godot's 3x3 autotile, free: `GET /tilesets-sidescroller/{tileset_id}?layout=47`.
 //
 // Requests without `mode` run `standard`. Until 2026-11 every request ran an older sidescroller
 // model (2-3 generations); `outline`, `text_guidance_scale`, `tile_strength`, the two
@@ -8427,7 +8434,7 @@ func (c *Client) CreateSidescrollerTileset(ctx context.Context, body CreateSides
 	case http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusForbidden, http.StatusNotFound, http.StatusTooManyRequests, 529:
 		// Invalid API token
 		// Insufficient credits
-		// mode='pro' needs a Tier 1+ plan
+		// mode='pro' and 'crisp' need a Tier 1+ plan
 		// lower_base_tile_id not found
 		// Too many requests
 		// Rate limit exceeded
@@ -8576,9 +8583,8 @@ func (c *Client) DeleteSidescrollerTileset(ctx context.Context, tilesetID uuid.U
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
-		// Tileset belongs to another user
 		// Tileset not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -8622,6 +8628,10 @@ func (c *Client) DeleteSidescrollerTileset(ctx context.Context, tilesetID uuid.U
 //     oblique; see the `building_*` parameters and `roof_profile`)
 //   - omit `tile_feature` for independent tile variations
 //
+// **`quality: "crisp"`** draws independent tiles (`n_tiles`, 1-16) and roads as clean
+// pixels at exactly the tile size: 32px in every shape but oblique, or 16px for
+// square_topdown.
+//
 // Supported tile types:
 //   - **hex**: Flat-top hexagonal tiles
 //   - **hex_pointy**: Pointy-top hexagonal tiles
@@ -8633,12 +8643,12 @@ func (c *Client) DeleteSidescrollerTileset(ctx context.Context, tilesetID uuid.U
 //
 // Supported tile sizes: 16-128px (32px recommended). Connectable sets have
 // tighter per-shape ranges — most top out at 96px, and square top-down roads
-// are exactly 32px.
+// are exactly 32px (16 or 32 in quality crisp).
 //
 // Generation time: ~1-2 minutes (async processing)
 //
 // **Prompting tip:** For best control over each tile variation, number each tile in the description:
-// `"1). grass tile 2). dirt tile 3). stone tile 4). water tile"` — the number of tiles is auto-computed based on tile size.
+// `"1). grass tile 2). dirt tile 3). stone tile 4). water tile"` — the number of tiles is auto-computed based on tile size (quality crisp: `n_tiles`).
 //
 // Using the Python client:
 // ```python
@@ -8652,6 +8662,17 @@ func (c *Client) DeleteSidescrollerTileset(ctx context.Context, tilesetID uuid.U
 //	description="1). grass tile 2). dirt tile 3). stone tile 4). water tile 5). sand tile 6). lava tile",
 //	tile_type="isometric",
 //	tile_size=32,
+//
+// )
+//
+// # exactly 4 tiles, in quality crisp
+// response = client.create_tiles_pro(
+//
+//	description="1). oak planks 2). red bricks 3). mossy cobblestone 4). grass",
+//	tile_type="square_topdown",
+//	tile_size=32,
+//	quality="crisp",
+//	n_tiles=4,
 //
 // )
 //
@@ -8907,9 +8928,8 @@ func (c *Client) DeleteTilesPro(ctx context.Context, tileID uuid.UUID) (*DeleteT
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusConflict:
+	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict:
 		// Invalid API token
-		// Tile belongs to another user
 		// Tile not found
 		// Tile is still generating
 		return nil, api.NewErrStatusCode(rsp)
@@ -9359,9 +9379,8 @@ func (c *Client) DeleteIsometricTile(ctx context.Context, tileID uuid.UUID) (*De
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusUnauthorized, http.StatusNotFound:
 		// Invalid API token
-		// Tile belongs to another user
 		// Tile not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -10287,6 +10306,319 @@ func (c *Client) GetRoomKitZip(ctx context.Context, roomID uuid.UUID) (io.ReadCl
 	}
 }
 
+// Make a background for a side-scrolling game as four transparent layers (sky, far,
+// middle, near) that each loop sideways without a seam, to scroll at different speeds: from a
+// `description`, or from a picture of yours (`image`).
+//
+// Returns at once with a `background_id`; it usually takes 5-20 minutes. Poll
+// `GET /parallax-backgrounds/{background_id}` until `status` is `completed`.
+//
+// Costs 90 generations from a description, 75 from a picture (50 for a small one, such as 320x180 or 256x256), or credits;
+// the response says how many. Nothing is charged if it fails.
+//
+//	POST /create-parallax-background
+func (c *Client) CreateParallaxBackground(ctx context.Context, body CreateParallaxBackgroundRequest) (*CreateParallaxBackgroundResponse, error) {
+	u := c.baseURL.JoinPath("create-parallax-background")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusAccepted:
+		// The background is being made
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out CreateParallaxBackgroundResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusNotFound, http.StatusTooManyRequests:
+		// Fields that don't go together, or a picture that can't be used (says why)
+		// Invalid API token
+		// Not enough generations or credits
+		// The tileset isn't yours
+		// Too many background jobs running
+		return nil, api.NewErrStatusCode(rsp)
+	case http.StatusUnprocessableEntity:
+		// Validation error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Your parallax backgrounds, newest first (the latest 200).
+//
+//	GET /parallax-backgrounds
+func (c *Client) ListParallaxBackgrounds(ctx context.Context, params *ListParallaxBackgroundsParams) (*ListParallaxBackgroundsResponse, error) {
+	u := c.baseURL.JoinPath("parallax-backgrounds")
+	if params != nil {
+		q := make(url.Values, 2)
+
+		if params.Limit != 0 {
+			q["limit"] = []string{strconv.Itoa(params.Limit)}
+		}
+
+		if params.Offset != 0 {
+			q["offset"] = []string{strconv.Itoa(params.Offset)}
+		}
+
+		u.RawQuery = q.Encode()
+	}
+
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// OK
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out ListParallaxBackgroundsResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized:
+		// Invalid API token
+		return nil, api.NewErrStatusCode(rsp)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// A parallax background: its step while it is made, then its four layers.
+//
+//	GET /parallax-backgrounds/{background_id}
+func (c *Client) GetParallaxBackground(ctx context.Context, backgroundID uuid.UUID) (*GetParallaxBackgroundResponse, error) {
+	u := c.baseURL.JoinPath("parallax-backgrounds", backgroundID.String())
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// OK
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out GetParallaxBackgroundResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound:
+		// Invalid API token
+		// Background not found
+		return nil, api.NewErrStatusCode(rsp)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Delete a background and its layer files: anything still loading them by their URLs loses
+// them. One still being made is stopped from saving and not charged.
+//
+//	DELETE /parallax-backgrounds/{background_id}
+func (c *Client) DeleteParallaxBackground(ctx context.Context, backgroundID uuid.UUID) (*DeleteRoomResponse, error) {
+	u := c.baseURL.JoinPath("parallax-backgrounds", backgroundID.String())
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodDelete,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Deleted
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out DeleteRoomResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusNotFound:
+		// Invalid API token
+		// Background not found
+		return nil, api.NewErrStatusCode(rsp)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
 // Rename one animation (every direction of it), addressed by the `animation_group_id` GET /v2/objects/{object_id} returns. Free.
 //
 //	PATCH /objects/{object_id}/animations/{animation_group_id}
@@ -10701,10 +11033,9 @@ func (c *Client) CreateCharacterCanva(ctx context.Context, characterID uuid.UUID
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusConflict:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict:
 		// The size would crop the artwork
 		// Invalid API token
-		// Belongs to another user
 		// Not found
 		// Another canvas change of it is still running
 		return nil, api.NewErrStatusCode(rsp)
@@ -10779,10 +11110,9 @@ func (c *Client) CreateObjectCanva(ctx context.Context, objectID uuid.UUID, body
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusConflict:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict:
 		// The size would crop the artwork
 		// Invalid API token
-		// Belongs to another user
 		// Not found
 		// Another canvas change of it is still running
 		return nil, api.NewErrStatusCode(rsp)
@@ -11702,10 +12032,9 @@ func (c *Client) GetCharacterAseprite(ctx context.Context, characterID uuid.UUID
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound:
 		// Not completed, or a bad parameter combination
 		// Invalid API token
-		// Belongs to another user
 		// Not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -11788,10 +12117,9 @@ func (c *Client) GetCharacterGif(ctx context.Context, characterID uuid.UUID, par
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusConflict:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict:
 		// Not completed, or a bad parameter combination
 		// Invalid API token
-		// Belongs to another user
 		// Not found
 		// outfit=worn with nothing worn, or not on that animation
 		return nil, api.NewErrStatusCode(rsp)
@@ -11857,10 +12185,9 @@ func (c *Client) GetObjectAseprite(ctx context.Context, objectID uuid.UUID) (io.
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound:
 		// Not completed, or a bad parameter combination
 		// Invalid API token
-		// Belongs to another user
 		// Not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -11939,10 +12266,9 @@ func (c *Client) GetObjectGif(ctx context.Context, objectID uuid.UUID, params *G
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound:
 		// Not completed, or a bad parameter combination
 		// Invalid API token
-		// Belongs to another user
 		// Not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -12007,10 +12333,9 @@ func (c *Client) GetObjectZip(ctx context.Context, objectID uuid.UUID) (io.ReadC
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusNotFound:
 		// Not completed, or a bad parameter combination
 		// Invalid API token
-		// Belongs to another user
 		// Not found
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -14212,6 +14537,97 @@ func (c *Client) RemoveBackground(ctx context.Context, body RemoveBackgroundRequ
 		// Invalid API token
 		// Insufficient credits
 		// Too many requests
+		return nil, api.NewErrStatusCode(rsp)
+	case http.StatusUnprocessableEntity:
+		// Validation error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Make one seamless pixel art texture: it repeats in every direction without a visible seam.
+//
+// Simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Good for
+// floors, walls and ground fills (brick, cobblestone, planks, lava, sand), retro and Game Boy
+// style games, and strict palettes (`target_palette`). For two terrains that meet, use
+// `/create-tileset`; for a picture of an object, use an image endpoint.
+//
+// ### Cost
+// 10 generations at 16 and 32 px, 15 at 64 px, charged only when the texture is delivered.
+// Needs a Tier 1+ plan.
+//
+// ### Usage
+// 1. POST here (returns `background_job_id`)
+// 2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds (10-60 s)
+// 3. When `status` is `completed`, the texture is in `last_response.images` (PNG base64)
+//
+//	POST /create-texture
+func (c *Client) CreateTexture(ctx context.Context, body CreateTextureRequest) (*JobResponse, error) {
+	u := c.baseURL.JoinPath("create-texture")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusAccepted:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out JobResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnauthorized, http.StatusPaymentRequired, http.StatusForbidden, http.StatusTooManyRequests:
+		// Invalid API token
+		// Insufficient credits
+		// Needs a Tier 1+ plan
+		// Too many concurrent jobs
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error

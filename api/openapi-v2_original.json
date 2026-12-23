@@ -1036,9 +1036,6 @@
           "401": {
             "description": "Invalid API token"
           },
-          "403": {
-            "description": "Character belongs to another user"
-          },
           "404": {
             "description": "Character not found"
           },
@@ -1363,9 +1360,6 @@
           },
           "401": {
             "description": "Invalid API token"
-          },
-          "403": {
-            "description": "Character belongs to another user"
           },
           "404": {
             "description": "Character not found"
@@ -4876,7 +4870,7 @@
           "Tilesets"
         ],
         "summary": "Create top-down tileset (async processing)",
-        "description": "Creates a complete tileset for game development with seamlessly connecting tiles.\n\nA tileset is a collection of individual tiles (16 for standard, 25 for transition_size=1.0) that can be combined\nto create larger maps and environments. This endpoint generates tiles representing two terrain levels - \"lower\"\nand \"upper\" - that connect seamlessly when placed adjacent to each other.\n\n**Understanding Lower and Upper Terrain:**\n- **Lower terrain**: The base level terrain (e.g., water, grass, lava)\n- **Upper terrain**: The elevated terrain level (e.g., beach, dirt path, rock)\n- **Transition size**: Controls the visual height difference between levels. Larger transitions (0.25-0.5)\n  create a more pronounced elevation effect, making it appear as if the upper terrain is on a higher plane\n\n**Using the tiles (Wang corner autotiling):**\nDefine your terrain on a vertex grid — one terrain value (\"lower\"/\"upper\") per vertex, so a\nmap of W×H cells has (W+1)×(H+1) vertices. Each map cell reads its 4 corner vertices\n(NW, NE, SW, SE) and you place the tile whose `pattern_4x4` (or `corners`) matches those\nvalues. Adjacent cells share vertices, so tiles connect seamlessly by construction.\n\n**transition_size=1.0 (cliff tilesets):**\n- Returns 25 tiles instead of 16, and corners take a third value: \"transition\"\n- A cliff wall occupies the map cell BELOW the terrain boundary, so a cliff spans two rows\n- The 25 tiles cover only 21 distinct corner combinations — 4 wall-continuation tiles share\n  their corners with a twin. Select tiles by `pattern_4x4`, not by `corners` alone, or those\n  twins collapse into one another\n\nFeatures:\n- Returns individual tiles with unique IDs (16 for standard, 25 for transition_size=1.0)\n- Corner-based terrain classification (NW, NE, SW, SE)\n- A 4x4 terrain pattern per tile, for matching tiles against a painted map\n- Lower and upper terrain levels for elevation variety\n- Tile sizes: 16, 24 or 32 (standard); 16/32/64 with mode='pro'\n- Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision\n- Seamless tile connections for map creation\n- Vertical transitions support with transition_size=1.0\n- Style control via outline, shading, and detail parameters\n- Reference images for style guidance\n- Color palette control\n- A style image (mode='pro'): a picture of your game's art, painted in its style\n\nResponse format:\n- Each tile includes: UUID, name, description, base64 image, corner data, 4x4 pattern\n- Corner data specifies \"lower\", \"upper\", or \"transition\" terrain for each corner (NW, NE, SW, SE)\n- `pattern_4x4` encodes terrain as 0=lower, 1=upper, 2=transition, 255=wildcard. `row_1`/`row_2`\n  hold the four corners; `row_0`/`row_3` hold the terrain above/below (only meaningful for\n  transition tiles). This is the field to match on when placing tiles\n- `connections` is deprecated and not populated for new top-down tilesets — use `pattern_4x4` (or `corners`) instead\n- Metadata includes terrain prompts and creation timestamp\n\nCommon use cases:\n- **Beach environments**: water/sand with wet sand transitions\n- **Forest paths**: grass/dirt with muddy transitions\n- **Dungeon floors**: stone floor/walls with cracked stone transitions\n- **Snow landscapes**: snow/rock with icy transitions\n- **Desert oases**: sand/water with muddy bank transitions\n- **Lava caves**: rock/lava with molten rock transitions\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Generate a beach/ocean tileset\nresponse = client.generate_tileset(\n    lower_description=\"deep blue ocean water with gentle waves\",\n    upper_description=\"golden sandy beach\",\n    transition_description=\"wet sand with foam\",\n    tile_size=dict(width=16, height=16),\n    transition_size=0.5,\n    view=\"high top-down\"\n)\n\n# Access individual tiles\nfor tile in response.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    print(f\"  Corners: NW={tile.corners.NW}, NE={tile.corners.NE}, SW={tile.corners.SW}, SE={tile.corners.SE}\")\n    print(f\"  Pattern: {tile.pattern_4x4.row_1} / {tile.pattern_4x4.row_2}\")\n\n    # Save individual tile images\n    import base64\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
+        "description": "Creates a complete tileset for game development with seamlessly connecting tiles.\n\nA tileset is a collection of individual tiles (16 for standard, 25 for transition_size=1.0) that can be combined\nto create larger maps and environments. This endpoint generates tiles representing two terrain levels - \"lower\"\nand \"upper\" - that connect seamlessly when placed adjacent to each other.\n\n**Understanding Lower and Upper Terrain:**\n- **Lower terrain**: The base level terrain (e.g., water, grass, lava)\n- **Upper terrain**: The elevated terrain level (e.g., beach, dirt path, rock)\n- **Transition size**: Controls the visual height difference between levels. Larger transitions (0.25-0.5)\n  create a more pronounced elevation effect, making it appear as if the upper terrain is on a higher plane\n\n**Using the tiles (Wang corner autotiling):**\nDefine your terrain on a vertex grid — one terrain value (\"lower\"/\"upper\") per vertex, so a\nmap of W×H cells has (W+1)×(H+1) vertices. Each map cell reads its 4 corner vertices\n(NW, NE, SW, SE) and you place the tile whose `pattern_4x4` (or `corners`) matches those\nvalues. Adjacent cells share vertices, so tiles connect seamlessly by construction.\n\n**transition_size=1.0 (cliff tilesets):**\n- Returns 25 tiles instead of 16, and corners take a third value: \"transition\"\n- A cliff wall occupies the map cell BELOW the terrain boundary, so a cliff spans two rows\n- The 25 tiles cover only 21 distinct corner combinations — 4 wall-continuation tiles share\n  their corners with a twin. Select tiles by `pattern_4x4`, not by `corners` alone, or those\n  twins collapse into one another\n\nFeatures:\n- Returns individual tiles with unique IDs (16 for standard, 25 for transition_size=1.0)\n- Corner-based terrain classification (NW, NE, SW, SE)\n- A 4x4 terrain pattern per tile, for matching tiles against a painted map\n- Lower and upper terrain levels for elevation variety\n- Tile sizes: 16, 24 or 32 (standard); 16/32/64 with mode='pro'; 16/24/32/64 with mode='crisp'\n- mode='crisp': simple, clean pixel art with few colours and sharp edges, every pixel on the\n  grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of\n  an exact pixel height (`wall_height`); use pro for painted, highly detailed ground. A\n  finished set also comes as 47 tiles (`GET /tilesets/{tileset_id}?layout=47`) for free\n- Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision\n- Seamless tile connections for map creation\n- Vertical transitions support with transition_size=1.0\n- Style control via outline, shading, and detail parameters\n- Reference images for style guidance\n- Color palette control\n- A style image (mode='pro' or 'crisp'): a picture of your game's art, made in its style\n\nResponse format:\n- Each tile includes: UUID, name, description, base64 image, corner data, 4x4 pattern\n- Corner data specifies \"lower\", \"upper\", or \"transition\" terrain for each corner (NW, NE, SW, SE)\n- `pattern_4x4` encodes terrain as 0=lower, 1=upper, 2=transition, 255=wildcard. `row_1`/`row_2`\n  hold the four corners; `row_0`/`row_3` hold the terrain above/below (only meaningful for\n  transition tiles). This is the field to match on when placing tiles\n- `connections` is deprecated and not populated for new top-down tilesets — use `pattern_4x4` (or `corners`) instead\n- Metadata includes terrain prompts and creation timestamp\n\nCommon use cases:\n- **Beach environments**: water/sand with wet sand transitions\n- **Forest paths**: grass/dirt with muddy transitions\n- **Dungeon floors**: stone floor/walls with cracked stone transitions\n- **Snow landscapes**: snow/rock with icy transitions\n- **Desert oases**: sand/water with muddy bank transitions\n- **Lava caves**: rock/lava with molten rock transitions\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Generate a beach/ocean tileset\nresponse = client.generate_tileset(\n    lower_description=\"deep blue ocean water with gentle waves\",\n    upper_description=\"golden sandy beach\",\n    transition_description=\"wet sand with foam\",\n    tile_size=dict(width=16, height=16),\n    transition_size=0.5,\n    view=\"high top-down\"\n)\n\n# Access individual tiles\nfor tile in response.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    print(f\"  Corners: NW={tile.corners.NW}, NE={tile.corners.NE}, SW={tile.corners.SW}, SE={tile.corners.SE}\")\n    print(f\"  Pattern: {tile.pattern_4x4.row_1} / {tile.pattern_4x4.row_2}\")\n\n    # Save individual tile images\n    import base64\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
         "operationId": "generate_tileset_create_tileset_post",
         "requestBody": {
           "content": {
@@ -5136,7 +5130,7 @@
           "Tilesets"
         ],
         "summary": "Get generated tileset by ID",
-        "description": "Retrieve a completed tileset by its UUID.\n\nThis endpoint returns the complete tileset data including all tiles with their images, corner data\nand metadata. Use this after background processing completes.\n\nThe tileset ID is returned immediately when you submit a tileset generation request.\nCheck the background job status first to ensure generation is complete.\n\nNewly generated tilesets have 16 tiles (standard) or 25 (transition_size=1.0); a Pro tall set made\nwith `extended` has 30 - 24 of the 25 (the side edge no map places is left out) plus 6 one-row\nsteps and wall feet, each matched by its own `pattern_4x4`. This endpoint also serves tilesets generated by earlier versions, which may report\nother counts at transition_size=1.0. Always read `total_tiles` / the length of `tiles` rather than\nassuming a fixed count.\n\nResponse includes:\n- All tiles with base64 PNG images\n- Corner classifications (NW, NE, SW, SE) for each tile — \"lower\", \"upper\", or, on\n  transition_size=1.0 tilesets, \"transition\"\n- `pattern_4x4` per tile (0=lower, 1=upper, 2=transition, 255=wildcard). On transition_size=1.0\n  tilesets the 25 tiles cover only 21 distinct corner combinations, so match on `pattern_4x4`\n  rather than `corners` alone — 4 wall-continuation tiles are distinguishable no other way\n- Generation metadata and parameters\n- Terrain descriptions and style settings\n- With `?layout=tileset15|wang|godot`, also `sheet`: the whole set as one PNG in the layout\n  the website's download offers (`tileset15` the canonical 4x4 / 4x8 sheet, `wang` the\n  5-wide Wang arrangement, `godot` Godot's 3x3 autotile sheet). An `extended` set's tileset15\n  sheet is 6 tiles wide (its steps and wall feet in 2 columns on the right) and has no\n  `wang` / `godot` arrangement (422)\n\nExample usage:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Get completed tileset\ntileset = client.get_tileset(\"f47ac10b-58cc-4372-a567-0e02b2c3d479\")\n\n# Access tiles\nfor tile in tileset.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    # Save tile image\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
+        "description": "Retrieve a completed tileset by its UUID.\n\nThis endpoint returns the complete tileset data including all tiles with their images, corner data\nand metadata. Use this after background processing completes.\n\nThe tileset ID is returned immediately when you submit a tileset generation request.\nCheck the background job status first to ensure generation is complete.\n\nNewly generated tilesets have 16 tiles (standard) or 25 (transition_size=1.0); a Pro tall set made\nwith `extended` has 30 - 24 of the 25 (the side edge no map places is left out) plus 6 one-row\nsteps and wall feet, each matched by its own `pattern_4x4`. This endpoint also serves tilesets generated by earlier versions, which may report\nother counts at transition_size=1.0. Always read `total_tiles` / the length of `tiles` rather than\nassuming a fixed count.\n\nResponse includes:\n- All tiles with base64 PNG images\n- Corner classifications (NW, NE, SW, SE) for each tile — \"lower\", \"upper\", or, on\n  transition_size=1.0 tilesets, \"transition\"\n- `pattern_4x4` per tile (0=lower, 1=upper, 2=transition, 255=wildcard). On transition_size=1.0\n  tilesets the 25 tiles cover only 21 distinct corner combinations, so match on `pattern_4x4`\n  rather than `corners` alone — 4 wall-continuation tiles are distinguishable no other way\n- Generation metadata and parameters\n- Terrain descriptions and style settings\n- With `?layout=tileset15|wang|godot|47`, also `sheet`: the whole set as one PNG in the layout\n  the website's download offers (`tileset15` the canonical 4x4 / 4x8 sheet, `wang` the\n  5-wide Wang arrangement, `godot` Godot's 3x3 autotile sheet). An `extended` set's tileset15\n  sheet is 6 tiles wide (its steps and wall feet in 2 columns on the right) and has no\n  `wang` / `godot` arrangement (422). `47` is for mode='crisp' sets: 47 tiles in Godot's 3x3\n  \"match corners and sides\" layout (12x4), with a Godot 4 tileset file in `sheet.godot_tileset`\n\nExample usage:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Get completed tileset\ntileset = client.get_tileset(\"f47ac10b-58cc-4372-a567-0e02b2c3d479\")\n\n# Access tiles\nfor tile in tileset.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    # Save tile image\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
         "operationId": "get_tileset_tilesets__tileset_id__get",
         "security": [
           {
@@ -5163,7 +5157,8 @@
                   "enum": [
                     "tileset15",
                     "wang",
-                    "godot"
+                    "godot",
+                    "47"
                   ],
                   "type": "string"
                 },
@@ -5171,10 +5166,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out).",
+              "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out), '47' for mode='crisp' sets only: 47 tiles drawn for Godot's 3x3 'match corners and sides' autotile, 12x4 cells of one tile each (walls get lower: ground and wall share a tile).",
               "title": "Layout"
             },
-            "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out)."
+            "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out), '47' for mode='crisp' sets only: 47 tiles drawn for Godot's 3x3 'match corners and sides' autotile, 12x4 cells of one tile each (walls get lower: ground and wall share a tile)."
           }
         ],
         "responses": {
@@ -5246,9 +5241,6 @@
           },
           "401": {
             "description": "Invalid API token"
-          },
-          "403": {
-            "description": "Tileset belongs to another user"
           },
           "404": {
             "description": "Tileset not found"
@@ -5413,7 +5405,7 @@
             "description": "Insufficient credits"
           },
           "403": {
-            "description": "mode='pro' needs a Tier 1+ plan"
+            "description": "mode='pro' and 'crisp' need a Tier 1+ plan"
           },
           "404": {
             "description": "lower_base_tile_id not found"
@@ -5499,7 +5491,7 @@
           "Tilesets"
         ],
         "summary": "Create sidescroller tileset (async processing)",
-        "description": "Creates a complete sidescroller tileset for 2D platformer game development.\n\nA sidescroller tileset is a collection of individual tiles designed for side-view platformer games.\nThe tiles represent floating platforms with transparent backgrounds, allowing them to be placed\nover any game background.\n\n**Modes** (the same as MCP `create_sidescroller_tileset`):\n- **`standard`** (default): the website's standard sidescroller tileset — 1 generation, ~30 s.\n  `enhance`, `platform_thickness` and `transition_reference_image` apply here.\n- **`pro`**: the richest platforms — painted texture, a cleaner cap — 15 generations, a few\n  minutes; needs a Tier 1+ plan. Connect to an earlier tileset's platform body with\n  `lower_base_tile_id` (or `lower_reference_image`).\n  `style_image`: a picture of your game's art; the platforms are painted in its style.\n\nRequests without `mode` run `standard`. Until 2026-11 every request ran an older sidescroller\nmodel (2-3 generations); `outline`, `text_guidance_scale`, `tile_strength`, the two\n`tileset_adherence` fields and `color_image` only steered that model and now do nothing.\n\n**Key differences from top-down tilesets:**\n- **View**: Always \"side\" perspective (fixed, cannot be changed)\n- **Background**: Always transparent (no background terrain)\n- **Use case**: 2D platformer games, side-scrolling adventures\n- **No slopes**: Only flat horizontal platform surfaces\n\n**Understanding the layers:**\n- **Lower terrain**: The main platform/ground material (e.g., stone, grass, metal)\n- **Transition**: Optional decorative layer on top of the platform (e.g., moss, snow, rust)\n- **Background**: Automatically transparent (not configurable)\n\n**Retrieving results:**\nAfter submission, use `GET /tilesets/{tileset_id}` to retrieve the completed tileset.\nThe same endpoint is used for both top-down and sidescroller tilesets.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Generate a stone platform tileset\nresponse = client.generate_tileset_sidescroller(\n    lower_description=\"stone brick platform with carved details\",\n    transition_description=\"moss and small green plants\",\n    tile_size=dict(width=16, height=16),\n    transition_size=0.25,\n)\n\n# Retrieve completed tileset using the tileset_id\ntileset = client.get_tileset(response.tileset_id)\n```",
+        "description": "Creates a complete sidescroller tileset for 2D platformer game development.\n\nA sidescroller tileset is a collection of individual tiles designed for side-view platformer games.\nThe tiles represent floating platforms with transparent backgrounds, allowing them to be placed\nover any game background.\n\n**Modes** (the same as MCP `create_sidescroller_tileset`):\n- **`standard`** (default): the website's standard sidescroller tileset — 1 generation, ~30 s.\n  `enhance`, `platform_thickness` and `transition_reference_image` apply here.\n- **`pro`**: the richest platforms — painted texture, a cleaner cap — 15 generations, a few\n  minutes; needs a Tier 1+ plan. Connect to an earlier tileset's platform body with\n  `lower_base_tile_id` (or `lower_reference_image`).\n  `style_image`: a picture of your game's art; the platforms are painted in its style.\n- **`crisp`**: simple, clean pixel art with few colours and sharp edges, every pixel on the\n  grid. Best for small tiles, retro and Game Boy style games and strict palettes\n  (`target_palette`); use pro for painted, highly detailed platforms. 16, 24, 32 or 64 px\n  tiles; 15 generations, 25 at 64 px; needs a Tier 1+ plan. A finished set also comes as\n  47 tiles for Godot's 3x3 autotile, free: `GET /tilesets-sidescroller/{tileset_id}?layout=47`.\n\nRequests without `mode` run `standard`. Until 2026-11 every request ran an older sidescroller\nmodel (2-3 generations); `outline`, `text_guidance_scale`, `tile_strength`, the two\n`tileset_adherence` fields and `color_image` only steered that model and now do nothing.\n\n**Key differences from top-down tilesets:**\n- **View**: Always \"side\" perspective (fixed, cannot be changed)\n- **Background**: Always transparent (no background terrain)\n- **Use case**: 2D platformer games, side-scrolling adventures\n- **No slopes**: Only flat horizontal platform surfaces\n\n**Understanding the layers:**\n- **Lower terrain**: The main platform/ground material (e.g., stone, grass, metal)\n- **Transition**: Optional decorative layer on top of the platform (e.g., moss, snow, rust)\n- **Background**: Automatically transparent (not configurable)\n\n**Retrieving results:**\nAfter submission, use `GET /tilesets/{tileset_id}` to retrieve the completed tileset.\nThe same endpoint is used for both top-down and sidescroller tilesets.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Generate a stone platform tileset\nresponse = client.generate_tileset_sidescroller(\n    lower_description=\"stone brick platform with carved details\",\n    transition_description=\"moss and small green plants\",\n    tile_size=dict(width=16, height=16),\n    transition_size=0.25,\n)\n\n# Retrieve completed tileset using the tileset_id\ntileset = client.get_tileset(response.tileset_id)\n```",
         "operationId": "generate_tileset_sidescroller_create_tileset_sidescroller_post",
         "requestBody": {
           "content": {
@@ -5569,7 +5561,7 @@
             "description": "Insufficient credits"
           },
           "403": {
-            "description": "mode='pro' needs a Tier 1+ plan"
+            "description": "mode='pro' and 'crisp' need a Tier 1+ plan"
           },
           "404": {
             "description": "lower_base_tile_id not found"
@@ -5630,9 +5622,6 @@
           "401": {
             "description": "Invalid API token"
           },
-          "403": {
-            "description": "Tileset belongs to another user"
-          },
           "404": {
             "description": "Tileset not found"
           },
@@ -5680,7 +5669,8 @@
                   "enum": [
                     "tileset15",
                     "wang",
-                    "godot"
+                    "godot",
+                    "47"
                   ],
                   "type": "string"
                 },
@@ -5688,10 +5678,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out).",
+              "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out), '47' for mode='crisp' sets only: 47 tiles drawn for Godot's 3x3 'match corners and sides' autotile, 12x4 cells of one tile each (walls get lower: ground and wall share a tile).",
               "title": "Layout"
             },
-            "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out)."
+            "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out), '47' for mode='crisp' sets only: 47 tiles drawn for Godot's 3x3 'match corners and sides' autotile, 12x4 cells of one tile each (walls get lower: ground and wall share a tile)."
           }
         ],
         "responses": {
@@ -5731,7 +5721,7 @@
           "Tiles"
         ],
         "summary": "Create tiles pro (async processing)",
-        "description": "Creates pixel art tiles based on the provided parameters.\n\nGenerates multiple tile variations by drawing tile shape outlines and having\nAI fill them with pixel art — or, with `tile_feature`, a connectable set:\n\n- **`tile_feature: \"roads\"`** — an 18-configuration path/road autotile set\n  (square_topdown, isometric)\n- **`tile_feature: \"tileset\"`** — a terrain-transition Wang set: 16 corner\n  tiles for square_topdown/isometric/oblique, a 32-tile coastline for\n  hex/hex_pointy; describe it as a transition (\"grass to water\").\n  Terrain shaping as on the website: `boundary_amplitude` + `boundary_seed`\n  (uneven boundary), `elevation` (raised terrain, corner shapes) and\n  `step_slope` (edge steepness of that raise).\n  To join a new set to one of yours, `keep_terrain_from` (its tile id) and\n  `keep_terrain` (`first` / `second`) keep that terrain pixel for pixel; the\n  new set takes the old one's shape and size settings.\n- **`tile_feature: \"building\"`** — a construction kit: floor, connectable\n  wall segments, doorways, pillar and staircase (square_topdown, isometric,\n  oblique; see the `building_*` parameters and `roof_profile`)\n- omit `tile_feature` for independent tile variations\n\nSupported tile types:\n- **hex**: Flat-top hexagonal tiles\n- **hex_pointy**: Pointy-top hexagonal tiles\n- **isometric**: Diamond/rhombus tiles\n- **oblique**: Square top with sheared depth — connectable sets only\n  (`tile_feature` tileset or building; see `oblique_lean`)\n- **octagon**: 8-sided polygon tiles\n- **square_topdown**: Square tiles at angle\n\nSupported tile sizes: 16-128px (32px recommended). Connectable sets have\ntighter per-shape ranges — most top out at 96px, and square top-down roads\nare exactly 32px.\n\nGeneration time: ~1-2 minutes (async processing)\n\n**Prompting tip:** For best control over each tile variation, number each tile in the description:\n`\"1). grass tile 2). dirt tile 3). stone tile 4). water tile\"` — the number of tiles is auto-computed based on tile size.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# independent tile variations\nresponse = client.create_tiles_pro(\n    description=\"1). grass tile 2). dirt tile 3). stone tile 4). water tile 5). sand tile 6). lava tile\",\n    tile_type=\"isometric\",\n    tile_size=32,\n)\n\n# connectable sets\nresponse = client.create_tiles_pro(\n    description=\"grass to water\",\n    tile_type=\"isometric\",\n    tile_size=32,\n    tile_feature=\"tileset\",\n)\n# a second set keeping the first one's grass, so the two join on a map\nresponse = client.create_tiles_pro(\n    description=\"grass to sand\",\n    tile_feature=\"tileset\",\n    keep_terrain_from=\"<tile id of the grass to water set>\",\n    keep_terrain=\"first\",\n)\nresponse = client.create_tiles_pro(\n    description=\"stone walls with wooden floor\",\n    tile_type=\"isometric\",\n    tile_size=32,\n    tile_feature=\"building\",\n    building_wall_description=\"rough stone brick walls\",\n    building_floor_description=\"wooden plank floor\",\n)\n```",
+        "description": "Creates pixel art tiles based on the provided parameters.\n\nGenerates multiple tile variations by drawing tile shape outlines and having\nAI fill them with pixel art — or, with `tile_feature`, a connectable set:\n\n- **`tile_feature: \"roads\"`** — an 18-configuration path/road autotile set\n  (square_topdown, isometric)\n- **`tile_feature: \"tileset\"`** — a terrain-transition Wang set: 16 corner\n  tiles for square_topdown/isometric/oblique, a 32-tile coastline for\n  hex/hex_pointy; describe it as a transition (\"grass to water\").\n  Terrain shaping as on the website: `boundary_amplitude` + `boundary_seed`\n  (uneven boundary), `elevation` (raised terrain, corner shapes) and\n  `step_slope` (edge steepness of that raise).\n  To join a new set to one of yours, `keep_terrain_from` (its tile id) and\n  `keep_terrain` (`first` / `second`) keep that terrain pixel for pixel; the\n  new set takes the old one's shape and size settings.\n- **`tile_feature: \"building\"`** — a construction kit: floor, connectable\n  wall segments, doorways, pillar and staircase (square_topdown, isometric,\n  oblique; see the `building_*` parameters and `roof_profile`)\n- omit `tile_feature` for independent tile variations\n\n**`quality: \"crisp\"`** draws independent tiles (`n_tiles`, 1-16) and roads as clean\npixels at exactly the tile size: 32px in every shape but oblique, or 16px for\nsquare_topdown.\n\nSupported tile types:\n- **hex**: Flat-top hexagonal tiles\n- **hex_pointy**: Pointy-top hexagonal tiles\n- **isometric**: Diamond/rhombus tiles\n- **oblique**: Square top with sheared depth — connectable sets only\n  (`tile_feature` tileset or building; see `oblique_lean`)\n- **octagon**: 8-sided polygon tiles\n- **square_topdown**: Square tiles at angle\n\nSupported tile sizes: 16-128px (32px recommended). Connectable sets have\ntighter per-shape ranges — most top out at 96px, and square top-down roads\nare exactly 32px (16 or 32 in quality crisp).\n\nGeneration time: ~1-2 minutes (async processing)\n\n**Prompting tip:** For best control over each tile variation, number each tile in the description:\n`\"1). grass tile 2). dirt tile 3). stone tile 4). water tile\"` — the number of tiles is auto-computed based on tile size (quality crisp: `n_tiles`).\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# independent tile variations\nresponse = client.create_tiles_pro(\n    description=\"1). grass tile 2). dirt tile 3). stone tile 4). water tile 5). sand tile 6). lava tile\",\n    tile_type=\"isometric\",\n    tile_size=32,\n)\n\n# exactly 4 tiles, in quality crisp\nresponse = client.create_tiles_pro(\n    description=\"1). oak planks 2). red bricks 3). mossy cobblestone 4). grass\",\n    tile_type=\"square_topdown\",\n    tile_size=32,\n    quality=\"crisp\",\n    n_tiles=4,\n)\n\n# connectable sets\nresponse = client.create_tiles_pro(\n    description=\"grass to water\",\n    tile_type=\"isometric\",\n    tile_size=32,\n    tile_feature=\"tileset\",\n)\n# a second set keeping the first one's grass, so the two join on a map\nresponse = client.create_tiles_pro(\n    description=\"grass to sand\",\n    tile_feature=\"tileset\",\n    keep_terrain_from=\"<tile id of the grass to water set>\",\n    keep_terrain=\"first\",\n)\nresponse = client.create_tiles_pro(\n    description=\"stone walls with wooden floor\",\n    tile_type=\"isometric\",\n    tile_size=32,\n    tile_feature=\"building\",\n    building_wall_description=\"rough stone brick walls\",\n    building_floor_description=\"wooden plank floor\",\n)\n```",
         "operationId": "create_tiles_pro_create_tiles_pro_post",
         "requestBody": {
           "content": {
@@ -5867,9 +5857,6 @@
           },
           "401": {
             "description": "Invalid API token"
-          },
-          "403": {
-            "description": "Tile belongs to another user"
           },
           "404": {
             "description": "Tile not found"
@@ -6160,9 +6147,6 @@
           },
           "401": {
             "description": "Invalid API token"
-          },
-          "403": {
-            "description": "Tile belongs to another user"
           },
           "404": {
             "description": "Tile not found"
@@ -6828,6 +6812,234 @@
         }
       }
     },
+    "/create-parallax-background": {
+      "post": {
+        "tags": [
+          "Parallax Backgrounds"
+        ],
+        "summary": "Create parallax background",
+        "description": "Make a background for a side-scrolling game as four transparent layers (sky, far,\nmiddle, near) that each loop sideways without a seam, to scroll at different speeds: from a\n`description`, or from a picture of yours (`image`).\n\nReturns at once with a `background_id`; it usually takes 5-20 minutes. Poll\n`GET /parallax-backgrounds/{background_id}` until `status` is `completed`.\n\nCosts 90 generations from a description, 75 from a picture (50 for a small one, such as 320x180 or 256x256), or credits;\nthe response says how many. Nothing is charged if it fails.",
+        "operationId": "create_parallax_background_create_parallax_background_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateParallaxBackgroundRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "The background is being made",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParallaxQueuedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fields that don't go together, or a picture that can't be used (says why)"
+          },
+          "401": {
+            "description": "Invalid API token"
+          },
+          "402": {
+            "description": "Not enough generations or credits"
+          },
+          "404": {
+            "description": "The tileset isn't yours"
+          },
+          "422": {
+            "description": "Validation error"
+          },
+          "429": {
+            "description": "Too many background jobs running"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/parallax-backgrounds": {
+      "get": {
+        "tags": [
+          "Parallax Backgrounds"
+        ],
+        "summary": "List parallax backgrounds",
+        "description": "Your parallax backgrounds, newest first (the latest 200).",
+        "operationId": "list_parallax_backgrounds_parallax_backgrounds_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParallaxListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API token"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/parallax-backgrounds/{background_id}": {
+      "get": {
+        "tags": [
+          "Parallax Backgrounds"
+        ],
+        "summary": "Get parallax background",
+        "description": "A parallax background: its step while it is made, then its four layers.",
+        "operationId": "get_parallax_background_parallax_backgrounds__background_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "background_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Background Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParallaxBackground"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API token"
+          },
+          "404": {
+            "description": "Background not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Parallax Backgrounds"
+        ],
+        "summary": "Delete parallax background",
+        "description": "Delete a background and its layer files: anything still loading them by their URLs loses\nthem. One still being made is stopped from saving and not charged.",
+        "operationId": "delete_parallax_background_parallax_backgrounds__background_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "background_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Background Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteParallaxResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API token"
+          },
+          "404": {
+            "description": "Background not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/objects/{object_id}/animations/{animation_group_id}": {
       "patch": {
         "tags": [
@@ -7187,9 +7399,6 @@
           "401": {
             "description": "Invalid API token"
           },
-          "403": {
-            "description": "Belongs to another user"
-          },
           "404": {
             "description": "Not found"
           },
@@ -7260,9 +7469,6 @@
           },
           "401": {
             "description": "Invalid API token"
-          },
-          "403": {
-            "description": "Belongs to another user"
           },
           "404": {
             "description": "Not found"
@@ -8254,9 +8460,6 @@
           "401": {
             "description": "Invalid API token"
           },
-          "403": {
-            "description": "Belongs to another user"
-          },
           "404": {
             "description": "Not found"
           },
@@ -8369,9 +8572,6 @@
           "401": {
             "description": "Invalid API token"
           },
-          "403": {
-            "description": "Belongs to another user"
-          },
           "404": {
             "description": "Not found"
           },
@@ -8431,9 +8631,6 @@
           },
           "401": {
             "description": "Invalid API token"
-          },
-          "403": {
-            "description": "Belongs to another user"
           },
           "404": {
             "description": "Not found"
@@ -8529,9 +8726,6 @@
           "401": {
             "description": "Invalid API token"
           },
-          "403": {
-            "description": "Belongs to another user"
-          },
           "404": {
             "description": "Not found"
           },
@@ -8588,9 +8782,6 @@
           },
           "401": {
             "description": "Invalid API token"
-          },
-          "403": {
-            "description": "Belongs to another user"
           },
           "404": {
             "description": "Not found"
@@ -10027,6 +10218,58 @@
           },
           "429": {
             "description": "Too many requests"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/create-texture": {
+      "post": {
+        "tags": [
+          "Tiles"
+        ],
+        "summary": "Create texture",
+        "description": "Make one seamless pixel art texture: it repeats in every direction without a visible seam.\n\nSimple, clean pixel art with few colours and sharp edges, every pixel on the grid. Good for\nfloors, walls and ground fills (brick, cobblestone, planks, lava, sand), retro and Game Boy\nstyle games, and strict palettes (`target_palette`). For two terrains that meet, use\n`/create-tileset`; for a picture of an object, use an image endpoint.\n\n### Cost\n10 generations at 16 and 32 px, 15 at 64 px, charged only when the texture is delivered.\nNeeds a Tier 1+ plan.\n\n### Usage\n1. POST here (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds (10-60 s)\n3. When `status` is `completed`, the texture is in `last_response.images` (PNG base64)",
+        "operationId": "create_texture_create_texture_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTextureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateTextureResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API token"
+          },
+          "402": {
+            "description": "Insufficient credits"
+          },
+          "403": {
+            "description": "Needs a Tier 1+ plan"
+          },
+          "422": {
+            "description": "Validation error"
+          },
+          "429": {
+            "description": "Too many concurrent jobs"
           }
         },
         "security": [
@@ -17253,6 +17496,115 @@
         ],
         "title": "CreateObjectStateResponse"
       },
+      "CreateParallaxBackgroundRequest": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "description": "What the background shows: a pixel art picture is painted from it, then split into layers. Give this or `image`, not both; every other field goes with `description`",
+            "default": ""
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Base64Image"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Instead of `description`: a picture (PNG, JPEG or WebP, up to 2048 px a side) to split into layers as it is. It keeps its size up to 512 px a side, but making it loop may widen it (352 px came back 448); a bigger one is brought down to its own pixel grid"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  216,
+                  384,
+                  480
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height",
+            "description": "How tall the background is, in px (default 216; about 480 to 512 wide). One background pixel is one tile pixel: 216 suits 16 px tiles, 384 suits 24-32 px, 480 suits 48 px and up"
+          },
+          "layers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LayerDescriptions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is in each layer. What a line names is painted and stays in its layer"
+          },
+          "tileset_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tileset Id",
+            "description": "One of your sidescroller tilesets for the background to go with: it takes the tiles' look and, unless `target_palette` is given, their palette. Not with `style_image`"
+          },
+          "tileset_image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Base64Image"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Instead of `tileset_id`: a tile sheet of your own, up to 512 px a side"
+          },
+          "style_image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Base64Image"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A pixel art picture up to 512 px a side whose look the background copies"
+          },
+          "reference_images": {
+            "items": {
+              "$ref": "#/components/schemas/Base64Image"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Reference Images",
+            "description": "Up to 3 pictures of things to put in the scene; the description may call them 'reference image 1', 2 and 3",
+            "default": []
+          },
+          "target_palette": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetPalette"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of every layer is one of them; max_colors (2-64) caps the colours of every layer."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CreateParallaxBackgroundRequest"
+      },
       "CreateRoomRequest": {
         "properties": {
           "theme": {
@@ -17413,6 +17765,83 @@
           "seconds": 1
         }
       },
+      "CreateTextureRequest": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Description",
+            "description": "The material, e.g. 'mossy cobblestone' or 'worn wooden planks'."
+          },
+          "size": {
+            "type": "integer",
+            "enum": [
+              16,
+              32,
+              64
+            ],
+            "title": "Size",
+            "description": "Width and height in px: 16, 32 or 64.",
+            "default": 32
+          },
+          "target_palette": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetPalette"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of the texture is one of them; max_colors (2-64) caps the colours of the texture."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "title": "CreateTextureRequest",
+        "example": {
+          "description": "mossy cobblestone",
+          "size": 32
+        }
+      },
+      "CreateTextureResponse": {
+        "properties": {
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "example": {
+              "type": "usd",
+              "usd": 0.02
+            }
+          },
+          "background_job_id": {
+            "type": "string",
+            "title": "Background Job Id",
+            "description": "Background job ID to poll"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Job status",
+            "default": "processing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "background_job_id"
+        ],
+        "title": "CreateTextureResponse"
+      },
       "CreateTilesProBackgroundResponse": {
         "properties": {
           "usage": {
@@ -17464,6 +17893,30 @@
             "title": "Description",
             "description": "Text description of the tiles. For best control, number each tile variation: '1). grass tile 2). stone tile 3). lava tile'."
           },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "pro",
+              "crisp"
+            ],
+            "title": "Quality",
+            "description": "pro: a painted sheet, always full. crisp: clean pixels at exactly the tile size, and you choose how many tiles (n_tiles); 32px, or 16px for square_topdown; no style tiles, tilesets, buildings or tile_height. Takes about a minute. 20 generations up to 8 tiles, 25 up to 16, 10 for tile_feature='roads'.",
+            "default": "pro"
+          },
+          "n_tiles": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 16.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Tiles",
+            "description": "quality='crisp' only: how many independent tiles, 1-16 (default 8). A path set is always 18."
+          },
           "tile_type": {
             "type": "string",
             "enum": [
@@ -17483,7 +17936,7 @@
             "maximum": 128.0,
             "minimum": 16.0,
             "title": "Tile Size",
-            "description": "Tile size in pixels (16-128). 32px is recommended for most use cases. Connectable sets (tile_feature) have tighter per-shape ranges; square top-down roads are exactly 32.",
+            "description": "Tile size in pixels (16-128). 32px is recommended for most use cases. Connectable sets (tile_feature) have tighter per-shape ranges; square top-down roads are exactly 32 (16 or 32 in quality 'crisp').",
             "default": 32
           },
           "tile_height": {
@@ -17561,7 +18014,7 @@
               "segmentation"
             ],
             "title": "Outline Mode",
-            "description": "Tile guide style. outline: gray shading with outlines, and the tiles keep a dark inner outline. segmentation: color zones, and the tiles are drawn with NO dark outline, border or rim - the surface runs cleanly to the tile edge, for ground that should not show a grid.",
+            "description": "Tile guide style. outline: gray shading with outlines, and the tiles keep a dark inner outline. segmentation: color zones, and the tiles are drawn with NO dark outline, border or rim - the surface runs cleanly to the tile edge, for ground that should not show a grid. Left out, quality 'crisp' uses segmentation.",
             "default": "outline"
           },
           "tile_feature": {
@@ -18004,10 +18457,11 @@
             "type": "string",
             "enum": [
               "standard",
-              "pro"
+              "pro",
+              "crisp"
             ],
             "title": "Mode",
-            "description": "Pro needs a Tier 1+ plan (not a trial). Generation pipeline. \"standard\": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. \"pro\": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly.",
+            "description": "Pro needs a Tier 1+ plan (not a trial). Generation pipeline. \"standard\": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. \"pro\": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly. \"crisp\": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px.",
             "default": "standard"
           },
           "shape_style": {
@@ -18060,7 +18514,7 @@
               }
             ],
             "title": "Raggedness",
-            "description": "Terrain boundary wobble, 0 = clean lines to 1 = rough. Both modes; tall pro sets (transition_size above 0.4) are half as rough. Omit for the generator's default: 0 on pro, 0.45 on standard (the website's Standard tab starts at 0)."
+            "description": "Terrain boundary wobble, 0 = clean lines to 1 = rough. Both modes; tall pro sets (transition_size above 0.4) are half as rough. Omit for the default: 0 on pro, 0.45 on standard."
           },
           "side_wall_thickness": {
             "anyOf": [
@@ -18074,7 +18528,7 @@
               }
             ],
             "title": "Side Wall Thickness",
-            "description": "mode='standard', transition_size above 0. How thick the wall reads on the top rim and down both sides of the front face, 0-1 (transition_size sets the face depth). Omit for the default width (the website starts at 0.1)."
+            "description": "mode='standard', transition_size above 0. How thick the wall reads on the top rim and down both sides of the front face, 0-1 (transition_size sets the face depth). Omit for the default width."
           },
           "side_wall_placement": {
             "anyOf": [
@@ -18088,14 +18542,14 @@
               }
             ],
             "title": "Side Wall Placement",
-            "description": "mode='standard', transition_size above 0. Which side of the border the wall sits on: 0 = it sticks out past the terrain (the default when omitted), 1 = it is carved into the terrain so the shape stays put (the website starts at 0.5)."
+            "description": "mode='standard', transition_size above 0. Which side of the border the wall sits on: 0 = it sticks out past the terrain (the default when omitted), 1 = it is carved into the terrain."
           },
           "shape_seed": {
             "type": "integer",
             "maximum": 99.0,
             "minimum": 0.0,
             "title": "Shape Seed",
-            "description": "mode='standard'. Which wobble raggedness draws (0-99, the website's Reshuffle): another number gives a different boundary at the same raggedness.",
+            "description": "mode='standard'. Which wobble raggedness draws (0-99): another number gives a different boundary at the same raggedness.",
             "default": 0
           },
           "lower_walkable": {
@@ -18108,7 +18562,7 @@
               }
             ],
             "title": "Lower Walkable",
-            "description": "Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from the terrain's name). Feeds the map and engine-export collision. Only for a terrain this tileset makes: a terrain reused through lower_base_tile_id keeps its own tileset's answer."
+            "description": "Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. A terrain reused through lower_base_tile_id keeps its own."
           },
           "upper_walkable": {
             "anyOf": [
@@ -18120,7 +18574,7 @@
               }
             ],
             "title": "Upper Walkable",
-            "description": "Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from the terrain's name). Feeds the map and engine-export collision. Only for a terrain this tileset makes: a terrain reused through upper_base_tile_id keeps its own tileset's answer."
+            "description": "Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. A terrain reused through upper_base_tile_id keeps its own."
           },
           "roundness": {
             "anyOf": [
@@ -18246,8 +18700,15 @@
             "maximum": 1.0,
             "minimum": 0.0,
             "title": "Transition Size",
-            "description": "Size of transition area. Pro accepts 0, 0.25, 0.5, or 1.0. Standard accepts any value from 0 to 1; values above 0.5 use the extended 4x8 layout, which needs 16px tiles. Pro reads it as the HEIGHT of the upper terrain, not a blend width: 0 = flat ground, 0.25 = a low raised bank, 0.5 = low walls, 1.0 = walls a full tile tall (above 0.4 the set has tall walls and 25 tiles).",
+            "description": "Size of transition area. Pro accepts 0, 0.25, 0.5, or 1.0. Standard accepts any value from 0 to 1; values above 0.5 use the extended 4x8 layout, which needs 16px tiles. Pro reads it as the HEIGHT of the upper terrain, not a blend width: 0 = flat ground, 0.25 = a low raised bank, 0.5 = low walls, 1.0 = walls a full tile tall (above 0.4 the set has tall walls and 25 tiles). Leave it at 0 for mode='crisp', which takes wall_height.",
             "default": 0.0
+          },
+          "wall_height": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Wall Height",
+            "description": "mode='crisp' only (it takes this instead of transition_size): the wall's height in pixels. 0 is flat ground; up to one tile any height; or exactly 2 or 3 tiles (32 or 48 at 16 px tiles). The wall takes its look from transition_description.",
+            "default": 0
           },
           "lower_reference_image": {
             "anyOf": [
@@ -18291,7 +18752,7 @@
                 "type": "null"
               }
             ],
-            "description": "No effect on standard (pixen picks its own colours); for pro, use target_palette."
+            "description": "No effect on standard (pixen picks its own colours); for pro and crisp, use target_palette."
           },
           "target_palette": {
             "anyOf": [
@@ -18302,7 +18763,7 @@
                 "type": "null"
               }
             ],
-            "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of the tileset (mode='pro' only) is one of them; max_colors (2-64) caps the colours of the tileset (mode='pro' only)."
+            "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of the tileset (mode='pro' or 'crisp') is one of them; max_colors (2-64) caps the colours of the tileset (mode='pro' or 'crisp')."
           },
           "style_image": {
             "anyOf": [
@@ -18313,7 +18774,7 @@
                 "type": "null"
               }
             ],
-            "description": "mode='pro' only. A picture of your game's own art (PNG or JPEG, pixel art at its own size, up to 1024 px a side): the tileset is painted as if it came from that game - its colours, shading, outlines and amount of detail. The terrains take their colours from the picture, so a dirt path in an all-green game comes out green. Not with palette colours (max_colors alone is fine)."
+            "description": "mode='pro' or 'crisp'. A picture of your game's own art (PNG or JPEG, pixel art at its own size, up to 1024 px a side): the tileset is painted as if it came from that game - its colours, shading, outlines and amount of detail. The terrains take their colours from the picture, so a dirt path in an all-green game comes out green. Not with palette colours (max_colors alone is fine)."
           },
           "seed": {
             "anyOf": [
@@ -18412,10 +18873,11 @@
             "type": "string",
             "enum": [
               "standard",
-              "pro"
+              "pro",
+              "crisp"
             ],
             "title": "Mode",
-            "description": "Pro needs a Tier 1+ plan (not a trial). \"standard\" (default): the website's standard sidescroller tileset (pixen, side view), 1 generation, ~30 s. \"pro\": the richest platforms - painted texture, a cleaner cap - 15 generations for 16/32 px tiles, a few minutes. Before 2026-11 this endpoint ran an older sidescroller model (2-3 generations) for every request; that model is no longer offered.",
+            "description": "Pro needs a Tier 1+ plan (not a trial). \"standard\" (default): the website's standard sidescroller tileset (pixen, side view), 1 generation, ~30 s. \"pro\": the richest platforms - painted texture, a cleaner cap - 15 generations for 16/32 px tiles, a few minutes. Before 2026-11 this endpoint ran an older sidescroller model (2-3 generations) for every request; that model is no longer offered. \"crisp\": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px.",
             "default": "standard"
           },
           "enhance": {
@@ -18448,7 +18910,7 @@
               }
             ],
             "title": "Lower Base Tile Id",
-            "description": "mode='pro' only. A base tile id of an earlier sidescroller tileset (its terrain_ids / the lower tile's id from GET /tilesets/{tileset_id}): the platform body is reused, so describe the same body in lower_description and the new top in transition_description.",
+            "description": "mode='pro' or 'crisp'. A base tile id of an earlier sidescroller tileset (its terrain_ids / the lower tile's id from GET /tilesets/{tileset_id}): the platform body is reused, so describe the same body in lower_description and the new top in transition_description.",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "tile_size": {
@@ -18532,7 +18994,7 @@
               0.5
             ],
             "title": "Transition Size",
-            "description": "Size of the surface layer on top of the platform (0 = none, 0.25 = light, 0.5 = heavy). Both pipelines stop at half a tile.",
+            "description": "Size of the surface layer on top of the platform (0 = none, 0.25 = light, 0.5 = heavy). Not for mode='crisp', which always draws the top.",
             "default": 0.0
           },
           "lower_reference_image": {
@@ -18544,7 +19006,7 @@
                 "type": "null"
               }
             ],
-            "description": "mode='pro' only. A tile_size PNG of the platform body to keep (as lower_base_tile_id does with an earlier tileset's tile)."
+            "description": "mode='pro' or 'crisp'. A tile_size PNG of the platform body to keep (as lower_base_tile_id does with an earlier tileset's tile)."
           },
           "transition_reference_image": {
             "anyOf": [
@@ -18577,7 +19039,18 @@
                 "type": "null"
               }
             ],
-            "description": "mode='pro' only. A picture of your game's own art (PNG or JPEG, pixel art at its own size, up to 1024 px a side): the tileset is painted as if it came from that game - its colours, shading, outlines and amount of detail. The terrains take their colours from the picture, so a dirt path in an all-green game comes out green. Not with palette colours (max_colors alone is fine)."
+            "description": "mode='pro' or 'crisp'. A picture of your game's own art (PNG or JPEG, pixel art at its own size, up to 1024 px a side): the tileset is painted as if it came from that game - its colours, shading, outlines and amount of detail. The terrains take their colours from the picture, so a dirt path in an all-green game comes out green. Not with palette colours (max_colors alone is fine)."
+          },
+          "target_palette": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetPalette"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "mode='crisp' only: `colors` (2 or more hex colours the whole set is made of, with an optional `name`) and/or `max_colors`."
           },
           "seed": {
             "anyOf": [
@@ -19248,6 +19721,33 @@
         ],
         "title": "DeleteObjectResponse",
         "description": "Response for object deletion"
+      },
+      "DeleteParallaxResponse": {
+        "properties": {
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "example": {
+              "type": "usd",
+              "usd": 0.02
+            }
+          },
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "DeleteParallaxResponse"
       },
       "DeletePortraitResponse": {
         "properties": {
@@ -24024,6 +24524,42 @@
         ],
         "title": "Keypoint"
       },
+      "LayerDescriptions": {
+        "properties": {
+          "sky": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Sky",
+            "description": "The sky, or the back wall of a place indoors",
+            "default": ""
+          },
+          "far": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Far",
+            "description": "What is farthest away",
+            "default": ""
+          },
+          "middle": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Middle",
+            "description": "What is at middle distance",
+            "default": ""
+          },
+          "near": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Near",
+            "description": "What is closest, along the bottom",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LayerDescriptions",
+        "description": "What is in each layer, back to front, as short lines; any may be left out."
+      },
       "LipSyncFrameOut": {
         "properties": {
           "viseme": {
@@ -25411,6 +25947,212 @@
         "type": "object",
         "title": "OvalInpainting",
         "description": "Automatic oval/ellipse mask generation"
+      },
+      "ParallaxBackground": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Empty for one made from a picture"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "completed",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step",
+            "description": "While processing"
+          },
+          "progress_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress Percent",
+            "description": "While processing"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why it failed (nothing was charged)"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/ParallaxLayer"
+            },
+            "type": "array",
+            "title": "Layers",
+            "description": "Back to front, the order to draw them in; empty until completed"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "status",
+          "width",
+          "height",
+          "layers",
+          "created_at"
+        ],
+        "title": "ParallaxBackground"
+      },
+      "ParallaxLayer": {
+        "properties": {
+          "slot": {
+            "type": "string",
+            "title": "Slot",
+            "description": "sky, far, middle or near"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "What the layer shows"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "The layer as a transparent PNG, the background's size. It repeats sideways without a seam"
+          },
+          "speed": {
+            "type": "number",
+            "title": "Speed",
+            "description": "The share of the camera's movement it scrolls by; 0 stays still"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slot",
+          "name",
+          "url",
+          "speed"
+        ],
+        "title": "ParallaxLayer"
+      },
+      "ParallaxListResponse": {
+        "properties": {
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "example": {
+              "type": "usd",
+              "usd": 0.02
+            }
+          },
+          "backgrounds": {
+            "items": {
+              "$ref": "#/components/schemas/ParallaxBackground"
+            },
+            "type": "array",
+            "title": "Backgrounds",
+            "description": "Newest first"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backgrounds",
+          "total"
+        ],
+        "title": "ParallaxListResponse"
+      },
+      "ParallaxQueuedResponse": {
+        "properties": {
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "example": {
+              "type": "usd",
+              "usd": 0.02
+            }
+          },
+          "background_id": {
+            "type": "string",
+            "title": "Background Id",
+            "description": "Poll GET /parallax-backgrounds/{background_id}"
+          },
+          "background_job_id": {
+            "type": "string",
+            "title": "Background Job Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "processing"
+          },
+          "generations": {
+            "type": "number",
+            "title": "Generations",
+            "description": "What it costs once it is ready"
+          }
+        },
+        "type": "object",
+        "required": [
+          "background_id",
+          "background_job_id",
+          "generations"
+        ],
+        "title": "ParallaxQueuedResponse"
       },
       "PictureSize": {
         "properties": {
@@ -27411,10 +28153,12 @@
             "type": "integer",
             "enum": [
               16,
-              32
+              24,
+              32,
+              64
             ],
             "title": "Width",
-            "description": "Individual tile width in pixels (16 or 32)",
+            "description": "Individual tile width in pixels (16 or 32; crisp also 24 and 64)",
             "default": 16,
             "example": 16
           },
@@ -27422,10 +28166,12 @@
             "type": "integer",
             "enum": [
               16,
-              32
+              24,
+              32,
+              64
             ],
             "title": "Height",
-            "description": "Individual tile height in pixels (16 or 32)",
+            "description": "Individual tile height in pixels (16 or 32; crisp also 24 and 64)",
             "default": 16,
             "example": 16
           }
@@ -28726,7 +29472,7 @@
               64
             ],
             "title": "Width",
-            "description": "Individual tile width in pixels. 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'.",
+            "description": "Individual tile width in pixels. 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'; any of those for mode='crisp'.",
             "default": 16,
             "example": 16
           },
@@ -28739,7 +29485,7 @@
               64
             ],
             "title": "Height",
-            "description": "Individual tile height in pixels. 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'.",
+            "description": "Individual tile height in pixels. 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'; any of those for mode='crisp'.",
             "default": 16,
             "example": 16
           }
@@ -29103,10 +29849,11 @@
             "enum": [
               "tileset15",
               "wang",
-              "godot"
+              "godot",
+              "47"
             ],
             "title": "Layout",
-            "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out)."
+            "description": "Sheet layout, as the website's tileset download offers it: 'tileset15' (default) the canonical 15-tileset sheet (4x4 tiles, 4x8 on a tall set), 'wang' the 5-wide Wang arrangement, 'godot' Godot's 3x3 autotile sheet (24x8 tiles; Godot's 3x3 has no cell for the two diagonal tiles, so they are left out), '47' for mode='crisp' sets only: 47 tiles drawn for Godot's 3x3 'match corners and sides' autotile, 12x4 cells of one tile each (walls get lower: ground and wall share a tile)."
           },
           "image": {
             "$ref": "#/components/schemas/Base64Image",
@@ -29121,6 +29868,18 @@
             "type": "integer",
             "title": "Height",
             "description": "Sheet height in pixels"
+          },
+          "godot_tileset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Godot Tileset",
+            "description": "layout=47 only: a Godot 4 TileSet (.tres) with the terrain rules set. Save the sheet as tileset_47.png beside it."
           }
         },
         "type": "object",
@@ -32150,6 +32909,10 @@
     {
       "name": "Rooms",
       "description": "Whole top-down, isometric or oblique rooms painted from a theme, their doorways where you put them so rooms join up, the furniture cut out as movable pieces when asked. Making one needs Tier 2; a room built from a building kit downloads its kit's tiles."
+    },
+    {
+      "name": "Parallax Backgrounds",
+      "description": "Backgrounds for side-scrolling games as four transparent layers that each loop sideways and scroll at their own speed, from a description or from a picture of yours."
     },
     {
       "name": "Game UI",
