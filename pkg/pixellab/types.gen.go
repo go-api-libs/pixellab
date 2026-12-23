@@ -3967,7 +3967,7 @@ type GetRoomResponse struct {
 	Cells []string  `json:"cells,omitzero"`
 	Doors RoomDoors `json:"doors"`
 	// Top-down rooms: x0, y0, x1, y1 rects of walkable floor in picture px; the rest is wall or rock. Furniture is painted on the floor: block it from the picture
-	Walkable []int `json:"walkable,omitzero"`
+	Walkable [][]int `json:"walkable,omitzero"`
 	// Width: any. Height: any.
 	PictureSize ImageSize `json:"picture_size"`
 	// The tile size it is drawn at: an isometric or oblique room's (tile_size); 32 for top-down rooms, whose tileset can also come at others (kit_tile_sizes)
