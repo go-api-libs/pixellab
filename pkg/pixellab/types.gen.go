@@ -1226,6 +1226,7 @@ type CreateCharacterProFlashRequest struct {
 	FirstFrame  BaseImage `json:"first_frame,omitzero"`
 	Description string    `json:"description"`
 	Name        string    `json:"name,omitzero"`
+	// Camera tilt: side = eye level, low top-down = about 20 degrees, high top-down = about 35. No view is straight overhead (bird's eye): a character described that way still comes out standing with its face showing. For overhead: 1) create_image_pro_flash, description starting "Seen from straight overhead, camera pointing vertically down: only the top of the head, shoulders and arms show, no face, chest or legs; front toward the bottom of the image" (an object: "only the top surface shows"); 2) create it here from that image, by source_image_id (get_image prints it as asset_id), view high top-down; 3) the rotations made here tilt it back, so overwrite them through save_to_asset with the image turned in 45 degree steps (nearest neighbour; east = 90 degrees counter-clockwise), or turn the one sprite in your game engine; 4) animate it from text.
 	// One of: low top-down, high top-down, side. Defaults to "low top-down".
 	View                CameraView `json:"view,omitzero"`
 	FirstFrameDirection string     `json:"first_frame_direction,omitzero"`
@@ -2053,6 +2054,7 @@ type CreateObjectProFlashRequest struct {
 	FirstFrame  BaseImage `json:"first_frame,omitzero"`
 	Description string    `json:"description"`
 	Name        string    `json:"name,omitzero"`
+	// Camera tilt: side = eye level, low top-down = about 20 degrees, high top-down = about 35. No view is straight overhead (bird's eye): a character described that way still comes out standing with its face showing. For overhead: 1) create_image_pro_flash, description starting "Seen from straight overhead, camera pointing vertically down: only the top of the head, shoulders and arms show, no face, chest or legs; front toward the bottom of the image" (an object: "only the top surface shows"); 2) create it here from that image, by source_image_id (get_image prints it as asset_id), view high top-down; 3) the rotations made here tilt it back, so overwrite them through save_to_asset with the image turned in 45 degree steps (nearest neighbour; east = 90 degrees counter-clockwise), or turn the one sprite in your game engine; 4) animate it from text.
 	// One of: low top-down, high top-down, side. Defaults to "low top-down".
 	View                CameraView `json:"view,omitzero"`
 	FirstFrameDirection string     `json:"first_frame_direction,omitzero"`
@@ -2100,7 +2102,7 @@ type CreateObjectStateRequest struct {
 type CreateParallaxBackgroundRequest struct {
 	// What the background shows: a pixel art picture is painted from it, then split into layers. Give this or `image`, not both; every other field goes with `description`
 	Description string `json:"description,omitzero"`
-	// Instead of `description`: a picture (PNG, JPEG or WebP, up to 2048 px a side) to split into layers as it is. It keeps its size up to 512 px a side, but making it loop may widen it (352 px came back 448); a bigger one is brought down to its own pixel grid
+	// Instead of `description`: a picture (PNG, JPEG or WebP, up to 2048 px a side) to split into layers as it is. It keeps its size up to 512 px a side, but making it loop may widen it (352 px came back 448); a bigger one is brought back to its own pixels if it is enlarged pixel art, else scaled down to fit. Pixel art over 512 px at its own size: crop it first to keep every pixel
 	Image BaseImage `json:"image,omitzero"`
 	// How tall the background is, in px (default 216; about 480 to 512 wide). One background pixel is one tile pixel: 216 suits 16 px tiles, 384 suits 24-32 px, 480 suits 48 px and up
 	Height int `json:"height,omitzero"`
@@ -2223,6 +2225,8 @@ type CreateSidescrollerTilesetRequest struct {
 	BoundarySeed *int `json:"boundary_seed,omitzero"`
 	// mode='crisp' only. The raised ground (in a side view the platforms) narrower or wider, in percent of a tile: -12 to 8. Omit for the width that fits the description.
 	WidthChange *int `json:"width_change,omitzero"`
+	// mode='pro' only, no extra cost. 4 more tiles, painted with the set: 45-degree slopes going up and down. On a map, a staircase of two or more one-cell steps of this terrain is then drawn as a slope (a single step stays a step), and the sidescroller starter game walks it as a ramp.
+	Slopes bool `json:"slopes,omitzero"`
 	// mode='pro' or 'crisp'. A base tile id of an earlier sidescroller tileset (its terrain_ids / the lower tile's id from GET /tilesets/{tileset_id}): the platform body is reused, so describe the same body in lower_description and the new top in transition_description.
 	LowerBaseTileID string `json:"lower_base_tile_id,omitzero"`
 	// Size of individual tiles within the tileset (square: width = height)

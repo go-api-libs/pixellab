@@ -8428,7 +8428,7 @@ func (c *Client) ListSidescrollerTilesets(ctx context.Context, params *ListSides
 // - **View**: Always "side" perspective (fixed, cannot be changed)
 // - **Background**: Always transparent (no background terrain)
 // - **Use case**: 2D platformer games, side-scrolling adventures
-// - **No slopes**: Only flat horizontal platform surfaces
+// - **Slopes**: flat platforms by default; `slopes: true` with `mode: "pro"` adds 45-degree slope tiles
 //
 // **Understanding the layers:**
 // - **Lower terrain**: The main platform/ground material (e.g., stone, grass, metal)
