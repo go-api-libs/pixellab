@@ -13,10 +13,10 @@ require (
 	github.com/MarkRosemaker/cassette v0.0.0-20261223153739-259a04e4dc1d
 	github.com/MarkRosemaker/jsonutil v0.0.0-20261223153613-1e9f1d69529c
 	github.com/MarkRosemaker/openapi v0.0.0-20261223153836-fe0a72673ea9
-	github.com/MarkRosemaker/openapi-codegen v0.0.0-20261223170649-79a8c00480f8
-	github.com/MarkRosemaker/openapi-compress v0.0.0-20261223154539-478dd4df2c88
+	github.com/MarkRosemaker/openapi-codegen v0.0.0-20261223182042-99d7e3ffe86c
+	github.com/MarkRosemaker/openapi-compress v0.0.0-20261223181908-91f39201e0f4
 	github.com/MarkRosemaker/openapi-edit v0.0.0-20261223154238-6ae3a8517111
-	github.com/MarkRosemaker/openapi-enrich v0.0.0-20261223154445-a965c9156517
+	github.com/MarkRosemaker/openapi-enrich v0.0.0-20261223181841-48322e318c71
 	github.com/MarkRosemaker/openapi-flatten v0.0.0-20261223154055-391e69f2bad8
 	github.com/ettle/strcase v0.2.0
 	github.com/go-api-libs/api v0.0.0-20261223154038-76a9d046af06
