@@ -244,7 +244,7 @@ type AddRoomFurnitureToObjectsRequest struct {
 
 // AddRoomFurnitureToObjectsResponse defines a model
 type AddRoomFurnitureToObjectsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// One per piece asked for
 	Objects FurnitureObjects `json:"objects"`
 }
@@ -252,7 +252,7 @@ type AddRoomFurnitureToObjectsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *AddRoomFurnitureToObjectsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Request model for the PixMiniMax animation endpoint (powered by MiniMax H3)
@@ -487,7 +487,7 @@ func (v AnimationGroups) unknownEnum() bool {
 
 // Background job response. Poll GET /v2/background-jobs/{id} for results.
 type AnimationJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID for polling generation progress
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Current job status (processing, completed, failed)
@@ -495,15 +495,15 @@ type AnimationJobResponse struct {
 	// The expanded motion description used for generation. Populated only when enhance_prompt=true.
 	EnhancedPrompt string `json:"enhanced_prompt,omitzero"`
 	// Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true.
-	EnhanceUsage *Usage `json:"enhance_usage,omitzero"`
+	EnhanceUsage Usage `json:"enhance_usage,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *AnimationJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid() ||
-		v.EnhanceUsage != nil && v.EnhanceUsage.unknownEnum()
+		v.EnhanceUsage.unknownEnum()
 }
 
 // Not every BodyTemplate takes every AnimationTemplate. Each takes these, as the API answers one it does not take:
@@ -631,7 +631,7 @@ func (e AnimationTemplate) Valid() bool {
 
 // AssetNamesResponse defines a model
 type AssetNamesResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The renamed character or object
 	ID string `json:"id"`
 	// Its name, shared by all its states
@@ -645,7 +645,7 @@ type AssetNamesResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *AssetNamesResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // AssetStatus defines a model
@@ -700,9 +700,9 @@ type BaseImages []BaseImage
 
 // BillingUsage defines a model
 type BillingUsage struct {
-	Usd         *float64 `json:"usd,omitzero"`
-	Type        string   `json:"type"`
-	Generations float64  `json:"generations"`
+	Usd         float64 `json:"usd,omitzero"`
+	Type        string  `json:"type"`
+	Generations float64 `json:"generations"`
 }
 
 // BodyTemplate defines a model
@@ -784,7 +784,7 @@ func (e CameraView) Valid() bool {
 
 // Response model for a cancelled background job
 type CancelBackgroundJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID
 	ID uuid.UUID `json:"id"`
 	// The job's status after the cancel: `failed`
@@ -796,7 +796,7 @@ type CancelBackgroundJobResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CancelBackgroundJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // CharacterEquipmentAnimationRequest defines a model
@@ -809,7 +809,7 @@ type CharacterEquipmentAnimationRequest struct {
 
 // Response — async; poll `/v2/background-jobs/{id}` for results.
 type CharacterJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID for tracking generation progress.
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Character ID — available immediately, but rotations land asynchronously. The character row is created with status='pending' and transitions to 'completed' once frames are generated, uploaded to storage, and the 3D skeleton is reconstructed.
@@ -823,7 +823,7 @@ type CharacterJobResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CharacterJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -1004,7 +1004,7 @@ type Create1DirectionObjectRequest struct {
 
 // Response model for 1-direction object creation.
 type Create1DirectionObjectResponse struct {
-	Usage           *Usage    `json:"usage,omitzero"`
+	Usage           Usage     `json:"usage,omitzero"`
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	ObjectID        uuid.UUID `json:"object_id"`
 	Status          JobStatus `json:"status,omitzero"`
@@ -1015,7 +1015,7 @@ type Create1DirectionObjectResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *Create1DirectionObjectResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -1039,7 +1039,7 @@ type Create8DirectionObjectRequest struct {
 
 // CreateCanvaResponse defines a model
 type CreateCanvaResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage  `json:"usage,omitzero"`
 	ID    string `json:"id"`
 	// Canvas the rotations were on
 	// Width: any. Height: any.
@@ -1049,13 +1049,13 @@ type CreateCanvaResponse struct {
 	Canvas         ImageSize `json:"canvas"`
 	RotationsMoved int       `json:"rotations_moved"`
 	// Objects only: map placements moved to the new canvas
-	PlacementsMoved *int `json:"placements_moved,omitzero"`
+	PlacementsMoved int `json:"placements_moved,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateCanvaResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // CreateCharacterAnimationDirections defines a model
@@ -1160,7 +1160,7 @@ type CreateCharacterAnimationResponse struct {
 	// The expanded motion description used for generation. Populated only when enhance_prompt=true (mode='v3').
 	EnhancedPrompt string `json:"enhanced_prompt,omitzero"`
 	// Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true.
-	EnhanceUsage *Usage `json:"enhance_usage,omitzero"`
+	EnhanceUsage Usage `json:"enhance_usage,omitzero"`
 	// Set when directions were added to an animation with other frame_count or keep_first_frame values than it was made with: allowed, but its directions then differ in length. Also set when the request used a legacy option that will be removed.
 	Note string `json:"note,omitzero"`
 }
@@ -1170,7 +1170,7 @@ type CreateCharacterAnimationResponse struct {
 func (v *CreateCharacterAnimationResponse) unknownEnum() bool {
 	return v.Directions.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid() ||
-		v.EnhanceUsage != nil && v.EnhanceUsage.unknownEnum()
+		v.EnhanceUsage.unknownEnum()
 }
 
 // CreateCharacterEquipmentItemRequest defines a model
@@ -1249,7 +1249,7 @@ type CreateCharacterProFlashRequest struct {
 
 // CreateCharacterProFlashResponse defines a model
 type CreateCharacterProFlashResponse struct {
-	Usage                   *Usage    `json:"usage,omitzero"`
+	Usage                   Usage     `json:"usage,omitzero"`
 	BackgroundJobID         uuid.UUID `json:"background_job_id"`
 	CharacterID             uuid.UUID `json:"character_id"`
 	Status                  JobStatus `json:"status"`
@@ -1262,7 +1262,7 @@ type CreateCharacterProFlashResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateCharacterProFlashResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -1366,7 +1366,7 @@ type CreateCharacterRequest struct {
 
 // Response — async; poll `/v2/background-jobs/{id}` for results.
 type CreateCharacterResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID for tracking generation progress.
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Character ID — available immediately, but rotations land asynchronously. Character row is created with status='pending' and transitions to 'completed' once frames are generated, uploaded, and the 3D skeleton is reconstructed.
@@ -1376,7 +1376,7 @@ type CreateCharacterResponse struct {
 	// The expanded prompt used for generation. Populated only when enhance_prompt=true.
 	EnhancedPrompt string `json:"enhanced_prompt,omitzero"`
 	// Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true.
-	EnhanceUsage *Usage `json:"enhance_usage,omitzero"`
+	EnhanceUsage Usage `json:"enhance_usage,omitzero"`
 	// With paperdoll_base: the description it is drawn from and stored with, yours rewritten to the bare body.
 	PaperdollDescription string `json:"paperdoll_description,omitzero"`
 }
@@ -1384,9 +1384,9 @@ type CreateCharacterResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateCharacterResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid() ||
-		v.EnhanceUsage != nil && v.EnhanceUsage.unknownEnum()
+		v.EnhanceUsage.unknownEnum()
 }
 
 // Request to produce a state (variant) of an existing character.
@@ -1412,7 +1412,7 @@ type CreateCharacterStateRequest struct {
 
 // CreateCharacterStateResponse defines a model
 type CreateCharacterStateResponse struct {
-	Usage           *Usage    `json:"usage,omitzero"`
+	Usage           Usage     `json:"usage,omitzero"`
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	CharacterID     uuid.UUID `json:"character_id"`
 	Status          JobStatus `json:"status,omitzero"`
@@ -1421,7 +1421,7 @@ type CreateCharacterStateResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateCharacterStateResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -1540,7 +1540,7 @@ func (v *CreateCharacterWith4DirectionsRequestProportions) MarshalJSONTo(enc *js
 
 // Response model for 4-directions character creation (background job)
 type CreateCharacterWith4DirectionsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID for tracking generation progress
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Character ID that will be created (available immediately)
@@ -1554,7 +1554,7 @@ type CreateCharacterWith4DirectionsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateCharacterWith4DirectionsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -1647,7 +1647,7 @@ type CreateImagePixenRequest struct {
 
 // CreateImagePixenResponse defines a model
 type CreateImagePixenResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// A base64 encoded image.
 	//
 	// Attributes:
@@ -1658,14 +1658,14 @@ type CreateImagePixenResponse struct {
 	// The expanded prompt used for generation. Populated only when enhance_prompt=true.
 	EnhancedPrompt string `json:"enhanced_prompt,omitzero"`
 	// Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true.
-	EnhanceUsage *Usage `json:"enhance_usage,omitzero"`
+	EnhanceUsage Usage `json:"enhance_usage,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateImagePixenResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
-		v.EnhanceUsage != nil && v.EnhanceUsage.unknownEnum()
+	return v.Usage.unknownEnum() ||
+		v.EnhanceUsage.unknownEnum()
 }
 
 // Request model for pixflux image generation endpoint
@@ -1885,7 +1885,7 @@ type CreateMusicLyricRequest struct {
 
 // CreateMusicLyricResponse defines a model
 type CreateMusicLyricResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Two versions, with [Verse]/[Chorus] section tags
 	Lyrics []string `json:"lyrics"`
 }
@@ -1893,7 +1893,7 @@ type CreateMusicLyricResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateMusicLyricResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // CreateMusicRequest defines a model
@@ -2017,7 +2017,7 @@ type CreateObjectAnimationRequestDirections []DirectionPromptsKey
 
 // CreateObjectAnimationResponse defines a model
 type CreateObjectAnimationResponse struct {
-	Usage            *Usage                    `json:"usage,omitzero"`
+	Usage            Usage                     `json:"usage,omitzero"`
 	AnimationGroupID uuid.UUID                 `json:"animation_group_id"`
 	Mode             CreateObjectAnimationMode `json:"mode"`
 	FrameCount       int                       `json:"frame_count"`
@@ -2028,16 +2028,16 @@ type CreateObjectAnimationResponse struct {
 	// The expanded motion description used for generation. Populated only when enhance_prompt=true.
 	EnhancedPrompt string `json:"enhanced_prompt,omitzero"`
 	// Cost of the prompt enhancement, separate from generation usage. Populated only when enhance_prompt=true.
-	EnhanceUsage *Usage `json:"enhance_usage,omitzero"`
+	EnhanceUsage Usage `json:"enhance_usage,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateObjectAnimationResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Mode != "" && !v.Mode.Valid() ||
 		v.Submissions.unknownEnum() ||
-		v.EnhanceUsage != nil && v.EnhanceUsage.unknownEnum()
+		v.EnhanceUsage.unknownEnum()
 }
 
 // CreateObjectCanva defines a model
@@ -2074,7 +2074,7 @@ type CreateObjectProFlashRequest struct {
 
 // CreateObjectProFlashResponse defines a model
 type CreateObjectProFlashResponse struct {
-	Usage                   *Usage    `json:"usage,omitzero"`
+	Usage                   Usage     `json:"usage,omitzero"`
 	BackgroundJobID         uuid.UUID `json:"background_job_id"`
 	ObjectID                uuid.UUID `json:"object_id"`
 	Status                  JobStatus `json:"status"`
@@ -2085,7 +2085,7 @@ type CreateObjectProFlashResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateObjectProFlashResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -2125,7 +2125,7 @@ type CreateParallaxBackgroundRequest struct {
 
 // CreateParallaxBackgroundResponse defines a model
 type CreateParallaxBackgroundResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Poll GET /parallax-backgrounds/{background_id}
 	BackgroundID    uuid.UUID `json:"background_id"`
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
@@ -2137,7 +2137,7 @@ type CreateParallaxBackgroundResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateParallaxBackgroundResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -2281,7 +2281,7 @@ type CreateSoundEffectRequest struct {
 
 // CreateSoundEffectResponse defines a model
 type CreateSoundEffectResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID to poll
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Job status
@@ -2297,7 +2297,7 @@ type CreateSoundEffectResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateSoundEffectResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid() ||
 		v.SoundEffect.unknownEnum()
 }
@@ -2624,7 +2624,7 @@ type CreateUIAssetRequestPieces []CreateUIAssetRequestPiece
 
 // CreateUIAssetResponse defines a model
 type CreateUIAssetResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID for polling status
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// UI asset ID (available immediately; poll until ready)
@@ -2636,7 +2636,7 @@ type CreateUIAssetResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateUIAssetResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -2652,7 +2652,7 @@ type CreateUIAssetStateRequest struct {
 
 // CreateUIAssetStateResponse defines a model
 type CreateUIAssetStateResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID to poll
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Job status
@@ -2666,7 +2666,7 @@ type CreateUIAssetStateResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateUIAssetStateResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -2694,7 +2694,7 @@ type CreateVfxRequest struct {
 
 // CreateVfxResponse defines a model
 type CreateVfxResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID to poll
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Job status
@@ -2706,7 +2706,7 @@ type CreateVfxResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateVfxResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -2748,7 +2748,7 @@ type CreateVocalAnimationRequest struct {
 
 // CreateVocalAnimationResponse defines a model
 type CreateVocalAnimationResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Poll GET /v2/vocal-animation/{id}
 	BackgroundJobID uuid.UUID                  `json:"background_job_id"`
 	Status          JobStatus                  `json:"status,omitzero"`
@@ -2760,7 +2760,7 @@ type CreateVocalAnimationResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *CreateVocalAnimationResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid() ||
 		v.Engine != "" && !v.Engine.Valid()
 }
@@ -2782,7 +2782,7 @@ type CustomSkeletonReference struct {
 
 // DeleteAnimationsResponse defines a model
 type DeleteAnimationsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Whether the deletion succeeded
 	Success bool `json:"success"`
 	// Number of animation rows removed
@@ -2795,12 +2795,12 @@ type DeleteAnimationsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DeleteAnimationsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // DeleteCharacterAnimationResponse defines a model
 type DeleteCharacterAnimationResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The animation the rows belonged to
 	AnimationGroupID uuid.UUID `json:"animation_group_id"`
 	// Directions removed, one animation row each
@@ -2812,33 +2812,33 @@ type DeleteCharacterAnimationResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DeleteCharacterAnimationResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.DeletedDirections.unknownEnum()
 }
 
 // DeleteCharacterPortraitResponse defines a model
 type DeleteCharacterPortraitResponse struct {
-	Usage       *Usage    `json:"usage,omitzero"`
+	Usage       Usage     `json:"usage,omitzero"`
 	CharacterID uuid.UUID `json:"character_id"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DeleteCharacterPortraitResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Response for v2 API character deletion
 type DeleteCharacterResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Whether the deletion was successful
 	Success bool `json:"success"`
 	// ID of the deleted character
 	CharacterID uuid.UUID `json:"character_id,omitzero"`
 	// Number of storage files deleted
-	FilesDeleted *int `json:"files_deleted,omitzero"`
+	FilesDeleted int `json:"files_deleted,omitzero"`
 	// Number of animations deleted
-	AnimationsDeleted *int `json:"animations_deleted,omitzero"`
+	AnimationsDeleted int `json:"animations_deleted,omitzero"`
 	// Group (character) the deleted state belonged to
 	GroupID uuid.UUID `json:"group_id,omitzero"`
 	// Most recently updated remaining state in the group. Null when the deleted state was the last one and the group was removed too.
@@ -2850,12 +2850,12 @@ type DeleteCharacterResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DeleteCharacterResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // DeleteCharacterVocalAnimationResponse defines a model
 type DeleteCharacterVocalAnimationResponse struct {
-	Usage       *Usage    `json:"usage,omitzero"`
+	Usage       Usage     `json:"usage,omitzero"`
 	CharacterID uuid.UUID `json:"character_id"`
 	// The expression removed.
 	Mood string `json:"mood"`
@@ -2870,12 +2870,12 @@ type DeleteCharacterVocalAnimationResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DeleteCharacterVocalAnimationResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Response for object deletion
 type DeleteObjectResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Whether the deletion was successful
 	Success bool `json:"success"`
 	// ID of the deleted object
@@ -2887,19 +2887,19 @@ type DeleteObjectResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DeleteObjectResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // DeleteResponse defines a model
 type DeleteResponse struct {
-	Success *bool `json:"success,omitzero"`
+	Success bool `json:"success,omitzero"`
 	// true: it was still being made, so it was stopped (a song with its other take); charged if it had already started
 	Stopped bool `json:"stopped"`
 }
 
 // DeleteRoomResponse defines a model
 type DeleteRoomResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Whether the asset was deleted
 	Success bool `json:"success"`
 }
@@ -2907,12 +2907,12 @@ type DeleteRoomResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DeleteRoomResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // DeleteTileResponse defines a model
 type DeleteTileResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Whether the deletion succeeded
 	Success bool `json:"success"`
 	// ID of the deleted tile
@@ -2924,12 +2924,12 @@ type DeleteTileResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DeleteTileResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // DeleteTilesetResponse defines a model
 type DeleteTilesetResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Whether the deletion succeeded
 	Success bool `json:"success"`
 	// ID of the deleted tileset
@@ -2941,7 +2941,7 @@ type DeleteTilesetResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DeleteTilesetResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Detail defines a model
@@ -3088,13 +3088,13 @@ type DirectionalImages struct {
 
 // DismissObjectReviewResponse defines a model
 type DismissObjectReviewResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *DismissObjectReviewResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // EditAnimationFrameImages defines a model
@@ -3327,7 +3327,7 @@ type EnhancePixenPromptRequest struct {
 
 // EnhancedPromptResponse defines a model
 type EnhancedPromptResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Enhanced image description.
 	EnhancedPrompt string `json:"enhanced_prompt"`
 }
@@ -3335,7 +3335,7 @@ type EnhancedPromptResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *EnhancedPromptResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // EstimateCustomSkeletonRequest defines a model
@@ -3369,14 +3369,14 @@ type EstimateSkeletonRequest struct {
 
 // EstimateSkeletonResponse defines a model
 type EstimateSkeletonResponse struct {
-	Usage     *Usage          `json:"usage,omitzero"`
+	Usage     Usage           `json:"usage,omitzero"`
 	Keypoints KeypointOutputs `json:"keypoints"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *EstimateSkeletonResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // ExpandObjectRotationsRequest defines a model
@@ -3390,7 +3390,7 @@ type ExpandObjectRotationsRequest struct {
 
 // ExpandObjectRotationsResponse defines a model
 type ExpandObjectRotationsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The same object, now expanding
 	ObjectID        uuid.UUID `json:"object_id"`
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
@@ -3404,7 +3404,7 @@ type ExpandObjectRotationsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ExpandObjectRotationsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // FitCharacterEquipmentHairRequest defines a model
@@ -3628,7 +3628,7 @@ type GenerateWithStyleRequest struct {
 
 // Response model for background job status
 type GetBackgroundJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID
 	ID string `json:"id"`
 	// Current job status (processing, completed, failed)
@@ -3636,15 +3636,15 @@ type GetBackgroundJobResponse struct {
 	// ISO timestamp when job was created
 	CreatedAt string `json:"created_at"`
 	// Latest response data from the job
-	LastResponse *LastResponse `json:"last_response,omitzero"`
+	LastResponse LastResponse `json:"last_response,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *GetBackgroundJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid() ||
-		v.LastResponse != nil && v.LastResponse.unknownEnum()
+		v.LastResponse.unknownEnum()
 }
 
 // Response model for balance endpoint
@@ -3690,19 +3690,19 @@ type GetCharacterResponse struct {
 	// Generation status: 'completed', 'failed', or 'pending'. rotation_urls is null unless 'completed'.
 	Status CharacterStatus `json:"status,omitzero"`
 	// URLs for all rotation images (null unless status == 'completed')
-	RotationURLs *RotationURLs `json:"rotation_urls,omitzero"`
+	RotationURLs RotationURLs `json:"rotation_urls,omitzero"`
 	// Style settings used during generation
-	StyleSettings *StyleSettings `json:"style_settings,omitzero"`
+	StyleSettings StyleSettings `json:"style_settings,omitzero"`
 	// Text guidance scale used
-	Guidance *float64 `json:"guidance,omitzero"`
+	Guidance float64 `json:"guidance,omitzero"`
 	// AI freedom parameter used
-	AiFreedom *int `json:"ai_freedom,omitzero"`
+	AiFreedom int `json:"ai_freedom,omitzero"`
 	// User-defined tags for filtering
 	Tags []string `json:"tags,omitzero"`
 	// Shared ID grouping sibling state characters (None if not part of a group)
 	GroupID uuid.UUID `json:"group_id,omitzero"`
 	// 2D skeleton keypoints with depth. Format for rotations: {direction: [keypoints]}. Format for animations: stored in character_animations table.
-	Skeletons *GetCharacterResponseSkeletons `json:"skeletons,omitzero"`
+	Skeletons GetCharacterResponseSkeletons `json:"skeletons,omitzero"`
 	// All animations grouped by type and direction
 	Animations AnimationGroups `json:"animations,omitzero"`
 }
@@ -3713,8 +3713,8 @@ func (v *GetCharacterResponse) unknownEnum() bool {
 	return v.TemplateID != "" && !v.TemplateID.Valid() ||
 		v.View != "" && !v.View.Valid() ||
 		v.Status != "" && !v.Status.Valid() ||
-		v.StyleSettings != nil && v.StyleSettings.unknownEnum() ||
-		v.Skeletons != nil && v.Skeletons.unknownEnum() ||
+		v.StyleSettings.unknownEnum() ||
+		v.Skeletons.unknownEnum() ||
 		v.Animations.unknownEnum()
 }
 
@@ -3787,11 +3787,11 @@ type GetCharacterResponseSkeletons3dKeypoints struct {
 
 // GetGenerateFontProJobResponse defines a model
 type GetGenerateFontProJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Job status: processing, stalled, finalizing, failed, completed
 	Status  JobStatus `json:"status"`
 	JobID   uuid.UUID `json:"job_id"`
-	GlyphPx *int      `json:"glyph_px,omitzero"`
+	GlyphPx int       `json:"glyph_px,omitzero"`
 	// No-auth URL for the glyph-atlas PNG. Only present when status=completed.
 	DownloadAtlasURL string `json:"download_atlas_url,omitzero"`
 	// No-auth URL for the .ttf font file. Only present when status=completed.
@@ -3801,19 +3801,19 @@ type GetGenerateFontProJobResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *GetGenerateFontProJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
 // GetMapObjectResponse defines a model
 type GetMapObjectResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Job status: processing, failed, completed
 	Status      JobStatus  `json:"status"`
 	ObjectID    uuid.UUID  `json:"object_id"`
 	Description string     `json:"description,omitzero"`
-	Width       *int       `json:"width,omitzero"`
-	Height      *int       `json:"height,omitzero"`
+	Width       int        `json:"width,omitzero"`
+	Height      int        `json:"height,omitzero"`
 	View        CameraView `json:"view,omitzero"`
 	CreatedAt   string     `json:"created_at,omitzero"`
 	// No-auth download URL for the PNG. Only present when status=completed. Warning: map objects auto-delete after 8 hours.
@@ -3823,7 +3823,7 @@ type GetMapObjectResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *GetMapObjectResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid() ||
 		v.View != "" && !v.View.Valid()
 }
@@ -3854,7 +3854,7 @@ type GetObjectResponse struct {
 	// Candidate frame URLs when status='review' — pass indices to POST /v2/objects/{id}/select-frames
 	FrameURLs []string `json:"frame_urls,omitzero"`
 	// Style settings used during generation
-	StyleSettings *struct{} `json:"style_settings,omitzero"`
+	StyleSettings struct{} `json:"style_settings,omitzero"`
 	// User-defined tags for filtering
 	Tags []string `json:"tags,omitzero"`
 	// Object status (pending, processing, completed, review, failed; expanding / review-expansion while an 8-direction expansion runs or awaits review)
@@ -3864,9 +3864,9 @@ type GetObjectResponse struct {
 	// State group this object belongs to
 	GroupID uuid.UUID `json:"group_id,omitzero"`
 	// Progress percentage when not yet completed (None when status='completed')
-	ProgressPercent *int `json:"progress_percent,omitzero"`
+	ProgressPercent int `json:"progress_percent,omitzero"`
 	// Estimated seconds remaining when not yet completed
-	EtaSeconds *int `json:"eta_seconds,omitzero"`
+	EtaSeconds int `json:"eta_seconds,omitzero"`
 	// Animations on this object, grouped by animation_group_id
 	Animations ObjectAnimationGroups `json:"animations,omitzero"`
 }
@@ -3890,7 +3890,7 @@ type GetParallaxBackgroundResponse struct {
 	// While processing
 	Step string `json:"step,omitzero"`
 	// While processing
-	ProgressPercent *int `json:"progress_percent,omitzero"`
+	ProgressPercent int `json:"progress_percent,omitzero"`
 	// Why it failed (nothing was charged)
 	Err    string `json:"error,omitzero"`
 	Width  int    `json:"width"`
@@ -3936,13 +3936,13 @@ func (v GetParallaxBackgroundResponses) unknownEnum() bool {
 
 // GetPortraitCharacterProJobResponse defines a model
 type GetPortraitCharacterProJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Job status: processing, stalled, finalizing, failed, completed
 	Status JobStatus `json:"status"`
 	JobID  uuid.UUID `json:"job_id"`
-	Width  *int      `json:"width,omitzero"`
-	Height *int      `json:"height,omitzero"`
-	Seed   *int      `json:"seed,omitzero"`
+	Width  int       `json:"width,omitzero"`
+	Height int       `json:"height,omitzero"`
+	Seed   int       `json:"seed,omitzero"`
 	// No-auth download URL for the sprite PNG. Only present when status=completed.
 	DownloadURL string `json:"download_url,omitzero"`
 }
@@ -3950,7 +3950,7 @@ type GetPortraitCharacterProJobResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *GetPortraitCharacterProJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -3965,7 +3965,7 @@ type GetRoomResponse struct {
 	// While processing (GET /rooms/{room_id} only)
 	Stage string `json:"stage,omitzero"`
 	// While processing (GET /rooms/{room_id} only)
-	ProgressPercent *int `json:"progress_percent,omitzero"`
+	ProgressPercent int `json:"progress_percent,omitzero"`
 	// Why it failed (nothing was charged)
 	Err string `json:"error,omitzero"`
 	// The floor plan ('#' floor, '.' rock); null for rooms made before floor plans
@@ -4021,26 +4021,26 @@ func (v GetRoomResponses) unknownEnum() bool {
 
 // GetTilesProResponse defines a model
 type GetTilesProResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Download URLs for each tile (e.g. {"tile_0": "https://...", "tile_1": "https://..."})
 	StorageURLs map[string]url.URL `json:"storage_urls"`
 	// What this group is: tiles (independent variations), paths (road autotiles), tileset (corner wang terrain transition), coastline (hex edge set), building (construction kit).
 	Kind TilesProKind `json:"kind,omitzero"`
 	// Placement rules for connectable sets; null for plain tiles. rule_type edge|corner|outline, arity 4 (square/iso edges or corners) or 6 (hex edges), connectivity same|other, terrains [feature, background], and tiles keyed like storage_urls with each tile's bitmask. Mask semantics — edge/4: bit0=N bit1=E bit2=S bit3=W; edge/6: hex edges CCW from vertex 0; corner/4: NW<<3|NE<<2|SW<<1|SE. Tiles absent from the map are stamp-only (no placement semantics).
-	TileRules *TileRules `json:"tile_rules,omitzero"`
+	TileRules TileRules `json:"tile_rules,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *GetTilesProResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Kind != "" && !v.Kind.Valid() ||
-		v.TileRules != nil && v.TileRules.unknownEnum()
+		v.TileRules.unknownEnum()
 }
 
 // GetTilesetResponse defines a model
 type GetTilesetResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Generated tileset with individual tiles
 	Tileset TilesetData `json:"tileset"`
 	// Generation metadata
@@ -4052,7 +4052,7 @@ type GetTilesetResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *GetTilesetResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Tileset.unknownEnum() ||
 		v.Metadata.unknownEnum() ||
 		v.Sheet.unknownEnum()
@@ -4060,7 +4060,7 @@ func (v *GetTilesetResponse) unknownEnum() bool {
 
 // GetVfxEffectsResponse defines a model
 type GetVfxEffectsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Newest-saved first; fewer than `limit` = the last page
 	Effects VfxEffectSummaries `json:"effects"`
 }
@@ -4068,12 +4068,12 @@ type GetVfxEffectsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *GetVfxEffectsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // GetVocalAnimationJobResponse defines a model
 type GetVocalAnimationJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// processing, completed or failed
 	Status      JobStatus `json:"status"`
 	JobID       uuid.UUID `json:"job_id"`
@@ -4095,7 +4095,7 @@ type GetVocalAnimationJobResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *GetVocalAnimationJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -4212,7 +4212,7 @@ type Image struct {
 
 // ImageResponse defines a model
 type ImageResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// A base64 encoded image.
 	//
 	// Attributes:
@@ -4225,7 +4225,7 @@ type ImageResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ImageResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Pixel dimensions of an image. Which sizes a request accepts is told where it is used; the New*ImageSize constructors check them.
@@ -4251,20 +4251,20 @@ type ImageToPixelartProFlashRequest struct {
 
 // Queued conversion; source_image_id becomes usable on completion.
 type ImageToPixelartProFlashResponse struct {
-	Usage                *Usage    `json:"usage,omitzero"`
+	Usage                Usage     `json:"usage,omitzero"`
 	BackgroundJobID      uuid.UUID `json:"background_job_id"`
 	ImageID              string    `json:"image_id"`
 	SourceImageID        string    `json:"source_image_id"`
 	Status               JobStatus `json:"status"`
-	OutputCount          *int      `json:"output_count,omitzero"`
+	OutputCount          int       `json:"output_count,omitzero"`
 	EstimatedGenerations int       `json:"estimated_generations"`
-	PricingProvisional   *bool     `json:"pricing_provisional,omitzero"`
+	PricingProvisional   bool      `json:"pricing_provisional,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ImageToPixelartProFlashResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -4310,7 +4310,7 @@ type ImageToTextRequest struct {
 
 // ImageToTextResponse defines a model
 type ImageToTextResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The model's answer about the image.
 	Text string `json:"text"`
 }
@@ -4318,7 +4318,7 @@ type ImageToTextResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ImageToTextResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Images defines a model
@@ -4326,7 +4326,7 @@ type Images []Image
 
 // ImagesResponse defines a model
 type ImagesResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Initial images to start the generation from
 	Images BaseImages `json:"images"`
 }
@@ -4334,7 +4334,7 @@ type ImagesResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ImagesResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // ImproveMusicStyleRequest defines a model
@@ -4349,7 +4349,7 @@ type ImproveMusicStyleRequest struct {
 
 // ImproveMusicStyleResponse defines a model
 type ImproveMusicStyleResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The idea written out as a full style
 	Style string `json:"style"`
 }
@@ -4357,7 +4357,7 @@ type ImproveMusicStyleResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ImproveMusicStyleResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // InpaintImage defines a model
@@ -4526,7 +4526,7 @@ type IsometricTileSummary struct {
 	// Tile description
 	Description string `json:"description"`
 	// Tile size in pixels
-	Size *int `json:"size,omitzero"`
+	Size int `json:"size,omitzero"`
 	// Tile shape (thin tile, thick tile, block)
 	TileShape IsometricTileShape `json:"tile_shape,omitzero"`
 	// ISO timestamp of tile creation
@@ -4612,7 +4612,7 @@ func (v *JobImages) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // JobResponse defines a model
 type JobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID for polling status
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Job status
@@ -4622,7 +4622,7 @@ type JobResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *JobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -4744,60 +4744,60 @@ type LastResponse struct {
 	// An effect's canvas.
 	Canvas VfxEffectCanvas `json:"canvas,omitzero"`
 	// How many frames an effect has.
-	Frames *int `json:"frames,omitzero"`
+	Frames int `json:"frames,omitzero"`
 	// An effect's frames per second.
-	Fps *int `json:"fps,omitzero"`
+	Fps int `json:"fps,omitzero"`
 	// An effect loops (else plays once).
-	Loop *bool `json:"loop,omitzero"`
+	Loop bool `json:"loop,omitzero"`
 	// Where an effect's anchor is on its canvas.
-	Anchor                *LastResponseAnchor `json:"anchor,omitzero"`
-	Code                  *int                `json:"code,omitzero"`
-	Type                  string              `json:"type,omitzero"`
-	View                  CameraView          `json:"view,omitzero"`
-	Trace                 *struct{}           `json:"trace,omitzero"`
-	Detail                string              `json:"detail,omitzero"`
-	Status                JobStage            `json:"status,omitzero"`
-	Progress              *float64            `json:"progress,omitzero"`
-	LimitType             *struct{}           `json:"limit_type,omitzero"`
-	TemplateID            BodyTemplate        `json:"template_id,omitzero"`
-	CharacterID           uuid.UUID           `json:"character_id,omitzero"`
-	NDirections           *int                `json:"n_directions,omitzero"`
-	CharacterName         string              `json:"character_name,omitzero"`
-	DirectionsType        string              `json:"directions_type,omitzero"`
-	NumberOfFrames        *int                `json:"number_of_frames,omitzero"`
-	CharacterDescription  string              `json:"character_description,omitzero"`
-	GenerationStartedAt   time.Time           `json:"generation_started_at,omitzero"`
-	QueuePosition         *int                `json:"queue_position,omitzero"`
-	EstimatedWaitSeconds  *int                `json:"estimated_wait_seconds,omitzero"`
-	GenerationID          uuid.UUID           `json:"generation_id,omitzero"`
-	Seed                  *int                `json:"seed,omitzero"`
-	Usage                 LastResponseUsage   `json:"usage,omitzero"`
-	Images                JobImages           `json:"images,omitzero"`
-	ImageWidth            *int                `json:"image_width,omitzero"`
-	ImageHeight           *int                `json:"image_height,omitzero"`
-	StorageURLs           *StorageURLs        `json:"storage_urls,omitzero"`
-	BillingUsage          BillingUsage        `json:"billing_usage,omitzero"`
-	BillingCharged        *bool               `json:"billing_charged,omitzero"`
-	DirectionsCount       *int                `json:"directions_count,omitzero"`
-	QuantizedImages       DirectionalImages   `json:"quantized_images,omitzero"`
-	SavedToStorage        *bool               `json:"saved_to_storage,omitzero"`
-	UploadedDirections    []string            `json:"uploaded_directions,omitzero"`
-	OriginalImageNColors  *int                `json:"original_image_n_colors,omitzero"`
-	QuantizedImageNColors *int                `json:"quantized_image_n_colors,omitzero"`
-	Err                   string              `json:"error,omitzero"`
-	GenerationMode        string              `json:"generation_mode,omitzero"`
-	SkeletonFramesDone    *int                `json:"skeleton_frames_done,omitzero"`
-	SkeletonFramesTotal   *int                `json:"skeleton_frames_total,omitzero"`
-	Action                string              `json:"action,omitzero"`
-	Direction             Direction           `json:"direction,omitzero"`
-	FrameCount            *int                `json:"frame_count,omitzero"`
-	AnimationName         string              `json:"animation_name,omitzero"`
-	GenerationModel       string              `json:"generation_model,omitzero"`
-	AnimationGroupID      uuid.UUID           `json:"animation_group_id,omitzero"`
-	AnimationID           uuid.UUID           `json:"animation_id,omitzero"`
-	TargetPalette         *struct{}           `json:"target_palette,omitzero"`
-	MotionAdjustments     MotionAdjustments   `json:"motion_adjustments,omitzero"`
-	AnimationDescription  string              `json:"animation_description,omitzero"`
+	Anchor                LastResponseAnchor `json:"anchor,omitzero"`
+	Code                  int                `json:"code,omitzero"`
+	Type                  string             `json:"type,omitzero"`
+	View                  CameraView         `json:"view,omitzero"`
+	Trace                 *struct{}          `json:"trace,omitzero"`
+	Detail                string             `json:"detail,omitzero"`
+	Status                JobStage           `json:"status,omitzero"`
+	Progress              float64            `json:"progress,omitzero"`
+	LimitType             *struct{}          `json:"limit_type,omitzero"`
+	TemplateID            BodyTemplate       `json:"template_id,omitzero"`
+	CharacterID           uuid.UUID          `json:"character_id,omitzero"`
+	NDirections           int                `json:"n_directions,omitzero"`
+	CharacterName         string             `json:"character_name,omitzero"`
+	DirectionsType        string             `json:"directions_type,omitzero"`
+	NumberOfFrames        int                `json:"number_of_frames,omitzero"`
+	CharacterDescription  string             `json:"character_description,omitzero"`
+	GenerationStartedAt   time.Time          `json:"generation_started_at,omitzero"`
+	QueuePosition         int                `json:"queue_position,omitzero"`
+	EstimatedWaitSeconds  int                `json:"estimated_wait_seconds,omitzero"`
+	GenerationID          uuid.UUID          `json:"generation_id,omitzero"`
+	Seed                  int                `json:"seed,omitzero"`
+	Usage                 LastResponseUsage  `json:"usage,omitzero"`
+	Images                JobImages          `json:"images,omitzero"`
+	ImageWidth            int                `json:"image_width,omitzero"`
+	ImageHeight           int                `json:"image_height,omitzero"`
+	StorageURLs           StorageURLs        `json:"storage_urls,omitzero"`
+	BillingUsage          BillingUsage       `json:"billing_usage,omitzero"`
+	BillingCharged        bool               `json:"billing_charged,omitzero"`
+	DirectionsCount       int                `json:"directions_count,omitzero"`
+	QuantizedImages       DirectionalImages  `json:"quantized_images,omitzero"`
+	SavedToStorage        bool               `json:"saved_to_storage,omitzero"`
+	UploadedDirections    []string           `json:"uploaded_directions,omitzero"`
+	OriginalImageNColors  int                `json:"original_image_n_colors,omitzero"`
+	QuantizedImageNColors int                `json:"quantized_image_n_colors,omitzero"`
+	Err                   string             `json:"error,omitzero"`
+	GenerationMode        string             `json:"generation_mode,omitzero"`
+	SkeletonFramesDone    int                `json:"skeleton_frames_done,omitzero"`
+	SkeletonFramesTotal   int                `json:"skeleton_frames_total,omitzero"`
+	Action                string             `json:"action,omitzero"`
+	Direction             Direction          `json:"direction,omitzero"`
+	FrameCount            int                `json:"frame_count,omitzero"`
+	AnimationName         string             `json:"animation_name,omitzero"`
+	GenerationModel       string             `json:"generation_model,omitzero"`
+	AnimationGroupID      uuid.UUID          `json:"animation_group_id,omitzero"`
+	AnimationID           uuid.UUID          `json:"animation_id,omitzero"`
+	TargetPalette         *struct{}          `json:"target_palette,omitzero"`
+	MotionAdjustments     MotionAdjustments  `json:"motion_adjustments,omitzero"`
+	AnimationDescription  string             `json:"animation_description,omitzero"`
 	// Not every BodyTemplate takes every AnimationTemplate. Each takes these, as the API answers one it does not take:
 	//
 	// - mannequin: backflip, breathing-idle, cross-punch, crouched-walking, crouching, drinking, falling-back-death, fight-stance-idle-8-frames, fireball, flying-kick, front-flip, getting-up, high-kick, hurricane-kick, jumping-1, jumping-2, lead-jab, leg-sweep, picking-up, pull-heavy-object, pushing, roundhouse-kick, running-4-frames, running-6-frames, running-8-frames, running-jump, running-slide, sad-walk, scary-walk, surprise-uppercut, taking-punch, throw-object, two-footed-jump, walk, walk-1, walk-2, walking, walking-10, walking-2, walking-3, walking-4, walking-4-frames, walking-5, walking-6, walking-6-frames, walking-7, walking-8, walking-8-frames, walking-9
@@ -4814,7 +4814,7 @@ type LastResponse struct {
 	Description        string    `json:"description,omitzero"`
 	StyleReference     string    `json:"style_reference,omitzero"`
 	StyleSelection     *struct{} `json:"style_selection,omitzero"`
-	ActualFrameSize    *int      `json:"actual_frame_size,omitzero"`
+	ActualFrameSize    int       `json:"actual_frame_size,omitzero"`
 	StyleReferencePath string    `json:"style_reference_path,omitzero"`
 }
 
@@ -4833,9 +4833,9 @@ type LastResponseAnchor struct {
 	// What the anchor is.
 	Kind string `json:"kind,omitzero"`
 	// From the canvas's left, in pixels
-	X *float64 `json:"x,omitzero"`
+	X float64 `json:"x,omitzero"`
 	// From the canvas's top, in pixels
-	Y *float64 `json:"y,omitzero"`
+	Y float64 `json:"y,omitzero"`
 }
 
 // LastResponseUsage defines a model
@@ -4908,7 +4908,7 @@ type LipSyncRequest struct {
 
 // LipSyncResponse defines a model
 type LipSyncResponse struct {
-	Usage   *Usage `json:"usage,omitzero"`
+	Usage   Usage  `json:"usage,omitzero"`
 	Text    string `json:"text"`
 	TotalMs int    `json:"total_ms"`
 	// Spritesheet column order.
@@ -4918,20 +4918,20 @@ type LipSyncResponse struct {
 	// Spritesheet to read frames from (character form only).
 	GridURL string `json:"grid_url,omitzero"`
 	// Row of `mood` in the spritesheet (character form only).
-	Row *int `json:"row,omitzero"`
+	Row int `json:"row,omitzero"`
 	// Total rows in the spritesheet (character form only).
-	Rows *int `json:"rows,omitzero"`
+	Rows int `json:"rows,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *LipSyncResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Response for character listing
 type ListCharactersResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// List of user's characters
 	Characters CharacterSummaries `json:"characters"`
 	// Total number of characters (for pagination)
@@ -4941,13 +4941,13 @@ type ListCharactersResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ListCharactersResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Characters.unknownEnum()
 }
 
 // Response for isometric tile listing
 type ListIsometricTilesResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// List of user's isometric tiles
 	Tiles IsometricTileSummaries `json:"tiles"`
 	// Total number of isometric tiles (for pagination)
@@ -4957,7 +4957,7 @@ type ListIsometricTilesResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ListIsometricTilesResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Tiles.unknownEnum()
 }
 
@@ -4976,7 +4976,7 @@ func (v *ListMusicResponse) unknownEnum() bool {
 
 // Response for object listing
 type ListObjectsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// List of user's objects
 	Objects ObjectSummaries `json:"objects"`
 	// Total number of objects (for pagination)
@@ -4986,13 +4986,13 @@ type ListObjectsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ListObjectsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Objects.unknownEnum()
 }
 
 // ListParallaxBackgroundsResponse defines a model
 type ListParallaxBackgroundsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Newest first
 	Backgrounds GetParallaxBackgroundResponses `json:"backgrounds"`
 	Total       int                            `json:"total"`
@@ -5001,13 +5001,13 @@ type ListParallaxBackgroundsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ListParallaxBackgroundsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Backgrounds.unknownEnum()
 }
 
 // ListRoomsResponse defines a model
 type ListRoomsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Your rooms, newest first
 	Rooms GetRoomResponses `json:"rooms"`
 	Total int              `json:"total"`
@@ -5016,13 +5016,13 @@ type ListRoomsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ListRoomsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Rooms.unknownEnum()
 }
 
 // ListSidescrollerTilesetsResponse defines a model
 type ListSidescrollerTilesetsResponse struct {
-	Usage    *Usage                       `json:"usage,omitzero"`
+	Usage    Usage                        `json:"usage,omitzero"`
 	Tilesets SidescrollerTilesetSummaries `json:"tilesets"`
 	// Total number of sidescroller tilesets the user owns (unpaginated)
 	Total int `json:"total"`
@@ -5031,7 +5031,7 @@ type ListSidescrollerTilesetsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ListSidescrollerTilesetsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Tilesets.unknownEnum()
 }
 
@@ -5050,7 +5050,7 @@ func (v *ListSoundEffectsResponse) unknownEnum() bool {
 
 // ListTilesProResponse defines a model
 type ListTilesProResponse struct {
-	Usage *Usage            `json:"usage,omitzero"`
+	Usage Usage             `json:"usage,omitzero"`
 	Tiles TilesProSummaries `json:"tiles"`
 	// Total number of tiles the user owns (unpaginated)
 	Total int `json:"total"`
@@ -5059,13 +5059,13 @@ type ListTilesProResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ListTilesProResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Tiles.unknownEnum()
 }
 
 // Response for tileset listing
 type ListTilesetsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// List of user's tilesets
 	Tilesets TilesetSummaries `json:"tilesets"`
 	// Total number of tilesets (for pagination)
@@ -5075,13 +5075,13 @@ type ListTilesetsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ListTilesetsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Tilesets.unknownEnum()
 }
 
 // ListUIAssetsResponse defines a model
 type ListUIAssetsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The user's UI assets (templates), newest first
 	UIAssets UIAssetSummaries `json:"ui_assets"`
 	// Total template assets (for pagination)
@@ -5091,7 +5091,7 @@ type ListUIAssetsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ListUIAssetsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.UIAssets.unknownEnum()
 }
 
@@ -5242,7 +5242,7 @@ type ObjectAnimationDirection struct {
 	// Direction name (south, west, ..., unknown)
 	Direction Direction `json:"direction"`
 	// Frame URLs for this direction, e.g. {"frames": ["...", ...]}
-	StorageURLs *struct{} `json:"storage_urls,omitzero"`
+	StorageURLs struct{} `json:"storage_urls,omitzero"`
 	// ISO timestamp
 	CreatedAt string `json:"created_at"`
 }
@@ -5317,7 +5317,7 @@ func (v *ObjectExpansionReview) unknownEnum() bool {
 
 // ObjectJobResponse defines a model
 type ObjectJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID for tracking generation progress
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Object ID that will be created (available immediately)
@@ -5329,7 +5329,7 @@ type ObjectJobResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ObjectJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -5563,22 +5563,22 @@ type ProFlashBoundingBox struct {
 
 // Queued image identifiers; source_image_id becomes usable on completion.
 type ProFlashImageResponse struct {
-	Usage           *Usage    `json:"usage,omitzero"`
+	Usage           Usage     `json:"usage,omitzero"`
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	ImageID         string    `json:"image_id"`
 	SourceImageID   string    `json:"source_image_id"`
 	Status          JobStatus `json:"status"`
-	OutputCount     *int      `json:"output_count,omitzero"`
+	OutputCount     int       `json:"output_count,omitzero"`
 	// Width: any. Height: any.
 	ImageSize            ImageSize `json:"image_size"`
 	EstimatedGenerations int       `json:"estimated_generations"`
-	PricingProvisional   *bool     `json:"pricing_provisional,omitzero"`
+	PricingProvisional   bool      `json:"pricing_provisional,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ProFlashImageResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -5666,7 +5666,7 @@ type ReduceColorsRequestImages []BaseImage
 
 // Response for a completed quantization
 type ReduceColorsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Initial images to start the generation from
 	Images BaseImages `json:"images"`
 	// A 1px-tall strip of the resulting palette, most frequent color first. Feed it back as palette_image to lock later frames to it.
@@ -5678,7 +5678,7 @@ type ReduceColorsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *ReduceColorsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Up to 3 pictures of things to put in the scene; the description may call them 'reference image 1', 2 and 3
@@ -5855,7 +5855,7 @@ type RoomPieceObjects []RoomPieceObject
 
 // RoomQueuedResponse defines a model
 type RoomQueuedResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The room's id: poll GET /rooms/{room_id}
 	RoomID uuid.UUID `json:"room_id"`
 	Status JobStatus `json:"status,omitzero"`
@@ -5864,7 +5864,7 @@ type RoomQueuedResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *RoomQueuedResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid()
 }
 
@@ -5953,7 +5953,7 @@ type SaveToAssetRequest struct {
 
 // SaveToAssetResponse defines a model
 type SaveToAssetResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// saved: pixels replaced. added: a new gallery image. unchanged: no pixel differed, nothing written.
 	Action SaveToAssetResponseAction `json:"action"`
 	// The target as saved (`gallery:new` comes back as its new `gallery:<id>`).
@@ -5975,7 +5975,7 @@ type SaveToAssetResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *SaveToAssetResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Action != "" && !v.Action.Valid() ||
 		v.Kind != "" && !v.Kind.Valid()
 }
@@ -6029,17 +6029,17 @@ type SelectObjectFramesRequest struct {
 
 // SelectObjectFramesResponse defines a model
 type SelectObjectFramesResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// New objects made from the selected frames (empty when an expansion was kept)
 	CreatedObjectIDs []string `json:"created_object_ids"`
 	// Set when an 8-direction expansion was kept: the object's direction count, 8
-	Directions *int `json:"directions,omitzero"`
+	Directions int `json:"directions,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *SelectObjectFramesResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // SetAnimationMirrorRequest defines a model
@@ -6051,7 +6051,7 @@ type SetAnimationMirrorRequest struct {
 
 // SetAnimationMirrorResponse defines a model
 type SetAnimationMirrorResponse struct {
-	Usage            *Usage    `json:"usage,omitzero"`
+	Usage            Usage     `json:"usage,omitzero"`
 	AnimationGroupID uuid.UUID `json:"animation_group_id"`
 	SourceDirection  Direction `json:"source_direction"`
 	// The direction that was created
@@ -6062,7 +6062,7 @@ type SetAnimationMirrorResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *SetAnimationMirrorResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.SourceDirection != "" && !v.SourceDirection.Valid() ||
 		v.TargetDirection != "" && !v.TargetDirection.Valid()
 }
@@ -6087,7 +6087,7 @@ type SetCharacterPortraitRequest struct {
 
 // SetCharacterPortraitResponse defines a model
 type SetCharacterPortraitResponse struct {
-	Usage       *Usage    `json:"usage,omitzero"`
+	Usage       Usage     `json:"usage,omitzero"`
 	CharacterID uuid.UUID `json:"character_id"`
 	// Portrait edge length in pixels (always square).
 	Size int `json:"size"`
@@ -6098,7 +6098,7 @@ type SetCharacterPortraitResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *SetCharacterPortraitResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // SetObjectImportRequest defines a model
@@ -6111,7 +6111,7 @@ type SetObjectImportRequest struct {
 
 // SetObjectImportResponse defines a model
 type SetObjectImportResponse struct {
-	Usage    *Usage    `json:"usage,omitzero"`
+	Usage    Usage     `json:"usage,omitzero"`
 	ObjectID uuid.UUID `json:"object_id"`
 	GroupID  uuid.UUID `json:"group_id"`
 	Name     string    `json:"name"`
@@ -6125,7 +6125,7 @@ type SetObjectImportResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *SetObjectImportResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Your own tile images as one completed tile group (the website's Import tiles).
@@ -6151,7 +6151,7 @@ type SetTilesProImportRequestFrames []BaseImage
 
 // SetTilesProImportResponse defines a model
 type SetTilesProImportResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The new tile group's id (GET /tiles-pro/{tile_id})
 	TileID uuid.UUID `json:"tile_id"`
 	// Imports finish at once
@@ -6161,7 +6161,7 @@ type SetTilesProImportResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *SetTilesProImportResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Your own Wang spritesheet as one completed tileset (the website's Import).
@@ -6186,7 +6186,7 @@ type SetTilesetImportRequest struct {
 
 // SetTilesetImportResponse defines a model
 type SetTilesetImportResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The new tileset's id (GET /tilesets/{id})
 	TilesetID uuid.UUID `json:"tileset_id"`
 	// Imports finish at once
@@ -6196,7 +6196,7 @@ type SetTilesetImportResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *SetTilesetImportResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // SetUIAssetSplitRequest defines a model
@@ -6207,7 +6207,7 @@ type SetUIAssetSplitRequest struct {
 
 // SetUIAssetSplitResponse defines a model
 type SetUIAssetSplitResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The new elements
 	Elements UIAssetParts `json:"elements"`
 }
@@ -6215,7 +6215,7 @@ type SetUIAssetSplitResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *SetUIAssetSplitResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Elements.unknownEnum()
 }
 
@@ -6477,7 +6477,7 @@ type SplitPreview []UISplitBox
 
 // StartedMusicResponse defines a model
 type StartedMusicResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID to poll
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Job status
@@ -6493,14 +6493,14 @@ type StartedMusicResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *StartedMusicResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum() ||
+	return v.Usage.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid() ||
 		v.Songs.unknownEnum()
 }
 
 // StateResponse defines a model
 type StateResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The state's id
 	ID string `json:"id"`
 	// The group (asset) the state is in
@@ -6514,7 +6514,7 @@ type StateResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *StateResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // StorageURLs defines a model
@@ -6615,7 +6615,7 @@ type TalkingGifRequest struct {
 
 // TalkingGifResponse defines a model
 type TalkingGifResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The animated GIF, base64 encoded.
 	GifBase64 string `json:"gif_base64"`
 	Frames    int    `json:"frames"`
@@ -6633,7 +6633,7 @@ type TalkingGifResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *TalkingGifResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Colours the result must use (colors) and/or at most max_colors per image.
@@ -6790,7 +6790,7 @@ func (e TileFeature) Valid() bool {
 
 // TileJobResponse defines a model
 type TileJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID for tracking generation progress
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Tile ID that will be created (available immediately)
@@ -6802,7 +6802,7 @@ type TileJobResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *TileJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // TileMask defines a model
@@ -6847,7 +6847,7 @@ type TileRules struct {
 	// How tiles connect: by their edges, their corners or an outline.
 	RuleType TileRuleType `json:"rule_type,omitzero"`
 	// How many edges or corners a tile connects by: 4, or 6 for hex edges.
-	Arity *int `json:"arity,omitzero"`
+	Arity int `json:"arity,omitzero"`
 	// What a set bit connects to: the same terrain, or the other.
 	Connectivity TileConnectivity `json:"connectivity,omitzero"`
 	// The feature terrain, then the background.
@@ -7010,7 +7010,7 @@ func (v *TilesetData) unknownEnum() bool {
 
 // Response for background tileset generation (async-only)
 type TilesetJobResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Background job ID for tracking generation progress
 	BackgroundJobID uuid.UUID `json:"background_job_id"`
 	// Tileset ID that will be created (available immediately)
@@ -7022,7 +7022,7 @@ type TilesetJobResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *TilesetJobResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // Metadata about the tileset generation
@@ -7160,9 +7160,9 @@ type UIAssetDetail struct {
 	// ISO timestamp
 	CreatedAt string `json:"created_at"`
 	// Progress when processing (null when completed)
-	ProgressPercent *int `json:"progress_percent,omitzero"`
+	ProgressPercent int `json:"progress_percent,omitzero"`
 	// Estimated seconds remaining when processing
-	EtaSeconds *int `json:"eta_seconds,omitzero"`
+	EtaSeconds int `json:"eta_seconds,omitzero"`
 	// template (a generated panel) | element (split from a template) | state (an element's hover/pressed/... variant); null while processing
 	Kind UIAssetKind `json:"kind,omitzero"`
 	// Elements and states: the template they belong to
@@ -7432,7 +7432,7 @@ type UnzoomRequest struct {
 
 // Response for a completed unzoom
 type UnzoomResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// A base64 encoded image.
 	//
 	// Attributes:
@@ -7453,7 +7453,7 @@ type UnzoomResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *UnzoomResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // UpdateAnimationRequest defines a model
@@ -7464,7 +7464,7 @@ type UpdateAnimationRequest struct {
 
 // UpdateAnimationResponse defines a model
 type UpdateAnimationResponse struct {
-	Usage            *Usage    `json:"usage,omitzero"`
+	Usage            Usage     `json:"usage,omitzero"`
 	AnimationGroupID uuid.UUID `json:"animation_group_id"`
 	DisplayName      string    `json:"display_name"`
 	// Animation rows renamed, one each
@@ -7474,7 +7474,7 @@ type UpdateAnimationResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *UpdateAnimationResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // UpdateCharacterEquipmentItemRequest defines a model
@@ -7509,7 +7509,7 @@ type UpdateTagsRequest struct {
 
 // Response after updating tags
 type UpdateTagsResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// Updated list of tags
 	Tags []string `json:"tags"`
 }
@@ -7517,12 +7517,12 @@ type UpdateTagsResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *UpdateTagsResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // UpdateTilesetResponse defines a model
 type UpdateTilesetResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage  `json:"usage,omitzero"`
 	ID    string `json:"id"`
 	// The stored name (long names are cut at a word)
 	Name string `json:"name"`
@@ -7531,7 +7531,7 @@ type UpdateTilesetResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *UpdateTilesetResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // What to change on a finished mode='crisp' set; what is left out stays.
@@ -7577,7 +7577,7 @@ func (e UpdateTilesetShapeRequestSpacing) Valid() bool {
 
 // UpdateTilesetShapeResponse defines a model
 type UpdateTilesetShapeResponse struct {
-	Usage *Usage `json:"usage,omitzero"`
+	Usage Usage `json:"usage,omitzero"`
 	// The same tileset; its tile ids stay too
 	TilesetID uuid.UUID `json:"tileset_id"`
 	// The wall's height now, in pixels
@@ -7587,7 +7587,7 @@ type UpdateTilesetShapeResponse struct {
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
 // records.
 func (v *UpdateTilesetShapeResponse) unknownEnum() bool {
-	return v.Usage != nil && v.Usage.unknownEnum()
+	return v.Usage.unknownEnum()
 }
 
 // UpdateUIAssetRequest defines a model
@@ -7614,7 +7614,7 @@ type UploadedImage struct {
 	Width    int       `json:"width"`
 	Height   int       `json:"height"`
 	// Frames stored — >1 for an animation, which is kept intact
-	NFrames *int `json:"n_frames,omitzero"`
+	NFrames int `json:"n_frames,omitzero"`
 	// Hidden after this many days, deleted a day later
 	ExpiresInDays int `json:"expires_in_days"`
 }
@@ -7622,9 +7622,9 @@ type UploadedImage struct {
 // Usage defines a model
 type Usage struct {
 	Type UsageType `json:"type,omitzero"`
-	Usd  *float64  `json:"usd,omitzero"`
+	Usd  float64   `json:"usd,omitzero"`
 	// Number of subscription generations charged (only set when type is 'generations')
-	Generations *float64 `json:"generations,omitzero"`
+	Generations float64 `json:"generations,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -7656,8 +7656,8 @@ type ValidationError struct {
 	Loc   ValidationErrorLocItems `json:"loc"`
 	Msg   string                  `json:"msg"`
 	Type  string                  `json:"type"`
-	Input *struct{}               `json:"input,omitzero"`
-	Ctx   *struct{}               `json:"ctx,omitzero"`
+	Input struct{}                `json:"input,omitzero"`
+	Ctx   struct{}                `json:"ctx,omitzero"`
 }
 
 // ValidationErrorLocItem defines a model

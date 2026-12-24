@@ -40,11 +40,11 @@ func rotations(t *testing.T, eight bool) pixellab.RotationURLs {
 		t.Fatal(err)
 	}
 
-	if ch.RotationURLs == nil {
+	if ch.RotationURLs == (pixellab.RotationURLs{}) {
 		t.Fatal("no rotation_urls")
 	}
 
-	return *ch.RotationURLs
+	return ch.RotationURLs
 }
 
 func TestRotationURLs(t *testing.T) {
