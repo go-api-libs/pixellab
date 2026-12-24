@@ -4875,7 +4875,7 @@
           "Tilesets"
         ],
         "summary": "Create top-down tileset (async processing)",
-        "description": "Creates a complete tileset for game development with seamlessly connecting tiles.\n\nA tileset is a collection of individual tiles (16 for standard, 25 for transition_size=1.0) that can be combined\nto create larger maps and environments. This endpoint generates tiles representing two terrain levels - \"lower\"\nand \"upper\" - that connect seamlessly when placed adjacent to each other.\n\n**Understanding Lower and Upper Terrain:**\n- **Lower terrain**: The base level terrain (e.g., water, grass, lava)\n- **Upper terrain**: The elevated terrain level (e.g., beach, dirt path, rock)\n- **Transition size**: Controls the visual height difference between levels. Larger transitions (0.25-0.5)\n  create a more pronounced elevation effect, making it appear as if the upper terrain is on a higher plane\n\n**Using the tiles (Wang corner autotiling):**\nDefine your terrain on a vertex grid — one terrain value (\"lower\"/\"upper\") per vertex, so a\nmap of W×H cells has (W+1)×(H+1) vertices. Each map cell reads its 4 corner vertices\n(NW, NE, SW, SE) and you place the tile whose `pattern_4x4` (or `corners`) matches those\nvalues. Adjacent cells share vertices, so tiles connect seamlessly by construction.\n\n**transition_size=1.0 (cliff tilesets):**\n- Returns 25 tiles instead of 16, and corners take a third value: \"transition\"\n- A cliff wall occupies the map cell BELOW the terrain boundary, so a cliff spans two rows\n- The 25 tiles cover only 21 distinct corner combinations — 4 wall-continuation tiles share\n  their corners with a twin. Select tiles by `pattern_4x4`, not by `corners` alone, or those\n  twins collapse into one another\n\nFeatures:\n- Returns individual tiles with unique IDs (16 for standard, 25 for transition_size=1.0)\n- Corner-based terrain classification (NW, NE, SW, SE)\n- A 4x4 terrain pattern per tile, for matching tiles against a painted map\n- Lower and upper terrain levels for elevation variety\n- Tile sizes: 16, 24 or 32 (standard); 16/32/64 with mode='pro'; 16/24/32/64 with mode='crisp'\n- mode='crisp': simple, clean pixel art with few colours and sharp edges, every pixel on the\n  grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of\n  an exact pixel height (`wall_height`); use pro for painted, highly detailed ground. A\n  finished set also comes as 47 tiles (`GET /tilesets/{tileset_id}?layout=47`) for free, and\n  `PATCH /tilesets/{tileset_id}/shape` changes its corners, edges and wall for free\n- Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision\n- Seamless tile connections for map creation\n- Vertical transitions support with transition_size=1.0\n- Style control via outline, shading, and detail parameters\n- Reference images for style guidance\n- Color palette control\n- A style image (mode='pro' or 'crisp'): a picture of your game's art, made in its style\n\nResponse format:\n- Each tile includes: UUID, name, description, base64 image, corner data, 4x4 pattern\n- Corner data specifies \"lower\", \"upper\", or \"transition\" terrain for each corner (NW, NE, SW, SE)\n- `pattern_4x4` encodes terrain as 0=lower, 1=upper, 2=transition, 255=wildcard. `row_1`/`row_2`\n  hold the four corners; `row_0`/`row_3` hold the terrain above/below (only meaningful for\n  transition tiles). This is the field to match on when placing tiles\n- `connections` is deprecated and not populated for new top-down tilesets — use `pattern_4x4` (or `corners`) instead\n- Metadata includes terrain prompts and creation timestamp\n\nCommon use cases:\n- **Beach environments**: water/sand with wet sand transitions\n- **Forest paths**: grass/dirt with muddy transitions\n- **Dungeon floors**: stone floor/walls with cracked stone transitions\n- **Snow landscapes**: snow/rock with icy transitions\n- **Desert oases**: sand/water with muddy bank transitions\n- **Lava caves**: rock/lava with molten rock transitions\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Generate a beach/ocean tileset\nresponse = client.generate_tileset(\n    lower_description=\"deep blue ocean water with gentle waves\",\n    upper_description=\"golden sandy beach\",\n    transition_description=\"wet sand with foam\",\n    tile_size=dict(width=16, height=16),\n    transition_size=0.5,\n    view=\"high top-down\"\n)\n\n# Access individual tiles\nfor tile in response.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    print(f\"  Corners: NW={tile.corners.NW}, NE={tile.corners.NE}, SW={tile.corners.SW}, SE={tile.corners.SE}\")\n    print(f\"  Pattern: {tile.pattern_4x4.row_1} / {tile.pattern_4x4.row_2}\")\n\n    # Save individual tile images\n    import base64\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
+        "description": "Creates a complete tileset for game development with seamlessly connecting tiles.\n\nA tileset is a collection of individual tiles (16 for standard, 25 for transition_size=1.0) that can be combined\nto create larger maps and environments. This endpoint generates tiles representing two terrain levels - \"lower\"\nand \"upper\" - that connect seamlessly when placed adjacent to each other.\n\n**Understanding Lower and Upper Terrain:**\n- **Lower terrain**: The base level terrain (e.g., water, grass, lava)\n- **Upper terrain**: The elevated terrain level (e.g., beach, dirt path, rock)\n- **Transition size**: Controls the visual height difference between levels. Larger transitions (0.25-0.5)\n  create a more pronounced elevation effect, making it appear as if the upper terrain is on a higher plane\n\n**Using the tiles (Wang corner autotiling):**\nDefine your terrain on a vertex grid — one terrain value (\"lower\"/\"upper\") per vertex, so a\nmap of W×H cells has (W+1)×(H+1) vertices. Each map cell reads its 4 corner vertices\n(NW, NE, SW, SE) and you place the tile whose `pattern_4x4` (or `corners`) matches those\nvalues. Adjacent cells share vertices, so tiles connect seamlessly by construction.\n\n**transition_size=1.0 (cliff tilesets):**\n- Returns 25 tiles instead of 16, and corners take a third value: \"transition\"\n- A cliff wall occupies the map cell BELOW the terrain boundary, so a cliff spans two rows\n- The 25 tiles cover only 21 distinct corner combinations — 4 wall-continuation tiles share\n  their corners with a twin. Select tiles by `pattern_4x4`, not by `corners` alone, or those\n  twins collapse into one another\n\nFeatures:\n- Returns individual tiles with unique IDs (16 for standard, 25 for transition_size=1.0)\n- Corner-based terrain classification (NW, NE, SW, SE)\n- A 4x4 terrain pattern per tile, for matching tiles against a painted map\n- Lower and upper terrain levels for elevation variety\n- Tile sizes: 16, 24 or 32 (standard); 16/32/64 with mode='pro'; 16/24/32/64 with mode='crisp'\n- mode='crisp': simple, clean pixel art with few colours and sharp edges, every pixel on the\n  grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of\n  an exact pixel height (`wall_height`); use pro for painted, highly detailed ground. A\n  finished set also comes as 47 tiles (`GET /tilesets/{tileset_id}?layout=47`) for free, and\n  `PATCH /tilesets/{tileset_id}/shape` changes its corners, edges and wall for free.\n  `covered` fills the upper terrain with a forest, crystals, tall grass, graves or wheat\n- Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision\n- Seamless tile connections for map creation\n- Vertical transitions support with transition_size=1.0\n- Style control via outline, shading, and detail parameters\n- Reference images for style guidance\n- Color palette control\n- A style image (mode='pro' or 'crisp'): a picture of your game's art, made in its style\n\nResponse format:\n- Each tile includes: UUID, name, description, base64 image, corner data, 4x4 pattern\n- Corner data specifies \"lower\", \"upper\", or \"transition\" terrain for each corner (NW, NE, SW, SE)\n- `pattern_4x4` encodes terrain as 0=lower, 1=upper, 2=transition, 255=wildcard. `row_1`/`row_2`\n  hold the four corners; `row_0`/`row_3` hold the terrain above/below (only meaningful for\n  transition tiles). This is the field to match on when placing tiles\n- `connections` is deprecated and not populated for new top-down tilesets — use `pattern_4x4` (or `corners`) instead\n- Metadata includes terrain prompts and creation timestamp\n\nCommon use cases:\n- **Beach environments**: water/sand with wet sand transitions\n- **Forest paths**: grass/dirt with muddy transitions\n- **Dungeon floors**: stone floor/walls with cracked stone transitions\n- **Snow landscapes**: snow/rock with icy transitions\n- **Desert oases**: sand/water with muddy bank transitions\n- **Lava caves**: rock/lava with molten rock transitions\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Generate a beach/ocean tileset\nresponse = client.generate_tileset(\n    lower_description=\"deep blue ocean water with gentle waves\",\n    upper_description=\"golden sandy beach\",\n    transition_description=\"wet sand with foam\",\n    tile_size=dict(width=16, height=16),\n    transition_size=0.5,\n    view=\"high top-down\"\n)\n\n# Access individual tiles\nfor tile in response.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    print(f\"  Corners: NW={tile.corners.NW}, NE={tile.corners.NE}, SW={tile.corners.SW}, SE={tile.corners.SE}\")\n    print(f\"  Pattern: {tile.pattern_4x4.row_1} / {tile.pattern_4x4.row_2}\")\n\n    # Save individual tile images\n    import base64\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
         "operationId": "generate_tileset_create_tileset_post",
         "requestBody": {
           "content": {
@@ -5135,7 +5135,7 @@
           "Tilesets"
         ],
         "summary": "Get generated tileset by ID",
-        "description": "Retrieve a completed tileset by its UUID.\n\nThis endpoint returns the complete tileset data including all tiles with their images, corner data\nand metadata. Use this after background processing completes.\n\nThe tileset ID is returned immediately when you submit a tileset generation request.\nCheck the background job status first to ensure generation is complete.\n\nNewly generated tilesets have 16 tiles (standard) or 25 (transition_size=1.0); a Pro tall set made\nwith `extended` has 30 - 24 of the 25 (the side edge no map places is left out) plus 6 one-row\nsteps and wall feet, each matched by its own `pattern_4x4`. This endpoint also serves tilesets generated by earlier versions, which may report\nother counts at transition_size=1.0. Always read `total_tiles` / the length of `tiles` rather than\nassuming a fixed count.\n\nResponse includes:\n- All tiles with base64 PNG images\n- Corner classifications (NW, NE, SW, SE) for each tile — \"lower\", \"upper\", or, on\n  transition_size=1.0 tilesets, \"transition\"\n- `pattern_4x4` per tile (0=lower, 1=upper, 2=transition, 255=wildcard). On transition_size=1.0\n  tilesets the 25 tiles cover only 21 distinct corner combinations, so match on `pattern_4x4`\n  rather than `corners` alone — 4 wall-continuation tiles are distinguishable no other way\n- Generation metadata and parameters\n- Terrain descriptions and style settings\n- With `?layout=tileset15|wang|godot|47`, also `sheet`: the whole set as one PNG in the layout\n  the website's download offers (`tileset15` the canonical 4x4 / 4x8 sheet, `wang` the\n  5-wide Wang arrangement, `godot` Godot's 3x3 autotile sheet). An `extended` set's tileset15\n  sheet is 6 tiles wide (its steps and wall feet in 2 columns on the right) and has no\n  `wang` / `godot` arrangement (422). `47` is for mode='crisp' sets: 47 tiles in Godot's 3x3\n  \"match corners and sides\" layout (12x4), with a Godot 4 tileset file in `sheet.godot_tileset`\n\nExample usage:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Get completed tileset\ntileset = client.get_tileset(\"f47ac10b-58cc-4372-a567-0e02b2c3d479\")\n\n# Access tiles\nfor tile in tileset.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    # Save tile image\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
+        "description": "Retrieve a completed tileset by its UUID.\n\nThis endpoint returns the complete tileset data including all tiles with their images, corner data\nand metadata. Use this after background processing completes.\n\nThe tileset ID is returned immediately when you submit a tileset generation request.\nCheck the background job status first to ensure generation is complete.\n\nNewly generated tilesets have 16 tiles (standard) or 25 (transition_size=1.0). mode='crisp' sets\nwith walls have 49, each found by its four corners alone (31 with diagonal walls). A Pro tall set made\nwith `extended` has 30 - 24 of the 25 (the side edge no map places is left out) plus 6 one-row\nsteps and wall feet, each matched by its own `pattern_4x4`. This endpoint also serves tilesets generated by earlier versions, which may report\nother counts at transition_size=1.0. Always read `total_tiles` / the length of `tiles` rather than\nassuming a fixed count.\n\nResponse includes:\n- All tiles with base64 PNG images\n- Corner classifications (NW, NE, SW, SE) for each tile — \"lower\", \"upper\", or, on\n  transition_size=1.0 tilesets, \"transition\"\n- `pattern_4x4` per tile (0=lower, 1=upper, 2=transition, 255=wildcard). On transition_size=1.0\n  tilesets the 25 tiles cover only 21 distinct corner combinations, so match on `pattern_4x4`\n  rather than `corners` alone — 4 wall-continuation tiles are distinguishable no other way\n- Generation metadata and parameters\n- Terrain descriptions and style settings\n- With `?layout=tileset15|wang|godot|47`, also `sheet`: the whole set as one PNG in the layout\n  the website's download offers (`tileset15` the canonical 4x4 / 4x8 sheet, `wang` the\n  5-wide Wang arrangement, `godot` Godot's 3x3 autotile sheet). An `extended` set's tileset15\n  sheet is 6 tiles wide (its steps and wall feet in 2 columns on the right) and has no\n  `wang` / `godot` arrangement (422). `47` is for mode='crisp' sets: 47 tiles in Godot's 3x3\n  \"match corners and sides\" layout (12x4), with a Godot 4 tileset file in `sheet.godot_tileset`\n\nExample usage:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Get completed tileset\ntileset = client.get_tileset(\"f47ac10b-58cc-4372-a567-0e02b2c3d479\")\n\n# Access tiles\nfor tile in tileset.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    # Save tile image\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
         "operationId": "get_tileset_tilesets__tileset_id__get",
         "security": [
           {
@@ -5332,7 +5332,7 @@
           "Tilesets"
         ],
         "summary": "Change a crisp tileset's shape",
-        "description": "Changes the corners, edges, width or wall height of a finished mode='crisp' tileset, top-down or sidescroller. Free. Every tile keeps its id and gets a new image, so read the tileset again; hand edits to its tiles are lost.",
+        "description": "Changes the corners, edges, width or wall height of a finished mode='crisp' tileset, top-down or sidescroller, or how the things on a covered one stand. Free. Every tile keeps its id and gets a new image, so read the tileset again; hand edits to its tiles are lost.",
         "operationId": "change_tileset_shape_tilesets__tileset_id__shape_patch",
         "security": [
           {
@@ -13283,7 +13283,7 @@
             "anyOf": [
               {
                 "type": "number",
-                "maximum": 2.0,
+                "maximum": 3.0,
                 "minimum": 0.0
               },
               {
@@ -13291,7 +13291,7 @@
               }
             ],
             "title": "Roundness",
-            "description": "Corners: 0 square, 1 round, 2 cut at 45 degrees."
+            "description": "Corners: 0 square, 1 round, 2 cut at 45 degrees, 3 diagonal: steps in the ground become straight 45 degree edges and cliffs (then waves, rough edges and width change nothing)."
           },
           "raggedness": {
             "anyOf": [
@@ -13360,6 +13360,49 @@
             ],
             "title": "Wall Height",
             "description": "Top-down walls only: the height in pixels, up to the one the set was made with (whole tiles if that was over one tile). 0 takes the wall away."
+          },
+          "extended": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "const": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extended",
+            "description": "Top-down walls up to one tile high: true gives a set made without them the 49 tiles that fit every shape of ground. The set keeps them."
+          },
+          "spacing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "apart",
+                  "close",
+                  "packed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spacing",
+            "description": "Sets made with covered=true: how close its things stand."
+          },
+          "shuffle_seed": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shuffle Seed",
+            "description": "Sets made with covered=true: another number, another arrangement."
           }
         },
         "additionalProperties": false,
@@ -18661,7 +18704,7 @@
               "crisp"
             ],
             "title": "Mode",
-            "description": "Pro needs a Tier 1+ plan (not a trial). Generation pipeline. \"standard\": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. \"pro\": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly. \"crisp\": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px.",
+            "description": "Pro needs a Tier 1+ plan (not a trial). Generation pipeline. \"standard\": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. \"pro\": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly. \"crisp\": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px, and up to 25 with covered.",
             "default": "standard"
           },
           "shape_style": {
@@ -18762,7 +18805,7 @@
               }
             ],
             "title": "Lower Walkable",
-            "description": "Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. A terrain reused through lower_base_tile_id keeps its own."
+            "description": "Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Omit with lower_base_tile_id: that terrain keeps its own."
           },
           "upper_walkable": {
             "anyOf": [
@@ -18774,13 +18817,13 @@
               }
             ],
             "title": "Upper Walkable",
-            "description": "Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. A terrain reused through upper_base_tile_id keeps its own."
+            "description": "Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Omit with upper_base_tile_id: that terrain keeps its own."
           },
           "roundness": {
             "anyOf": [
               {
                 "type": "number",
-                "maximum": 2.0,
+                "maximum": 3.0,
                 "minimum": 0.0
               },
               {
@@ -18788,7 +18831,7 @@
               }
             ],
             "title": "Roundness",
-            "description": "mode='pro' or 'crisp', or shape_style. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro' or 'crisp'. Omit for the default (0.85 on pro, 0.6 with shape_style, what fits the description on crisp). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees."
+            "description": "mode='pro' or 'crisp', or shape_style. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro' or 'crisp'. 3 (crisp only) = diagonal: steps in the ground become straight 45 degree edges and cliffs. Omit for the default (0.85 on pro, 0.6 with shape_style, what fits the description on crisp). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees."
           },
           "boundary_amplitude": {
             "anyOf": [
@@ -18846,10 +18889,16 @@
             "default": false
           },
           "extended": {
-            "type": "boolean",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Extended",
-            "description": "mode='pro' with tall walls (transition_size 0.5 or 1.0) only: 6 more tiles built from the set's own after painting - one-row steps (one part of a raised area reaching one row further down than the part beside it) and wall feet (a wall's foot touching another raised area's corner). The set then has 30 tiles and its tileset15 sheet 2 more columns on the right. No extra cost.",
-            "default": false
+            "description": "Tiles for cliffs that go down in steps, at no extra cost. mode='pro' with tall walls (transition_size 0.5 or 1.0): true adds 6 tiles built from the set's own after painting - one-row steps (one part of a raised area reaching one row further down than the part beside it) and wall feet (a wall's foot touching another raised area's corner); 30 tiles, 2 more columns on the sheet's right. mode='crisp' with a wall_height up to one tile has them unless this is false: 49 tiles, one for every shape of ground, in a 4x15 sheet without a wang or godot layout. false gives 25 tiles, which leave some cliff shapes empty."
           },
           "text_guidance_scale": {
             "type": "number",
@@ -18935,6 +18984,12 @@
             "title": "Wall Height",
             "description": "mode='crisp' only (it takes this instead of transition_size): the wall's height in pixels. 0 is flat ground; up to one tile any height; or exactly 2 or 3 tiles (32 or 48 at 16 px tiles). The wall takes its look from transition_description.",
             "default": 0
+          },
+          "covered": {
+            "type": "boolean",
+            "title": "Covered",
+            "description": "mode='crisp' top-down only. true: the upper terrain is covered with things that stand on it, as upper_description says: a forest, crystals, tall grass, wheat, graves, boulders, cactus. 25 generations; 15 when they are leafy trees, palms or bushes on tiles of 24 or 32 px.",
+            "default": false
           },
           "lower_reference_image": {
             "anyOf": [
@@ -19103,7 +19158,7 @@
               "crisp"
             ],
             "title": "Mode",
-            "description": "Pro needs a Tier 1+ plan (not a trial). \"standard\" (default): the website's standard sidescroller tileset (pixen, side view), 1 generation, ~30 s. \"pro\": the richest platforms - painted texture, a cleaner cap - 15 generations for 16/32 px tiles, a few minutes. Before 2026-11 this endpoint ran an older sidescroller model (2-3 generations) for every request; that model is no longer offered. \"crisp\": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px.",
+            "description": "Pro needs a Tier 1+ plan (not a trial). \"standard\" (default): the website's standard sidescroller tileset (pixen, side view), 1 generation, ~30 s. \"pro\": the richest platforms - painted texture, a cleaner cap - 15 generations for 16/32 px tiles, a few minutes. Before 2026-11 this endpoint ran an older sidescroller model (2-3 generations) for every request; that model is no longer offered. \"crisp\": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px, and up to 25 with covered.",
             "default": "standard"
           },
           "enhance": {
@@ -19130,7 +19185,7 @@
             "anyOf": [
               {
                 "type": "number",
-                "maximum": 2.0,
+                "maximum": 3.0,
                 "minimum": 0.0
               },
               {
@@ -19138,7 +19193,7 @@
               }
             ],
             "title": "Roundness",
-            "description": "mode='crisp' only. The platforms' corners: 0 = square, 1 = round, 2 = cut at 45 degrees. Omit for corners that fit the description."
+            "description": "mode='crisp' only. The platforms' corners: 0 = square, 1 = round, 2 = cut at 45 degrees, 3 = diagonal: steps become straight 45 degree slopes. Omit for corners that fit the description."
           },
           "raggedness": {
             "anyOf": [
@@ -29997,7 +30052,7 @@
           "total_tiles": {
             "type": "integer",
             "title": "Total Tiles",
-            "description": "Total number of tiles in the tileset (16 for standard, 25 for transition_size=1.0, 30 for a Pro tall set made with extended)",
+            "description": "Total number of tiles in the tileset (16 for standard, 25 for transition_size=1.0, 30 for a Pro tall set made with extended; crisp: 16 flat, 49 with walls, 31 with diagonal ones)",
             "example": 16
           },
           "tile_size": {

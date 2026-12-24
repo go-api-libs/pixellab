@@ -652,6 +652,16 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("UIAssetKind(%v): valid, though no member", "not a member")
 	}
 
+	for _, v := range []UpdateTilesetShapeRequestSpacing{UpdateTilesetShapeRequestSpacingApart, UpdateTilesetShapeRequestSpacingClose, UpdateTilesetShapeRequestSpacingPacked} {
+		if !v.Valid() {
+			t.Errorf("UpdateTilesetShapeRequestSpacing %v: not valid", v)
+		}
+	}
+
+	if UpdateTilesetShapeRequestSpacing("not a member").Valid() {
+		t.Errorf("UpdateTilesetShapeRequestSpacing(%v): valid, though no member", "not a member")
+	}
+
 	for _, v := range []UsageType{UsageTypeUsd, UsageTypeGenerations} {
 		if !v.Valid() {
 			t.Errorf("UsageType %v: not valid", v)

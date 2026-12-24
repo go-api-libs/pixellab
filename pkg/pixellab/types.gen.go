@@ -82,6 +82,7 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 	json.MarshalToFunc(api.KnownEnum[TileType]),
 	json.MarshalToFunc(api.KnownEnum[TileView]),
 	json.MarshalToFunc(api.KnownEnum[TilesetMode]),
+	json.MarshalToFunc(api.KnownEnum[UpdateTilesetShapeRequestSpacing]),
 )))
 
 // ListCharactersParams holds the query parameters for ListCharacters.
@@ -2211,13 +2212,13 @@ type CreateSidescrollerTilesetRequest struct {
 	LowerDescription string `json:"lower_description"`
 	// Description of the decorative layer on top of the platform (e.g., 'moss and vines', 'snow cover', 'rust stains'). Needed when transition_size is above 0 (or a transition_reference_image on standard).
 	TransitionDescription string `json:"transition_description,omitzero"`
-	// Pro needs a Tier 1+ plan (not a trial). "standard" (default): the website's standard sidescroller tileset (pixen, side view), 1 generation, ~30 s. "pro": the richest platforms - painted texture, a cleaner cap - 15 generations for 16/32 px tiles, a few minutes. Before 2026-11 this endpoint ran an older sidescroller model (2-3 generations) for every request; that model is no longer offered. "crisp": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px.
+	// Pro needs a Tier 1+ plan (not a trial). "standard" (default): the website's standard sidescroller tileset (pixen, side view), 1 generation, ~30 s. "pro": the richest platforms - painted texture, a cleaner cap - 15 generations for 16/32 px tiles, a few minutes. Before 2026-11 this endpoint ran an older sidescroller model (2-3 generations) for every request; that model is no longer offered. "crisp": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px, and up to 25 with covered.
 	Mode CreateTilesetMode `json:"mode,omitzero"`
 	// mode='standard' only. AI-enhances the platform and surface descriptions and picks matching base colours before generation. The stored tileset keeps the enhanced text; your original prompts are kept in its metadata.
 	Enhance *bool `json:"enhance,omitzero"`
 	// mode='standard' only. How thick the platform body is, 0 = thin to 1 = thick; omit to adapt it to transition_size (the website's 'auto').
 	PlatformThickness *float64 `json:"platform_thickness,omitzero"`
-	// mode='crisp' only. The platforms' corners: 0 = square, 1 = round, 2 = cut at 45 degrees. Omit for corners that fit the description.
+	// mode='crisp' only. The platforms' corners: 0 = square, 1 = round, 2 = cut at 45 degrees, 3 = diagonal: steps become straight 45 degree slopes. Omit for corners that fit the description.
 	Roundness *float64 `json:"roundness,omitzero"`
 	// mode='crisp' only. How rough the platforms' edges are, 0 = clean to 1 = rough. Omit for clean edges.
 	Raggedness *float64 `json:"raggedness,omitzero"`
@@ -2428,7 +2429,7 @@ type CreateTilesetRequest struct {
 	// Width and height: 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'; any of those for mode='crisp'.
 	// Width: any, 16 by default. Height: any, 16 by default.
 	TileSize ImageSize `json:"tile_size,omitzero"`
-	// Pro needs a Tier 1+ plan (not a trial). Generation pipeline. "standard": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. "pro": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly. "crisp": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px.
+	// Pro needs a Tier 1+ plan (not a trial). Generation pipeline. "standard": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. "pro": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly. "crisp": simple, clean pixel art with few colours and sharp edges, every pixel on the grid. Best for small tiles, retro and Game Boy style games, a strict palette, and walls of an exact pixel height; not for painted, highly detailed ground (use pro). Needs a Tier 1+ plan. 16, 24, 32 or 64 px tiles; 15 generations, 25 at 64 px or for a wall over one tile high at 32 px, and up to 25 with covered.
 	Mode CreateTilesetMode `json:"mode,omitzero"`
 	// Procedural boundary geometry for mode='standard'; 'round' when omitted, as on the website. mode='standard' ONLY — passing it with mode='pro' is rejected (pro's own shape controls are raggedness, roundness, boundary_amplitude and step_slope). Set 'square' or 'round' to generate with that exact tileset layout. Supports square 16, 24 or 32px tiles.
 	ShapeStyle ShapeStyle `json:"shape_style,omitzero"`
@@ -2446,11 +2447,11 @@ type CreateTilesetRequest struct {
 	SideWallPlacement *float64 `json:"side_wall_placement,omitzero"`
 	// mode='standard'. Which wobble raggedness draws (0-99): another number gives a different boundary at the same raggedness.
 	ShapeSeed int `json:"shape_seed,omitzero"`
-	// Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. A terrain reused through lower_base_tile_id keeps its own.
+	// Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Omit with lower_base_tile_id: that terrain keeps its own.
 	LowerWalkable *bool `json:"lower_walkable,omitzero"`
-	// Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. A terrain reused through upper_base_tile_id keeps its own.
+	// Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Omit with upper_base_tile_id: that terrain keeps its own.
 	UpperWalkable *bool `json:"upper_walkable,omitzero"`
-	// mode='pro' or 'crisp', or shape_style. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro' or 'crisp'. Omit for the default (0.85 on pro, 0.6 with shape_style, what fits the description on crisp). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees.
+	// mode='pro' or 'crisp', or shape_style. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro' or 'crisp'. 3 (crisp only) = diagonal: steps in the ground become straight 45 degree edges and cliffs. Omit for the default (0.85 on pro, 0.6 with shape_style, what fits the description on crisp). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees.
 	Roundness *float64 `json:"roundness,omitzero"`
 	// Uneven boundary: mode='pro' (any transition_size), or standard with transition_size up to 0.5. How far the border between the terrains meanders instead of running straight, 0 = straight (default) to 0.3 = the most. Tiles still connect seamlessly. On a raised pro set a taller bank gets a gentler curve (half at transition_size 0.25), and tall walls (above 0.4) gentler still. mode='crisp' takes it at every height; omit it there for what fits the description.
 	BoundaryAmplitude *float64 `json:"boundary_amplitude,omitzero"`
@@ -2462,8 +2463,8 @@ type CreateTilesetRequest struct {
 	StepSlope float64 `json:"step_slope,omitzero"`
 	// mode='pro' only. The two diagonal tiles (upper terrain in opposite corners): true joins the two upper corners through the middle into one area; false (default) leaves the lower terrain running between them. On tall walls (transition_size above 0.4) the upper corner's wall turns forward to meet the lower block.
 	ConnectDiagonals bool `json:"connect_diagonals,omitzero"`
-	// mode='pro' with tall walls (transition_size 0.5 or 1.0) only: 6 more tiles built from the set's own after painting - one-row steps (one part of a raised area reaching one row further down than the part beside it) and wall feet (a wall's foot touching another raised area's corner). The set then has 30 tiles and its tileset15 sheet 2 more columns on the right. No extra cost.
-	Extended bool `json:"extended,omitzero"`
+	// Tiles for cliffs that go down in steps, at no extra cost. mode='pro' with tall walls (transition_size 0.5 or 1.0): true adds 6 tiles built from the set's own after painting - one-row steps (one part of a raised area reaching one row further down than the part beside it) and wall feet (a wall's foot touching another raised area's corner); 30 tiles, 2 more columns on the sheet's right. mode='crisp' with a wall_height up to one tile has them unless this is false: 49 tiles, one for every shape of ground, in a 4x15 sheet without a wang or godot layout. false gives 25 tiles, which leave some cliff shapes empty.
+	Extended *bool `json:"extended,omitzero"`
 	// No effect: standard runs on pixen and pro ignores it; kept so existing calls work.
 	TextGuidanceScale float64 `json:"text_guidance_scale,omitzero"`
 	// No effect: standard runs on pixen and pro ignores it; kept so existing calls work.
@@ -2488,6 +2489,8 @@ type CreateTilesetRequest struct {
 	TransitionSize float64 `json:"transition_size,omitzero"`
 	// mode='crisp' only (it takes this instead of transition_size): the wall's height in pixels. 0 is flat ground; up to one tile any height; or exactly 2 or 3 tiles (32 or 48 at 16 px tiles). The wall takes its look from transition_description.
 	WallHeight int `json:"wall_height,omitzero"`
+	// mode='crisp' top-down only. true: the upper terrain is covered with things that stand on it, as upper_description says: a forest, crystals, tall grass, wheat, graves, boulders, cactus. 25 generations; 15 when they are leafy trees, palms or bushes on tiles of 24 or 32 px.
+	Covered bool `json:"covered,omitzero"`
 	// Reference image for lower terrain style
 	LowerReferenceImage BaseImage `json:"lower_reference_image,omitzero"`
 	// Reference image for upper terrain style
@@ -6989,7 +6992,7 @@ func (v *TilesProSummary) unknownEnum() bool {
 
 // Tileset containing individual tiles
 type TilesetData struct {
-	// Total number of tiles in the tileset (16 for standard, 25 for transition_size=1.0, 30 for a Pro tall set made with extended)
+	// Total number of tiles in the tileset (16 for standard, 25 for transition_size=1.0, 30 for a Pro tall set made with extended; crisp: 16 flat, 49 with walls, 31 with diagonal ones)
 	TotalTiles int `json:"total_tiles"`
 	// Size of each individual tile in pixels
 	TileSize map[string]int `json:"tile_size"`
@@ -7533,7 +7536,7 @@ func (v *UpdateTilesetResponse) unknownEnum() bool {
 
 // What to change on a finished mode='crisp' set; what is left out stays.
 type UpdateTilesetShapeRequest struct {
-	// Corners: 0 square, 1 round, 2 cut at 45 degrees.
+	// Corners: 0 square, 1 round, 2 cut at 45 degrees, 3 diagonal: steps in the ground become straight 45 degree edges and cliffs (then waves, rough edges and width change nothing).
 	Roundness *float64 `json:"roundness,omitzero"`
 	// How rough the edges are, 0 clean to 1 rough.
 	Raggedness *float64 `json:"raggedness,omitzero"`
@@ -7545,6 +7548,31 @@ type UpdateTilesetShapeRequest struct {
 	WidthChange *int `json:"width_change,omitzero"`
 	// Top-down walls only: the height in pixels, up to the one the set was made with (whole tiles if that was over one tile). 0 takes the wall away.
 	WallHeight *int `json:"wall_height,omitzero"`
+	// Top-down walls up to one tile high: true gives a set made without them the 49 tiles that fit every shape of ground. The set keeps them.
+	Extended bool `json:"extended,omitzero"`
+	// Sets made with covered=true: how close its things stand.
+	Spacing UpdateTilesetShapeRequestSpacing `json:"spacing,omitzero"`
+	// Sets made with covered=true: another number, another arrangement.
+	ShuffleSeed *int `json:"shuffle_seed,omitzero"`
+}
+
+// Sets made with covered=true: how close its things stand.
+type UpdateTilesetShapeRequestSpacing string
+
+const (
+	UpdateTilesetShapeRequestSpacingApart  UpdateTilesetShapeRequestSpacing = "apart"
+	UpdateTilesetShapeRequestSpacingClose  UpdateTilesetShapeRequestSpacing = "close"
+	UpdateTilesetShapeRequestSpacingPacked UpdateTilesetShapeRequestSpacing = "packed"
+)
+
+// Valid indicates whether the value is a known member of the UpdateTilesetShapeRequestSpacing enum.
+func (e UpdateTilesetShapeRequestSpacing) Valid() bool {
+	switch e {
+	case UpdateTilesetShapeRequestSpacingApart, UpdateTilesetShapeRequestSpacingClose, UpdateTilesetShapeRequestSpacingPacked:
+		return true
+	default:
+		return false
+	}
 }
 
 // UpdateTilesetShapeResponse defines a model
