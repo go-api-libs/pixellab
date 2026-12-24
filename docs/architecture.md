@@ -14,8 +14,9 @@ specification in five steps:
    schema FastAPI declares beside a download's own media type, and the operations
    that are only aliases of another, let a 422's detail be a message as well as
    validation errors, give each 422 upstream declares without a body the
-   validation error FastAPI answers it with, and name every operation after its method
-   and path, and every body after its operation.
+   validation error FastAPI answers it with, describe every parameter upstream
+   leaves undescribed (`parameters.go`), and name every operation after its
+   method and path, and every body after its operation.
    Type every string the API holds to one format (`formats.go`): an ID name
    upstream types anywhere is typed everywhere, and `formats` gives what
    upstream leaves bare, so the library has a `uuid.UUID` or `url.URL`, not a
@@ -49,8 +50,9 @@ specification in five steps:
    A job's images, which
    upstream gives no schema, are named by their shape: `Image`,
    `DirectionalImages`, `Images` and `JobImages`, either of the two.
-5. **Generate**: write `api/openapi.json`, the library with `openapi-codegen`,
-   and `pkg/pixellab/image_size.go`, a checked constructor per request size:
+5. **Generate**: check the specification with `ValidateStrict`, write
+   `api/openapi.json`, the library with `openapi-codegen`, and
+   `pkg/pixellab/image_size.go`, a checked constructor per request size:
    its bounds and step, and what `sizeRules` gives of upstream's words, as
    Pixen's maximum area or the sides a tile may have.
    The library's tests replay `api/interactions.json` through the client, so a

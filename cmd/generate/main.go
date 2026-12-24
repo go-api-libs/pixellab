@@ -46,6 +46,10 @@ func run(ctx context.Context) error {
 		return err
 	}
 
+	if err := describeParameters(doc); err != nil {
+		return err
+	}
+
 	if err := nameOperations(doc); err != nil {
 		return err
 	}
@@ -123,7 +127,7 @@ func run(ctx context.Context) error {
 
 	doc.Components.SortMaps()
 
-	if err := doc.Validate(); err != nil {
+	if err := doc.ValidateStrict(); err != nil {
 		return fmt.Errorf("generated specification: %w", err)
 	}
 
