@@ -3130,9 +3130,9 @@ type EditImagePixenRequest struct {
 	Image BaseImage `json:"image"`
 	// What to change (e.g. 'give him a red cape', 'make the armor gold')
 	Description string `json:"description"`
-	// Target canvas width, a multiple of 4. Area must be at most 256x256. Defaults to the source image's width. The model re-renders at this size — it does not rescale.
+	// Target canvas width, a multiple of 4. Area must be at most 256x256 and each side at most 512. Defaults to the source image's width. The model re-renders at this size — it does not rescale.
 	Width int `json:"width,omitzero"`
-	// Target canvas height, a multiple of 4. Defaults to the source image's height.
+	// Target canvas height, a multiple of 4, at most 512. Defaults to the source image's height.
 	Height int `json:"height,omitzero"`
 	// Seed for reproducible generation
 	Seed *int `json:"seed,omitzero"`

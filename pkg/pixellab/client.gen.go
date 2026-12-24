@@ -7103,9 +7103,9 @@ func (c *Client) EditImages(ctx context.Context, body EditImagesRequest) (*JobRe
 //   - **Source image**: max **256px per side** (a hard model limit) and area at
 //     least 16x16. Crop an oversized source — do not rescale pixel art, it destroys
 //     the pixel grid.
-//   - **Target canvas**: area **16x16 to 256x256** (65,536px). This is an area, so a
-//     wide-but-short canvas like 128x512 is fine. Defaults to the source image's
-//     size. The model re-renders at the target size rather than rescaling, so the
+//   - **Target canvas**: area **16x16 to 256x256** (65,536px) and max
+//     **512px per side**, so a long canvas like 128x512 is fine but 592x108 is not.
+//     Defaults to the source image's size. The model re-renders at the target size rather than rescaling, so the
 //     source and the result may legitimately differ in size.
 //   - **Both canvases**: every side a **multiple of 4**. A 63x222 sprite is rejected
 //     with the aligned size to use (64x224) — pad it with transparent pixels, never
