@@ -107,9 +107,12 @@ type GetCharacterSpritesheetParams struct {
 
 // DeleteObjectAnimationsParams holds the query parameters for DeleteObjectAnimations.
 type DeleteObjectAnimationsParams struct {
-	AnimationType    string
+	// Animation type to delete, matched against an animation's display name or animation name.
+	AnimationType string
+	// The `animation_group_id` of the animation to delete; pass it when a name matches several.
 	AnimationGroupID uuid.UUID
-	Direction        Direction
+	// Single direction to delete (e.g. 'south'). Omit for all.
+	Direction Direction
 }
 
 // ListObjectsParams holds the query parameters for ListObjects.
@@ -142,13 +145,17 @@ type GetVfxEffectsParams struct {
 
 // ListMusicParams holds the query parameters for ListMusic.
 type ListMusicParams struct {
-	Limit  int
+	// Maximum number of results to return
+	Limit int
+	// Number of results to skip
 	Offset int
 }
 
 // ListSoundEffectsParams holds the query parameters for ListSoundEffects.
 type ListSoundEffectsParams struct {
-	Limit  int
+	// Maximum number of results to return
+	Limit int
+	// Number of results to skip
 	Offset int
 }
 
@@ -168,7 +175,9 @@ type GetTilesetParams struct {
 
 // ListSidescrollerTilesetsParams holds the query parameters for ListSidescrollerTilesets.
 type ListSidescrollerTilesetsParams struct {
-	Limit  int
+	// Maximum number of results to return
+	Limit int
+	// Number of results to skip
 	Offset int
 }
 
@@ -180,7 +189,9 @@ type GetSidescrollerTilesetParams struct {
 
 // ListTilesProParams holds the query parameters for ListTilesPro.
 type ListTilesProParams struct {
-	Limit  int
+	// Maximum number of results to return
+	Limit int
+	// Number of results to skip
 	Offset int
 }
 
@@ -194,13 +205,17 @@ type ListIsometricTilesParams struct {
 
 // ListRoomsParams holds the query parameters for ListRooms.
 type ListRoomsParams struct {
-	Limit  int
+	// Maximum number of results to return
+	Limit int
+	// Number of results to skip
 	Offset int
 }
 
 // ListParallaxBackgroundsParams holds the query parameters for ListParallaxBackgrounds.
 type ListParallaxBackgroundsParams struct {
-	Limit  int
+	// Maximum number of results to return
+	Limit int
+	// Number of results to skip
 	Offset int
 }
 
@@ -224,15 +239,21 @@ type GetObjectGifParams struct {
 
 // ListUIAssetsParams holds the query parameters for ListUIAssets.
 type ListUIAssetsParams struct {
-	Limit  int
+	// Maximum number of results to return
+	Limit int
+	// Number of results to skip
 	Offset int
 }
 
 // GetProFlashCostParams holds the query parameters for GetProFlashCost.
 type GetProFlashCostParams struct {
-	Operation   Operation
-	Width       int
-	Height      int
+	// The Pro Flash operation to estimate the cost of.
+	Operation Operation
+	// The width of the image, in pixels.
+	Width int
+	// The height of the image, in pixels.
+	Height int
+	// The number of directions of the character or object.
 	NDirections int
 }
 
