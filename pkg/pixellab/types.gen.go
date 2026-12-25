@@ -2468,9 +2468,9 @@ type CreateTilesetRequest struct {
 	SideWallPlacement *float64 `json:"side_wall_placement,omitzero"`
 	// mode='standard'. Which wobble raggedness draws (0-99): another number gives a different boundary at the same raggedness.
 	ShapeSeed int `json:"shape_seed,omitzero"`
-	// Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Omit with lower_base_tile_id: that terrain keeps its own.
+	// Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Not used with lower_base_tile_id: that terrain keeps its own.
 	LowerWalkable *bool `json:"lower_walkable,omitzero"`
-	// Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Omit with upper_base_tile_id: that terrain keeps its own.
+	// Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Not used with upper_base_tile_id: that terrain keeps its own.
 	UpperWalkable *bool `json:"upper_walkable,omitzero"`
 	// mode='pro' or 'crisp', or shape_style. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro' or 'crisp'. 3 (crisp only) = diagonal: steps in the ground become straight 45 degree edges and cliffs. Omit for the default (0.85 on pro, 0.6 with shape_style, what fits the description on crisp). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees.
 	Roundness *float64 `json:"roundness,omitzero"`
@@ -4313,9 +4313,9 @@ type ImageToPixelartRequest struct {
 	OutputSize ImageSize `json:"output_size"`
 	// How closely to follow pixel art style
 	TextGuidanceScale float64 `json:"text_guidance_scale,omitzero"`
-	// How strongly to start from the source image (img2img). 0 redraws from scratch using the source only as guidance; higher values keep more of the source. 100-300 is the useful range. Beyond that the model barely transforms the input at all — measured on the same mechanism, mean per-pixel change falls from 50 at strength 100 to 14 at 500, so a high value returns your source image rather than pixel art.
+	// How strongly to start from the source image (img2img). 0 (recommended) redraws from scratch using the source only as guidance; higher values keep more of the source, including its soft edges. At 300 results are usually softer than at 0, and far above that the model returns your source image rather than pixel art.
 	InitImageStrength int `json:"init_image_strength,omitzero"`
-	// Faithful mode. Stays true to the source image instead of re-interpreting it as pixel art. Best combined with a high init_image_strength when converting artwork you want reproduced rather than reimagined.
+	// Faithful mode. Stays closer to the source image instead of re-interpreting it as pixel art. It does not make the pixels cleaner, so leave it off unless the subject must stay close to the source. Use it with init_image_strength at about 50 to 100: at 0, colors can come out far too strong or washed out.
 	Fixer bool `json:"fixer,omitzero"`
 	// Seed for reproducible generation
 	Seed *int `json:"seed,omitzero"`
@@ -6203,6 +6203,10 @@ type SetTilesetImportRequest struct {
 	TransitionDescription string `json:"transition_description,omitzero"`
 	// Display name; cropped from the terrain descriptions when omitted.
 	Name string `json:"name,omitzero"`
+	// Top-down only: the terrain of an existing tileset this sheet's lower terrain IS (one of its base_tile_ids), so the two sets join on a map. Same tile size; the sheet's art is kept as it is.
+	LowerBaseTileID string `json:"lower_base_tile_id,omitzero"`
+	// The same for the upper terrain.
+	UpperBaseTileID string `json:"upper_base_tile_id,omitzero"`
 }
 
 // SetTilesetImportResponse defines a model

@@ -236,7 +236,7 @@
           "Image to Pixel Art"
         ],
         "summary": "Convert image to pixel art",
-        "description": "Convert regular images to pixel art style.\n\nSupported image sizes:\n- Input: Minimum 16x16, maximum 2048x2048\n- Output: Minimum 16x16, maximum 512x512\n\n**Best practices:**\n- Recommended output sizes is 1/4 of the input size\n- Keep the same aspect ratio as the input image\n\n**Staying close to the source:** by default the model reinterprets the image as\npixel art. To reproduce it faithfully instead, set `fixer=true` (faithful mode)\nand raise `init_image_strength` (0-999), which starts the diffusion from the\nsource image rather than from noise.\n\nUsing the Python client:\n```python\nimport pixellab\nfrom PIL import Image\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nsource_img = Image.open(\"photo.png\")\n\nresult = client.image_to_pixelart(\n    image=source_img,\n    image_size=dict(width=256, height=256),\n    output_size=dict(width=64, height=64),\n)\nresult.image.pil_image().save(\"pixelart.png\")\n```",
+        "description": "Convert regular images to pixel art style.\n\nSupported image sizes:\n- Input: Minimum 16x16, maximum 2048x2048\n- Output: Minimum 16x16, maximum 512x512\n\n**Best practices:**\n- For photos, renders and drawings, keep the output at or below about 256x256.\n  Larger outputs often keep soft edges and smooth shading\n- If the source is pixel art that was enlarged, set the output to its original\n  pixel size\n- Within that, 1/4 of the input size is a good starting point\n- Keep the same aspect ratio as the input image\n\n**Staying close to the source:** by default the model reinterprets the image as\npixel art, which gives the cleanest pixels but can change colors and small\ndetails. Set `fixer=true` (faithful mode) to stay closer to the source, and set\n`init_image_strength` to about 50 to 100 with it. At 0, colors can come out far\ntoo strong or washed out; above 100, the source's soft edges stay. Without\n`fixer`, leave `init_image_strength` at 0.\n\nUsing the Python client:\n```python\nimport pixellab\nfrom PIL import Image\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nsource_img = Image.open(\"photo.png\")\n\nresult = client.image_to_pixelart(\n    image=source_img,\n    image_size=dict(width=256, height=256),\n    output_size=dict(width=64, height=64),\n)\nresult.image.pil_image().save(\"pixelart.png\")\n```",
         "operationId": "ImageToPixelart",
         "requestBody": {
           "$ref": "#/components/requestBodies/ImageToPixelart"
@@ -3043,7 +3043,7 @@
           "Tilesets"
         ],
         "summary": "Import your own tileset (free)",
-        "description": "Upload a tileset sheet you made as one completed tileset, as the website's Import does. Free, nothing is generated: the sheet is cut into its 16 (or 25) Wang tiles with new base tile ids, so the tileset works in GET /tilesets/{tileset_id}, maps, chaining and the downloads like a generated one. A sheet that is not a PixelLab layout is a 422 naming the sizes it accepts.",
+        "description": "Upload a tileset sheet you made as one completed tileset, as the website's Import does. Free, nothing is generated: the sheet is cut into its 16 (or 25) Wang tiles, so the tileset works in GET /tilesets/{tileset_id}, maps, chaining and the downloads like a generated one. Its terrains are new unless lower_base_tile_id or upper_base_tile_id names one you have: sets that share a terrain need that to join on a map. A sheet that is not a PixelLab layout is a 422 naming the sizes it accepts.",
         "operationId": "SetTilesetImport",
         "requestBody": {
           "$ref": "#/components/requestBodies/SetTilesetImport"
@@ -3849,7 +3849,7 @@
           "Rooms"
         ],
         "summary": "Download a room pack",
-        "description": "A ZIP of the room as the website's Download gives it, every picture at the\nroom's own size with the rock round it transparent: `<name>.png` with its furniture (as last saved\nin the website's room editor, else as painted), `<name>-no-furniture.png` (not oblique rooms),\n`<name>-walls-up.png` where its walls can go up; once its furniture is cut out, `furniture/` with\neach piece over its shadow as its own PNG and `furniture.json` ({name, file, x, y, foot}: the\ntop-left of each image in the room's picture, listed back to front, to draw over the picture\nwithout furniture); and its building kit in `kit/` (GET /rooms/{room_id}/kit.zip). 409 while the\nroom is being made or once it failed.",
+        "description": "A ZIP of the room as the website's Download gives it, every picture at the\nroom's own size with the rock round it transparent: `<name>.png` with its furniture (as last saved\nin the website's room editor, else as painted), `<name>-no-furniture.png` (not oblique rooms),\n`<name>-walls-up.png` where its walls can go up; once its furniture is cut out, `furniture/` with\neach piece over its shadow as its own PNG and `furniture.json` ({name, file, x, y, foot, blocks}:\nthe top-left of each image in the room's picture, listed back to front, to draw over the picture\nwithout furniture; `blocks` (x0, y0, x1, y1; top-down rooms) is the floor it stands on, for collision); and its building kit in `kit/` (GET /rooms/{room_id}/kit.zip). 409 while the\nroom is being made or once it failed.",
         "operationId": "GetRoomPackZip",
         "responses": {
           "200": {
@@ -5775,7 +5775,7 @@
           "Fonts"
         ],
         "summary": "Generate pixel font (Pro)",
-        "description": "Generate a styled pixel-art font from a text description.\n\nProduces an 80-glyph atlas plus a ready-to-use TrueType (`.ttf`) font with A-Z,\na-z, digits 0-9, and common game-UI punctuation. Returns immediately with a\nbackground job ID. Poll `GET /v2/background-jobs/{job_id}`; when `status` is\n`completed`, `last_response` contains `images[0]` (the glyph atlas PNG) and\n`ttf_base64` (the font file as base64).\n\n**Price:** 15 subscription generations or at least $0.115 in credits. `glyph_px`\n8/12/16/24/32/64 is the native bitmap size per glyph.\n\n**Usage Pattern:**\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. On `completed`: decode `ttf_base64` to a `.ttf`; `images[0]` is the atlas\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_font_pro(\n    description=\"warm orange arcade font\",\n    weight=\"Bold\",\n    glyph_px=16,\n)\n```",
+        "description": "Generate a styled pixel-art font from a text description.\n\nProduces an 80-glyph atlas plus a ready-to-use TrueType (`.ttf`) font with A-Z,\na-z, digits 0-9, and common game-UI punctuation. The `.ttf` also has the accented\nletters of Latin-script European languages (é ñ å ł ş ß …), composed from the font's\nown letters. Returns immediately with a\nbackground job ID. Poll `GET /v2/background-jobs/{job_id}`; when `status` is\n`completed`, `last_response` contains `images[0]` (the glyph atlas PNG) and\n`ttf_base64` (the font file as base64).\n\n**Price:** 15 subscription generations or at least $0.115 in credits. `glyph_px`\n8/12/16/24/32/64 is the native bitmap size per glyph.\n\n**Usage Pattern:**\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. On `completed`: decode `ttf_base64` to a `.ttf`; `images[0]` is the atlas\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_font_pro(\n    description=\"warm orange arcade font\",\n    weight=\"Bold\",\n    glyph_px=16,\n)\n```",
         "operationId": "GenerateFontPro",
         "requestBody": {
           "$ref": "#/components/requestBodies/GenerateFontPro"
@@ -13122,7 +13122,7 @@
           },
           "lower_walkable": {
             "title": "Lower Walkable",
-            "description": "Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Omit with lower_base_tile_id: that terrain keeps its own.",
+            "description": "Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Not used with lower_base_tile_id: that terrain keeps its own.",
             "anyOf": [
               {
                 "type": "boolean"
@@ -13134,7 +13134,7 @@
           },
           "upper_walkable": {
             "title": "Upper Walkable",
-            "description": "Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Omit with upper_base_tile_id: that terrain keeps its own.",
+            "description": "Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from its name). Sets collision in maps and exports. Not used with upper_base_tile_id: that terrain keeps its own.",
             "anyOf": [
               {
                 "type": "boolean"
@@ -16120,7 +16120,7 @@
             "description": "Description of the image to generate",
             "type": "string",
             "minLength": 1,
-            "maxLength": 2000
+            "maxLength": 4000
           },
           "image_size": {
             "description": "Size of the output image\nWidth and height: 16 to aspect-ratio max\nWidth: 16-792 px. Height: 16-688 px.",
@@ -18379,7 +18379,7 @@
           },
           "init_image_strength": {
             "title": "Init Image Strength",
-            "description": "How strongly to start from the source image (img2img). 0 redraws from scratch using the source only as guidance; higher values keep more of the source. 100-300 is the useful range. Beyond that the model barely transforms the input at all — measured on the same mechanism, mean per-pixel change falls from 50 at strength 100 to 14 at 500, so a high value returns your source image rather than pixel art.",
+            "description": "How strongly to start from the source image (img2img). 0 (recommended) redraws from scratch using the source only as guidance; higher values keep more of the source, including its soft edges. At 300 results are usually softer than at 0, and far above that the model returns your source image rather than pixel art.",
             "type": "integer",
             "minimum": 0,
             "maximum": 999,
@@ -18387,7 +18387,7 @@
           },
           "fixer": {
             "title": "Fixer",
-            "description": "Faithful mode. Stays true to the source image instead of re-interpreting it as pixel art. Best combined with a high init_image_strength when converting artwork you want reproduced rather than reimagined.",
+            "description": "Faithful mode. Stays closer to the source image instead of re-interpreting it as pixel art. It does not make the pixels cleaner, so leave it off unless the subject must stay close to the source. Use it with init_image_strength at about 50 to 100: at 0, colors can come out far too strong or washed out.",
             "type": "boolean",
             "default": false
           },
@@ -22894,6 +22894,30 @@
               {
                 "type": "string",
                 "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lower_base_tile_id": {
+            "title": "Lower Base Tile Id",
+            "description": "Top-down only: the terrain of an existing tileset this sheet's lower terrain IS (one of its base_tile_ids), so the two sets join on a map. Same tile size; the sheet's art is kept as it is.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upper_base_tile_id": {
+            "title": "Upper Base Tile Id",
+            "description": "The same for the upper terrain.",
+            "anyOf": [
+              {
+                "type": "string"
               },
               {
                 "type": "null"

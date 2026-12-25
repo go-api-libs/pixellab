@@ -782,13 +782,19 @@ func (c *Client) CreateImageBitforge(ctx context.Context, body CreateImageBitfor
 // - Output: Minimum 16x16, maximum 512x512
 //
 // **Best practices:**
-// - Recommended output sizes is 1/4 of the input size
-// - Keep the same aspect ratio as the input image
+//   - For photos, renders and drawings, keep the output at or below about 256x256.
+//     Larger outputs often keep soft edges and smooth shading
+//   - If the source is pixel art that was enlarged, set the output to its original
+//     pixel size
+//   - Within that, 1/4 of the input size is a good starting point
+//   - Keep the same aspect ratio as the input image
 //
 // **Staying close to the source:** by default the model reinterprets the image as
-// pixel art. To reproduce it faithfully instead, set `fixer=true` (faithful mode)
-// and raise `init_image_strength` (0-999), which starts the diffusion from the
-// source image rather than from noise.
+// pixel art, which gives the cleanest pixels but can change colors and small
+// details. Set `fixer=true` (faithful mode) to stay closer to the source, and set
+// `init_image_strength` to about 50 to 100 with it. At 0, colors can come out far
+// too strong or washed out; above 100, the source's soft edges stay. Without
+// `fixer`, leave `init_image_strength` at 0.
 //
 // Using the Python client:
 // ```python
@@ -8245,7 +8251,7 @@ func (c *Client) UpdateTilesetShape(ctx context.Context, tilesetID uuid.UUID, bo
 	}
 }
 
-// Upload a tileset sheet you made as one completed tileset, as the website's Import does. Free, nothing is generated: the sheet is cut into its 16 (or 25) Wang tiles with new base tile ids, so the tileset works in GET /tilesets/{tileset_id}, maps, chaining and the downloads like a generated one. A sheet that is not a PixelLab layout is a 422 naming the sizes it accepts.
+// Upload a tileset sheet you made as one completed tileset, as the website's Import does. Free, nothing is generated: the sheet is cut into its 16 (or 25) Wang tiles, so the tileset works in GET /tilesets/{tileset_id}, maps, chaining and the downloads like a generated one. Its terrains are new unless lower_base_tile_id or upper_base_tile_id names one you have: sets that share a terrain need that to join on a map. A sheet that is not a PixelLab layout is a 422 naming the sizes it accepts.
 //
 //	POST /tilesets/import
 func (c *Client) SetTilesetImport(ctx context.Context, body SetTilesetImportRequest) (*SetTilesetImportResponse, error) {
@@ -10237,9 +10243,9 @@ func (c *Client) DeleteRoom(ctx context.Context, roomID uuid.UUID) (*DeleteRoomR
 // room's own size with the rock round it transparent: `<name>.png` with its furniture (as last saved
 // in the website's room editor, else as painted), `<name>-no-furniture.png` (not oblique rooms),
 // `<name>-walls-up.png` where its walls can go up; once its furniture is cut out, `furniture/` with
-// each piece over its shadow as its own PNG and `furniture.json` ({name, file, x, y, foot}: the
-// top-left of each image in the room's picture, listed back to front, to draw over the picture
-// without furniture); and its building kit in `kit/` (GET /rooms/{room_id}/kit.zip). 409 while the
+// each piece over its shadow as its own PNG and `furniture.json` ({name, file, x, y, foot, blocks}:
+// the top-left of each image in the room's picture, listed back to front, to draw over the picture
+// without furniture; `blocks` (x0, y0, x1, y1; top-down rooms) is the floor it stands on, for collision); and its building kit in `kit/` (GET /rooms/{room_id}/kit.zip). 409 while the
 // room is being made or once it failed.
 //
 //	GET /rooms/{room_id}/pack.zip
@@ -14053,7 +14059,9 @@ func (c *Client) LipSync(ctx context.Context, body LipSyncRequest) (*LipSyncResp
 // Generate a styled pixel-art font from a text description.
 //
 // Produces an 80-glyph atlas plus a ready-to-use TrueType (`.ttf`) font with A-Z,
-// a-z, digits 0-9, and common game-UI punctuation. Returns immediately with a
+// a-z, digits 0-9, and common game-UI punctuation. The `.ttf` also has the accented
+// letters of Latin-script European languages (é ñ å ł ş ß …), composed from the font's
+// own letters. Returns immediately with a
 // background job ID. Poll `GET /v2/background-jobs/{job_id}`; when `status` is
 // `completed`, `last_response` contains `images[0]` (the glyph atlas PNG) and
 // `ttf_base64` (the font file as base64).
