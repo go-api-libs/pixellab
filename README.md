@@ -3,6 +3,78 @@
 
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.0-blue)](./api/openapi.json) [![Go Reference](https://pkg.go.dev/badge/github.com/go-api-libs/pixellab.svg)](https://pkg.go.dev/github.com/go-api-libs/pixellab) ![Code Coverage](https://img.shields.io/badge/coverage-87%25-green) [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
+<h3 align="center">A Go client for the PixelLab API</h3>
+
+A client for version 2 of the [PixelLab](https://www.pixellab.ai/) API, which generates pixel art: images, characters with their rotations and animations, objects, tilesets, UI assets, effects, songs and sound effects.
+
+## Features
+
+- **Typed throughout**: what PixelLab documents in words, such as the values of an outline or a job's status, is an enum
+  here, an ID is a `uuid.UUID` and a link a `url.URL`.
+- **Image sizes that fit**: a constructor per request, such as `NewImageSizeForCreateImagePixflux`, checks a size before
+  it costs a generation.
+- **Rotations**: `RotationURLs` goes through the directions there are, in the order of PixelLab's own exports.
+- **Errors**: a `*pixellab.HTTPValidationError` says what the API turned down.
+- **Debug mode**: with `pixellab.WithDebugFile`, a response the client cannot decode is decoded as far as possible and
+  added to that file, masked, for the specification to learn from.
+
+## Usage
+
+To install the library, use the following command:
+
+```shell
+go get github.com/go-api-libs/pixellab/pkg/pixellab
+```
+
+The client reads your API token from `PIXEL_LAB_API_TOKEN`, or takes it with `pixellab.WithBearer`.
+
+### Example: Generate an Image
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/base64"
+	"os"
+
+	"github.com/go-api-libs/pixellab/pkg/pixellab"
+)
+
+func main() {
+	c, err := pixellab.NewClient()
+	if err != nil {
+		panic(err)
+	}
+
+	size, err := pixellab.NewImageSizeForCreateImagePixflux(64, 64)
+	if err != nil {
+		panic(err)
+	}
+
+	rsp, err := c.CreateImagePixflux(context.Background(), pixellab.CreateImagePixfluxRequest{
+		Description:  "a wizard's tower at dusk",
+		ImageSize:    size,
+		NoBackground: true,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	png, err := base64.StdEncoding.DecodeString(rsp.Image.Base64)
+	if err != nil {
+		panic(err)
+	}
+
+	if err := os.WriteFile("tower.png", png, 0o644); err != nil {
+		panic(err)
+	}
+}
+```
+
+Most other calls start a job and return its ID: ask for it with `GetBackgroundJob` until its status is
+`JobStatusCompleted` or `JobStatusFailed`.
+
 ## Additional Information
 
 - [**Go Reference**](https://pkg.go.dev/github.com/go-api-libs/pixellab): API documentation.
