@@ -5,71 +5,30 @@ import (
 	"net/url"
 )
 
-// All returns all urls in the order PixelLab's own exports list them: south
-// first, then round through east, north and west (south, south-east, east,
-// north-east, north, north-west, west, south-west).
-// 4-directional characters yield 4 entries; 8-directional characters yield 8.
+// exportOrder is the order PixelLab's own exports list the directions in: south first, then round through east, north
+// and west.
+var exportOrder = []Direction{
+	DirectionSouth, DirectionSouthEast, DirectionEast, DirectionNorthEast,
+	DirectionNorth, DirectionNorthWest, DirectionWest, DirectionSouthWest,
+}
+
+// All returns every URL there is, in the order PixelLab's own exports list them: south, south-east, east, north-east,
+// north, north-west, west, south-west. A 4-directional character has 4, an 8-directional one 8, an object of one
+// direction 1, and what is not made yet none.
 func (u RotationURLs) All() iter.Seq2[Direction, url.URL] {
 	return func(yield func(Direction, url.URL) bool) {
-		if !yield(DirectionSouth, u.South) {
-			return
-		}
-
-		if u.SouthEast != (url.URL{}) {
-			if !yield(DirectionSouthEast, u.SouthEast) {
-				return
-			}
-		}
-
-		if !yield(DirectionEast, u.East) {
-			return
-		}
-
-		if u.NorthEast != (url.URL{}) {
-			if !yield(DirectionNorthEast, u.NorthEast) {
-				return
-			}
-		}
-
-		if !yield(DirectionNorth, u.North) {
-			return
-		}
-
-		if u.NorthWest != (url.URL{}) {
-			if !yield(DirectionNorthWest, u.NorthWest) {
-				return
-			}
-		}
-
-		if !yield(DirectionWest, u.West) {
-			return
-		}
-
-		if u.SouthWest != (url.URL{}) {
-			if !yield(DirectionSouthWest, u.SouthWest) {
+		for _, d := range exportOrder {
+			if v, ok := u.Get(d); ok && !yield(d, v) {
 				return
 			}
 		}
 	}
 }
 
-// Length returns the number of rotation URLs present (4 or 8).
+// Length returns the number of rotation URLs present.
 func (u RotationURLs) Length() int {
-	n := 4
-
-	if u.NorthEast != (url.URL{}) {
-		n++
-	}
-
-	if u.SouthEast != (url.URL{}) {
-		n++
-	}
-
-	if u.SouthWest != (url.URL{}) {
-		n++
-	}
-
-	if u.NorthWest != (url.URL{}) {
+	n := 0
+	for range u.All() {
 		n++
 	}
 
@@ -87,29 +46,32 @@ func (u RotationURLs) IsEightDirectional() bool {
 // Get returns the URL for the given direction. The second return value is
 // false if dir is DirectionNone, unknown, or unset (diagonals on a 4-dir set).
 func (u RotationURLs) Get(dir Direction) (url.URL, bool) {
+	var v url.URL
+
 	switch dir {
 	case DirectionNorth:
-		return u.North, true
+		v = u.North
 	case DirectionNorthEast:
-		return u.NorthEast, u.NorthEast != (url.URL{})
+		v = u.NorthEast
 	case DirectionEast:
-		return u.East, true
+		v = u.East
 	case DirectionSouthEast:
-		return u.SouthEast, u.SouthEast != (url.URL{})
+		v = u.SouthEast
 	case DirectionSouth:
-		return u.South, true
+		v = u.South
 	case DirectionSouthWest:
-		return u.SouthWest, u.SouthWest != (url.URL{})
+		v = u.SouthWest
 	case DirectionWest:
-		return u.West, true
+		v = u.West
 	case DirectionNorthWest:
-		return u.NorthWest, u.NorthWest != (url.URL{})
-	default:
-		return url.URL{}, false
+		v = u.NorthWest
+	default: // none, or one PixelLab does not have
 	}
+
+	return v, v != (url.URL{})
 }
 
-// Keys returns just the directions in clockwise order.
+// Keys returns just the directions, in the order of All.
 func (u RotationURLs) Keys() iter.Seq[Direction] {
 	return func(yield func(Direction) bool) {
 		for d := range u.All() {
@@ -120,7 +82,7 @@ func (u RotationURLs) Keys() iter.Seq[Direction] {
 	}
 }
 
-// Values returns just the URLs in clockwise order.
+// Values returns just the URLs, in the order of All.
 func (u RotationURLs) Values() iter.Seq[url.URL] {
 	return func(yield func(url.URL) bool) {
 		for _, v := range u.All() {

@@ -3875,7 +3875,7 @@ type GetObjectResponse struct {
 	// Candidate frame URLs when status='review' — pass indices to POST /v2/objects/{id}/select-frames
 	FrameURLs []string `json:"frame_urls,omitzero"`
 	// Style settings used during generation
-	StyleSettings struct{} `json:"style_settings,omitzero"`
+	StyleSettings StyleSettings `json:"style_settings,omitzero"`
 	// User-defined tags for filtering
 	Tags []string `json:"tags,omitzero"`
 	// Object status (pending, processing, completed, review, failed; expanding / review-expansion while an 8-direction expansion runs or awaits review)
@@ -3896,6 +3896,7 @@ type GetObjectResponse struct {
 // records.
 func (v *GetObjectResponse) unknownEnum() bool {
 	return v.View != "" && !v.View.Valid() ||
+		v.StyleSettings.unknownEnum() ||
 		v.Status != "" && !v.Status.Valid() ||
 		v.ExpansionReview.unknownEnum() ||
 		v.Animations.unknownEnum()
@@ -4564,6 +4565,103 @@ func (v *IsometricTileSummary) unknownEnum() bool {
 	return v.TileShape != "" && !v.TileShape.Valid() ||
 		v.Status != "" && !v.Status.Valid()
 }
+
+// Any JSON value.
+// JSONValue is an untagged anyOf union: at least one field is set after unmarshaling.
+type JSONValue struct {
+	String         string
+	Float64        *float64
+	Bool           *bool
+	MapOfJSONValue map[string]JSONValue
+	JSONValues     JSONValues
+}
+
+// UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Null sets no alternative.
+func (v *JSONValue) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	*v = JSONValue{}
+
+	if dec.PeekKind() == 'n' {
+		_, err := dec.ReadToken()
+		return err
+	}
+
+	opts := jsonOptsOf(dec)
+
+	raw, err := dec.ReadValue()
+	if err != nil {
+		return err
+	}
+
+	var matched int
+
+	{
+		var vv string
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.String = vv
+			matched++
+		}
+	}
+
+	{
+		var vv float64
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.Float64 = &vv
+			matched++
+		}
+	}
+
+	{
+		var vv bool
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.Bool = &vv
+			matched++
+		}
+	}
+
+	{
+		var vv map[string]JSONValue
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.MapOfJSONValue = vv
+			matched++
+		}
+	}
+
+	{
+		var vv JSONValues
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.JSONValues = vv
+			matched++
+		}
+	}
+
+	if matched == 0 {
+		return &json.SemanticError{Err: errors.New("matches none of its alternatives")}
+	}
+
+	return nil
+}
+
+// MarshalJSONTo implements [json.MarshalerTo]. It emits the first non-nil variant, or null
+// where none is set.
+func (v *JSONValue) MarshalJSONTo(enc *jsontext.Encoder) error {
+	switch {
+	case v.String != "":
+		return json.MarshalEncode(enc, v.String, jsonOptsTo(enc))
+	case v.Float64 != nil:
+		return json.MarshalEncode(enc, v.Float64, jsonOptsTo(enc))
+	case v.Bool != nil:
+		return json.MarshalEncode(enc, v.Bool, jsonOptsTo(enc))
+	case v.MapOfJSONValue != nil:
+		return json.MarshalEncode(enc, v.MapOfJSONValue, jsonOptsTo(enc))
+	case v.JSONValues != nil:
+		return json.MarshalEncode(enc, v.JSONValues, jsonOptsTo(enc))
+	}
+
+	return enc.WriteToken(jsontext.Null)
+}
+
+// JSONValues defines a model
+type JSONValues []JSONValue
 
 // JobImages defines a model
 // JobImages is an untagged oneOf union: exactly one field is set after unmarshaling.
@@ -5265,7 +5363,7 @@ type ObjectAnimationDirection struct {
 	// Direction name (south, west, ..., unknown)
 	Direction Direction `json:"direction"`
 	// Frame URLs for this direction, e.g. {"frames": ["...", ...]}
-	StorageURLs struct{} `json:"storage_urls,omitzero"`
+	StorageURLs ObjectAnimationDirectionStorageURLs `json:"storage_urls,omitzero"`
 	// ISO timestamp
 	CreatedAt string `json:"created_at"`
 }
@@ -5274,6 +5372,11 @@ type ObjectAnimationDirection struct {
 // records.
 func (v *ObjectAnimationDirection) unknownEnum() bool {
 	return v.Direction != "" && !v.Direction.Valid()
+}
+
+// Frame URLs for this direction, e.g. {"frames": ["...", ...]}
+type ObjectAnimationDirectionStorageURLs struct {
+	Frames []url.URL `json:"frames,omitzero"`
 }
 
 // One entry per distinct direction (deduped by MAX(created_at))
@@ -6298,13 +6401,13 @@ func (v SidescrollerTilesetSummaries) unknownEnum() bool {
 
 // SidescrollerTilesetSummary defines a model
 type SidescrollerTilesetSummary struct {
-	ID                    uuid.UUID   `json:"id"`
-	Name                  string      `json:"name"`
-	LowerDescription      string      `json:"lower_description"`
-	TransitionDescription string      `json:"transition_description"`
-	TileSize              struct{}    `json:"tile_size"`
-	CreatedAt             string      `json:"created_at"`
-	Status                AssetStatus `json:"status"`
+	ID                    uuid.UUID      `json:"id"`
+	Name                  string         `json:"name"`
+	LowerDescription      string         `json:"lower_description"`
+	TransitionDescription string         `json:"transition_description"`
+	TileSize              map[string]int `json:"tile_size"`
+	CreatedAt             string         `json:"created_at"`
+	Status                AssetStatus    `json:"status"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -7682,11 +7785,12 @@ func (e UsageType) Valid() bool {
 
 // ValidationError defines a model
 type ValidationError struct {
-	Loc   ValidationErrorLocItems `json:"loc"`
-	Msg   string                  `json:"msg"`
-	Type  string                  `json:"type"`
-	Input struct{}                `json:"input,omitzero"`
-	Ctx   struct{}                `json:"ctx,omitzero"`
+	Loc  ValidationErrorLocItems `json:"loc"`
+	Msg  string                  `json:"msg"`
+	Type string                  `json:"type"`
+	Ctx  map[string]JSONValue    `json:"ctx,omitzero"`
+	// Any JSON value.
+	Input JSONValue `json:"input,omitzero"`
 }
 
 // ValidationErrorLocItem defines a model

@@ -42,6 +42,10 @@ func transform(doc *openapi.Document) error {
 		return err
 	}
 
+	if err := openValidationErrors(doc); err != nil {
+		return err
+	}
+
 	return validationBodies(doc)
 }
 
@@ -125,6 +129,38 @@ func detailEitherWay(doc *openapi.Document) error {
 	})
 
 	return nil
+}
+
+// openValidationErrors lets a validation error hold what FastAPI puts into it: the input it turns down, which may be
+// anything a caller sent, and the context, as {"le": 256}, of values as free. Codegen makes an empty struct of what a
+// schema leaves open, which reads neither, and so not the error.
+func openValidationErrors(doc *openapi.Document) error {
+	s := doc.Components.Schemas["ValidationError"]
+	if s == nil || !isUntyped(s.Properties["input"]) || !isUntyped(s.Properties["ctx"]) {
+		return errors.New("ValidationError has no input and ctx of any value any more")
+	}
+
+	value := func() *openapi.Schema { return edit.SchemaRef(doc, "JSONValue") }
+
+	doc.Components.Schemas.Set("JSONValue", &openapi.Schema{Title: "JSONValue", Description: "Any JSON value."})
+	doc.Components.Schemas["JSONValue"].AnyOf = openapi.SchemaList{
+		{Type: openapi.TypeString},
+		{Type: openapi.TypeNumber},
+		{Type: openapi.TypeBoolean},
+		{Type: openapi.TypeObject, AdditionalProperties: &openapi.AdditionalProperties{Schema: value()}},
+		{Type: openapi.TypeArray, Items: value()},
+	}
+
+	s.Properties.Set("input", value())
+	s.Properties["ctx"].AdditionalProperties = &openapi.AdditionalProperties{Schema: value()}
+
+	return nil
+}
+
+// isUntyped reports whether s says nothing of its value, or no more than that it is an object.
+func isUntyped(s *openapi.Schema) bool {
+	return s != nil && s.Ref == nil && (s.Type == "" || s.Type == openapi.TypeObject) && len(s.Properties) == 0 &&
+		s.AdditionalProperties == nil && len(s.AnyOf) == 0
 }
 
 // dropEmptyJSON removes the JSON of no schema FastAPI declares beside a response's own media type, as a ZIP download's,

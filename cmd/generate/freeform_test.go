@@ -23,6 +23,15 @@ func TestTypeFreeForms(t *testing.T) {
 				}},
 				"BackgroundJobResponse": {"type": "object", "properties": {
 					"last_response": {"anyOf": [{"type": "object", "additionalProperties": true}, {"type": "null"}]}
+				}},
+				"ObjectDetail": {"type": "object", "properties": {
+					"style_settings": {"anyOf": [{"type": "object", "additionalProperties": true}, {"type": "null"}]}
+				}},
+				"ObjectAnimationDirection": {"type": "object", "properties": {
+					"storage_urls": {"type": "object", "additionalProperties": true}
+				}},
+				"SidescrollerTilesetSummary": {"type": "object", "properties": {
+					"tile_size": {"type": "object", "additionalProperties": true}
 				}}
 			}}
 		}`), &doc); err != nil {
@@ -67,6 +76,15 @@ func TestTypeFreeForms(t *testing.T) {
 	if result.Properties["canvas"] == nil || result.Properties["anchor"] == nil || result.AdditionalProperties == nil ||
 		!result.AdditionalProperties.Allowed {
 		t.Errorf("a job's result is %+v, want an effect's members and whatever else a job answers", result)
+	}
+
+	if style := nonNull(doc.Components.Schemas["ObjectDetail"].Properties["style_settings"]); style.Properties["outline"] == nil {
+		t.Errorf("an object's style settings are %+v, want its outline and the rest", style)
+	}
+
+	if size := doc.Components.Schemas["SidescrollerTilesetSummary"].Properties["tile_size"].AdditionalProperties.Schema; size == nil ||
+		size.Type != openapi.TypeInteger {
+		t.Errorf("a tile size holds %+v, want integers", size)
 	}
 
 	if err := typeFreeForms(load(`{"type": "object", "additionalProperties": {"type": "string"}}`)); err == nil {

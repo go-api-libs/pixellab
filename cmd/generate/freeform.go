@@ -51,6 +51,29 @@ var freeForms = map[string]func() *openapi.Schema{
 
 		return s
 	},
+	// {"detail": "medium detail", "outline": "single color black outline", "shading": "basic shading"} of upstream's
+	// example, and the generation_mode a character's, which are the same, are recorded with besides
+	"ObjectDetail.style_settings": func() *openapi.Schema {
+		s := &openapi.Schema{Type: openapi.TypeObject, AdditionalProperties: &openapi.AdditionalProperties{Allowed: true}}
+		for _, prop := range []string{"detail", "outline", "shading", "generation_mode"} {
+			s.Properties.Set(prop, &openapi.Schema{Type: openapi.TypeString})
+		}
+
+		return s
+	},
+	// "Frame URLs for this direction, e.g. {"frames": ["...", ...]}"
+	"ObjectAnimationDirection.storage_urls": func() *openapi.Schema {
+		s := &openapi.Schema{Type: openapi.TypeObject, AdditionalProperties: &openapi.AdditionalProperties{Allowed: true}}
+		s.Properties.Set("frames", &openapi.Schema{
+			Type: openapi.TypeArray, Items: &openapi.Schema{Type: openapi.TypeString, Format: openapi.FormatURI},
+		})
+
+		return s
+	},
+	// a width and a height, as upstream declares the tile_size of a TilesetSummary, which is listed the same way
+	"SidescrollerTilesetSummary.tile_size": func() *openapi.Schema {
+		return mapOf(&openapi.Schema{Type: openapi.TypeInteger})
+	},
 	// What POST /vfx documents of its job's result: "`files`: download links (no auth needed): `<name>.gif`, the
 	// spritesheet `<name>.png` + `<name>.json`", "`effect_id`, `name`, `edit_url`, `message` (what the artist made)",
 	// "`canvas` {w, h}, `frames`, `fps`, `loop`, `anchor` {kind, x, y}, `parts`" and "`conversation`". The links are

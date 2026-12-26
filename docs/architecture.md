@@ -14,7 +14,8 @@ specification in five steps:
    schema FastAPI declares beside a download's own media type, and the operations
    that are only aliases of another, let a 422's detail be a message as well as
    validation errors, give each 422 upstream declares without a body the
-   validation error FastAPI answers it with, describe every parameter upstream
+   validation error FastAPI answers it with, let a validation error repeat the
+   input it turns down, which may be any `JSONValue`, describe every parameter upstream
    leaves undescribed (`parameters.go`), and name every operation after its
    method and path, and every body after its operation.
    Type every string the API holds to one format (`formats.go`): an ID name

@@ -728,6 +728,26 @@ func TestUnions_RoundTrip(t *testing.T) {
 		apitest.RoundTrip(t, HTTPValidationErrorDetail{ValidationErrors: v}, func(u HTTPValidationErrorDetail) bool { return u.ValidationErrors != nil }, jsonOpts)
 	})
 
+	t.Run("JSONValue/String", func(t *testing.T) {
+		v := "sample"
+		apitest.RoundTrip(t, JSONValue{String: v}, func(u JSONValue) bool { return u.String != "" }, jsonOpts)
+	})
+
+	t.Run("JSONValue/Float64", func(t *testing.T) {
+		v := 1.5
+		apitest.RoundTrip(t, JSONValue{Float64: &v}, func(u JSONValue) bool { return u.Float64 != nil }, jsonOpts)
+	})
+
+	t.Run("JSONValue/Bool", func(t *testing.T) {
+		v := true
+		apitest.RoundTrip(t, JSONValue{Bool: &v}, func(u JSONValue) bool { return u.Bool != nil }, jsonOpts)
+	})
+
+	t.Run("JSONValue/JSONValues", func(t *testing.T) {
+		v := JSONValues{JSONValue{String: "sample"}}
+		apitest.RoundTrip(t, JSONValue{JSONValues: v}, func(u JSONValue) bool { return u.JSONValues != nil }, jsonOpts)
+	})
+
 	t.Run("JobImages/DirectionalImages", func(t *testing.T) {
 		v := DirectionalImages{}
 		apitest.RoundTrip(t, JobImages{DirectionalImages: &v}, func(u JobImages) bool { return u.DirectionalImages != nil }, jsonOpts)
@@ -756,6 +776,7 @@ func TestUnions_Null(t *testing.T) {
 	apitest.Null[CreateMapObjectRequestInpainting](t, jsonOpts)
 	apitest.Null[CreateUIAssetRequestPiece](t, jsonOpts)
 	apitest.Null[HTTPValidationErrorDetail](t, jsonOpts)
+	apitest.Null[JSONValue](t, jsonOpts)
 	apitest.Null[JobImages](t, jsonOpts)
 	apitest.Null[ValidationErrorLocItem](t, jsonOpts)
 }

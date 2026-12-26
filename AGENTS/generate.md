@@ -1,10 +1,13 @@
 # When upstream outgrows cmd/generate
 
 `cmd/generate` names, types and merges what PixelLab's specification holds by
-rules, with eight tables for what no rule can know. When upstream changes in a
+rules, with ten tables for what no rule can know. When upstream changes in a
 way a rule no longer fits, `go generate` fails and names the one to update:
 
 - `operationNames` in `names.go`: an operation's name, by method and path.
+- `typeNames` in `names.go`: a schema whose own name says too little of it.
+- `sizeRules` in `imagesize.go`: what upstream says of a request's image size
+  in words alone, as a maximum area.
 - `bodyNames` in `bodies.go`: a body several operations share.
 - `enumFamilies` in `consolidate.go`: the properties whose enums are merged.
 - `declaredEnums` in `enums.go`: a string upstream holds to values it does not

@@ -17271,8 +17271,7 @@
             "description": "Style settings used during generation",
             "anyOf": [
               {
-                "type": "object",
-                "additionalProperties": true
+                "$ref": "#/components/schemas/StyleSettings"
               },
               {
                 "type": "null"
@@ -19184,6 +19183,36 @@
           "status"
         ]
       },
+      "JSONValue": {
+        "title": "JSONValue",
+        "description": "Any JSON value.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JSONValue"
+            }
+          },
+          {
+            "$ref": "#/components/schemas/JSONValues"
+          }
+        ]
+      },
+      "JSONValues": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/JSONValue"
+        }
+      },
       "JobImages": {
         "oneOf": [
           {
@@ -20584,10 +20613,7 @@
             "$ref": "#/components/schemas/Direction"
           },
           "storage_urls": {
-            "title": "Storage Urls",
-            "description": "Frame URLs for this direction, e.g. {\"frames\": [\"...\", ...]}",
-            "type": "object",
-            "additionalProperties": true
+            "$ref": "#/components/schemas/ObjectAnimationDirectionStorageURLs"
           },
           "created_at": {
             "title": "Created At",
@@ -20599,6 +20625,21 @@
           "direction",
           "created_at"
         ]
+      },
+      "ObjectAnimationDirectionStorageURLs": {
+        "title": "Storage Urls",
+        "description": "Frame URLs for this direction, e.g. {\"frames\": [\"...\", ...]}",
+        "type": "object",
+        "properties": {
+          "frames": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "additionalProperties": true
       },
       "ObjectAnimationDirections": {
         "title": "Directions",
@@ -23109,7 +23150,9 @@
           "tile_size": {
             "title": "Tile Size",
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": {
+              "type": "integer"
+            }
           },
           "created_at": {
             "title": "Created At",
@@ -26401,12 +26444,15 @@
             "title": "Error Type",
             "type": "string"
           },
-          "input": {
-            "title": "Input"
-          },
           "ctx": {
             "title": "Context",
-            "type": "object"
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JSONValue"
+            }
+          },
+          "input": {
+            "$ref": "#/components/schemas/JSONValue"
           }
         },
         "required": [
