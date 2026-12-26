@@ -10094,7 +10094,7 @@ func (c *Client) ListRooms(ctx context.Context, params *ListRoomsParams) (*ListR
 }
 
 // A room: its stage while it is made, then its picture, floor plan and doors
-// (a top-down room's join anchors and walkable rects too), and its pieces once cut out.
+// (with join anchors and walkable rects), and its pieces once cut out.
 //
 //	GET /rooms/{room_id}
 func (c *Client) GetRoom(ctx context.Context, roomID uuid.UUID) (*GetRoomResponse, error) {
@@ -11264,7 +11264,7 @@ func (c *Client) GetCharacterEquipment(ctx context.Context, characterID uuid.UUI
 	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
 		// Invalid API token
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -11336,7 +11336,7 @@ func (c *Client) CreateCharacterEquipmentItem(ctx context.Context, characterID u
 		// Insufficient balance
 		// Equipment generation needs a tier 1+ subscription
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
@@ -11407,7 +11407,7 @@ func (c *Client) SetCharacterEquipmentItemWear(ctx context.Context, characterID 
 	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
 		// Invalid API token
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -11473,7 +11473,7 @@ func (c *Client) DeleteCharacterEquipmentItem(ctx context.Context, characterID u
 	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
 		// Invalid API token
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -11543,7 +11543,7 @@ func (c *Client) UpdateCharacterEquipmentItem(ctx context.Context, characterID u
 	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
 		// Invalid API token
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -11613,7 +11613,7 @@ func (c *Client) SetCharacterEquipmentItemRecolour(ctx context.Context, characte
 	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
 		// Invalid API token
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
@@ -11685,7 +11685,7 @@ func (c *Client) FitCharacterEquipmentHair(ctx context.Context, characterID uuid
 		// Insufficient balance
 		// Equipment generation needs a tier 1+ subscription
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
@@ -11758,7 +11758,7 @@ func (c *Client) CharacterEquipmentAnimation(ctx context.Context, characterID uu
 		// Insufficient balance
 		// Equipment generation needs a tier 1+ subscription
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
@@ -11831,7 +11831,7 @@ func (c *Client) TakeCharacterEquipmentApart(ctx context.Context, characterID uu
 		// Insufficient balance
 		// Equipment generation needs a tier 1+ subscription
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
@@ -11900,7 +11900,7 @@ func (c *Client) GetCharacterEquipmentExport(ctx context.Context, characterID uu
 	case http.StatusUnauthorized, http.StatusNotFound, http.StatusConflict, http.StatusLocked:
 		// Invalid API token
 		// Character, item or animation not found
-		// The equipment isn't in a state for this (still being made...)
+		// The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment
 		// The character is still generating
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:

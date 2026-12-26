@@ -1935,7 +1935,7 @@ type CreateMusicRequest struct {
 	Bpm int `json:"bpm,omitzero"`
 	// With vocals: the voice, added to the style, e.g. 'warm female voice', 'deep male voice', 'male and female duet'.
 	Voice string `json:"voice,omitzero"`
-	// Sounds to keep out, short phrases: 'fade out, electric guitar'. An instrumental keeps out 'vocals, singing' on its own.
+	// Sounds to keep out, short phrases: 'fade out, electric guitar'. An instrumental keeps out 'vocals, singing' on its own. With `restyle_song_id` at most 200 characters, those two words included.
 	Exclude string `json:"exclude,omitzero"`
 	// How closely to follow the style, 0-1. Default: 0.5.
 	StyleWeight *float64 `json:"style_weight,omitzero"`
@@ -2442,9 +2442,9 @@ type CreateTilesetRequest struct {
 	UpperDescription string `json:"upper_description"`
 	// Optional description of transition area between lower and upper
 	TransitionDescription string `json:"transition_description,omitzero"`
-	// Optional ID to identify the lower base tile in metadata
+	// The terrain of an existing tileset that this lower one continues: its id from that set's base_tile_ids. The new set reuses that tile pixel for pixel, so the two join on a map; tile_size must match. An id no tileset has yet names a new terrain.
 	LowerBaseTileID string `json:"lower_base_tile_id,omitzero"`
-	// Optional ID to identify the upper base tile in metadata
+	// The terrain of an existing tileset that this upper one continues: its id from that set's base_tile_ids. The new set reuses that tile pixel for pixel, so the two join on a map; tile_size must match. An id no tileset has yet names a new terrain.
 	UpperBaseTileID string `json:"upper_base_tile_id,omitzero"`
 	// Size of individual tiles within the tileset
 	// Width and height: 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'; any of those for mode='crisp'.
@@ -3913,9 +3913,11 @@ type GetParallaxBackgroundResponse struct {
 	// While processing
 	ProgressPercent int `json:"progress_percent,omitzero"`
 	// Why it failed (nothing was charged)
-	Err    string `json:"error,omitzero"`
-	Width  int    `json:"width"`
-	Height int    `json:"height"`
+	Err string `json:"error,omitzero"`
+	// The whole picture before it was made into layers. A failed background made from a description has it too when it was painted: send it as `image` to try the layers again
+	PictureURL string `json:"picture_url,omitzero"`
+	Width      int    `json:"width"`
+	Height     int    `json:"height"`
 	// Back to front, the order to draw them in; empty until completed
 	Layers    ParallaxLayers `json:"layers"`
 	CreatedAt string         `json:"created_at"`
@@ -3992,7 +3994,7 @@ type GetRoomResponse struct {
 	// The floor plan ('#' floor, '.' rock); null for rooms made before floor plans
 	Cells []string  `json:"cells,omitzero"`
 	Doors RoomDoors `json:"doors"`
-	// Top-down rooms: x0, y0, x1, y1 rects of walkable floor in picture px; the rest is wall or rock. Furniture is painted on the floor: block it from the picture
+	// x0, y0, x1, y1 rects of walkable floor in picture px (an isometric floor as rows of them); the rest is wall or rock. Furniture is painted on the floor: block it from the picture
 	Walkable [][]int `json:"walkable,omitzero"`
 	// Width: any. Height: any.
 	PictureSize ImageSize `json:"picture_size"`
@@ -5818,12 +5820,14 @@ type RoomDoor struct {
 	Side string `json:"side"`
 	Col  int    `json:"col"`
 	Row  int    `json:"row"`
-	// Top-down rooms: put room B's top-left at room A's top-left + A's door anchor - B's door anchor and the two stand wall to wall, door cells in line (a right doorway meets a left one, a bottom doorway a back door). Picture px
+	// Put room B's top-left at room A's top-left + A's door anchor - B's door anchor and the two stand wall to wall, door cells in line (a right doorway meets a left one, a bottom doorway a back door). Picture px
 	Anchor []int `json:"anchor,omitzero"`
-	// Top-down rooms: x0, y0, x1, y1 of the area that takes a player through
+	// x0, y0, x1, y1 of the area that takes a player through
 	Trigger []int `json:"trigger,omitzero"`
-	// Top-down rooms: where a player coming through this door stands
+	// Where a player coming through this door stands
 	Arrive []int `json:"arrive,omitzero"`
+	// Isometric rooms: the ways a player faces going through this door
+	Into []string `json:"into,omitzero"`
 }
 
 // RoomDoorInput defines a model

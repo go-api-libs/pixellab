@@ -6665,7 +6665,7 @@
           "Rooms"
         ],
         "summary": "Get room",
-        "description": "A room: its stage while it is made, then its picture, floor plan and doors\n(a top-down room's join anchors and walkable rects too), and its pieces once cut out.",
+        "description": "A room: its stage while it is made, then its picture, floor plan and doors\n(with join anchors and walkable rects), and its pieces once cut out.",
         "operationId": "get_room_detail_rooms__room_id__get",
         "security": [
           {
@@ -7600,7 +7600,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -7673,7 +7673,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -7764,7 +7764,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -7836,7 +7836,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -7916,7 +7916,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -7998,7 +7998,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -8071,7 +8071,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -8163,7 +8163,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -8245,7 +8245,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -8311,7 +8311,7 @@
             "description": "Character, item or animation not found"
           },
           "409": {
-            "description": "The equipment isn't in a state for this (still being made...)"
+            "description": "The equipment isn't in a state for this (still being made...), or other requests kept changing it: try again in a moment"
           },
           "423": {
             "description": "The character is still generating"
@@ -17397,7 +17397,7 @@
             "type": "string",
             "maxLength": 1000,
             "title": "Exclude",
-            "description": "Sounds to keep out, short phrases: 'fade out, electric guitar'. An instrumental keeps out 'vocals, singing' on its own.",
+            "description": "Sounds to keep out, short phrases: 'fade out, electric guitar'. An instrumental keeps out 'vocals, singing' on its own. With `restyle_song_id` at most 200 characters, those two words included.",
             "default": ""
           },
           "style_weight": {
@@ -18672,7 +18672,7 @@
               }
             ],
             "title": "Lower Base Tile Id",
-            "description": "Optional ID to identify the lower base tile in metadata",
+            "description": "The terrain of an existing tileset that this lower one continues: its id from that set's base_tile_ids. The new set reuses that tile pixel for pixel, so the two join on a map; tile_size must match. An id no tileset has yet names a new terrain.",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
           "upper_base_tile_id": {
@@ -18685,7 +18685,7 @@
               }
             ],
             "title": "Upper Base Tile Id",
-            "description": "Optional ID to identify the upper base tile in metadata",
+            "description": "The terrain of an existing tileset that this upper one continues: its id from that set's base_tile_ids. The new set reuses that tile pixel for pixel, so the two join on a map; tile_size must match. An id no tileset has yet names a new terrain.",
             "example": "987fcdeb-51a2-43f1-9876-543210fedcba"
           },
           "tile_size": {
@@ -26388,6 +26388,18 @@
             "title": "Error",
             "description": "Why it failed (nothing was charged)"
           },
+          "picture_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture Url",
+            "description": "The whole picture before it was made into layers. A failed background made from a description has it too when it was painted: send it as `image` to try the layers again"
+          },
           "width": {
             "type": "integer",
             "title": "Width"
@@ -27618,7 +27630,7 @@
               }
             ],
             "title": "Walkable",
-            "description": "Top-down rooms: x0, y0, x1, y1 rects of walkable floor in picture px; the rest is wall or rock. Furniture is painted on the floor: block it from the picture"
+            "description": "x0, y0, x1, y1 rects of walkable floor in picture px (an isometric floor as rows of them); the rest is wall or rock. Furniture is painted on the floor: block it from the picture"
           },
           "picture_size": {
             "$ref": "#/components/schemas/PictureSize"
@@ -27792,7 +27804,7 @@
               }
             ],
             "title": "Anchor",
-            "description": "Top-down rooms: put room B's top-left at room A's top-left + A's door anchor - B's door anchor and the two stand wall to wall, door cells in line (a right doorway meets a left one, a bottom doorway a back door). Picture px"
+            "description": "Put room B's top-left at room A's top-left + A's door anchor - B's door anchor and the two stand wall to wall, door cells in line (a right doorway meets a left one, a bottom doorway a back door). Picture px"
           },
           "trigger": {
             "anyOf": [
@@ -27807,7 +27819,7 @@
               }
             ],
             "title": "Trigger",
-            "description": "Top-down rooms: x0, y0, x1, y1 of the area that takes a player through"
+            "description": "x0, y0, x1, y1 of the area that takes a player through"
           },
           "arrive": {
             "anyOf": [
@@ -27822,7 +27834,22 @@
               }
             ],
             "title": "Arrive",
-            "description": "Top-down rooms: where a player coming through this door stands"
+            "description": "Where a player coming through this door stands"
+          },
+          "into": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Into",
+            "description": "Isometric rooms: the ways a player faces going through this door"
           }
         },
         "type": "object",
