@@ -85,6 +85,18 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 	json.MarshalToFunc(api.KnownEnum[UpdateTilesetShapeRequestSpacing]),
 )))
 
+// GetProFlashCostParams holds the query parameters for GetProFlashCost.
+type GetProFlashCostParams struct {
+	// The Pro Flash operation to estimate the cost of.
+	Operation Operation
+	// The width of the image, in pixels.
+	Width int
+	// The height of the image, in pixels.
+	Height int
+	// The number of directions of the character or object.
+	NDirections int
+}
+
 // ListCharactersParams holds the query parameters for ListCharacters.
 type ListCharactersParams struct {
 	// Maximum number of characters to return
@@ -243,18 +255,6 @@ type ListUIAssetsParams struct {
 	Limit int
 	// Number of results to skip
 	Offset int
-}
-
-// GetProFlashCostParams holds the query parameters for GetProFlashCost.
-type GetProFlashCostParams struct {
-	// The Pro Flash operation to estimate the cost of.
-	Operation Operation
-	// The width of the image, in pixels.
-	Width int
-	// The height of the image, in pixels.
-	Height int
-	// The number of directions of the character or object.
-	NDirections int
 }
 
 // AddRoomFurnitureToObjectsRequest defines a model
@@ -454,6 +454,8 @@ type AnimateWithTextV3Request struct {
 	DriftThreshold *float64 `json:"drift_threshold,omitzero"`
 	// If true, automatically expand `action` into a richer motion description before generating — equivalent to calling /v2/enhance-animation-v3-prompt with these frames first. Uses `first_frame` (and `last_frame` for interpolation) to ground the description. Costs an additional 0.05 generations (or equivalent credits). The expanded text is returned in `enhanced_prompt`.
 	EnhancePrompt bool `json:"enhance_prompt,omitzero"`
+	// An `action` of up to 8 words, without a `last_frame`, is written out in full sentences before generating, because the model often stands still on a few words. Free. Set to false to use your exact text.
+	WriteOutShortAction *bool `json:"write_out_short_action,omitzero"`
 }
 
 // AnimationDirection defines a model
@@ -824,9 +826,14 @@ func (v *CancelBackgroundJobResponse) unknownEnum() bool {
 type CharacterEquipmentAnimationRequest struct {
 	// The items to put on it (default: every worn item).
 	ItemIDs []string `json:"item_ids,omitzero"`
+	// Only these directions of the animation, e.g. ['east'] for a side view (default: all it has). Fewer cost less, but name all you need in one call: directions share a picture, so one call each costs more in all.
+	Directions CharacterEquipmentAnimationRequestDirections `json:"directions,omitzero"`
 	// Only return what it would cost.
 	Estimate bool `json:"estimate,omitzero"`
 }
+
+// Only these directions of the animation, e.g. ['east'] for a side view (default: all it has). Fewer cost less, but name all you need in one call: directions share a picture, so one call each costs more in all.
+type CharacterEquipmentAnimationRequestDirections []Direction
 
 // Response — async; poll `/v2/background-jobs/{id}` for results.
 type CharacterJobResponse struct {
@@ -1110,7 +1117,7 @@ type CreateCharacterAnimationRequest struct {
 	TemplateAction TemplateAction `json:"template_action,omitzero"`
 	// `mode='skeleton-v3'` with `template_animation_id` only: the website's motion sliders. Any left out stay at the template's own motion. A direction added to an existing `animation_group_id` reuses the group's sliders; different ones are refused, since every direction of one animation moves the same way.
 	MotionAdjustments *MotionSliders `json:"motion_adjustments,omitzero"`
-	// `mode='v3'` or `mode='pixminimax'` custom animations: a prompt for each of the eight directions (south, south-west, west, north-west, north, north-east, east, south-east — all eight), the same motion described as seen from each side. Each direction is generated from its own prompt; `action_description` still names the animation. Kept with the animation, so directions added later with `animation_group_id` reuse the set when it is left out. Not with `enhance_prompt`.
+	// `mode='v3'` or `mode='pixminimax'` custom animations: a prompt for each direction that needs its own (south, south-west, west, north-west, north, north-east, east, south-east), the same motion described as seen from that side. A direction left out uses `action_description`, which also names the animation. Kept with the animation, so directions added later with `animation_group_id` reuse the set when it is left out. Not with `enhance_prompt`.
 	DirectionPrompts map[string]string `json:"direction_prompts,omitzero"`
 	// Number of animation frames. v3 mode: 4-16, even. pixminimax mode: a multiple of 4 from 4 to 40. skeleton-v3 with action_description: 3-15 (a later direction of the same animation keeps the animation's own count). Not used in other modes.
 	FrameCount int `json:"frame_count,omitzero"`
@@ -2021,7 +2028,7 @@ type CreateObjectAnimationRequest struct {
 	KeepFirstFrame *bool `json:"keep_first_frame,omitzero"`
 	// If true, automatically expand `animation_description` into a richer motion description before generating (mode='v3' or 'pixminimax') — equivalent to calling /v2/enhance-animation-v3-prompt first. Grounded on `custom_start_frame`/`end_frame` when provided, otherwise on the object's idle frame. The same enhanced description is reused across all requested directions. Requires `animation_description` (cannot enhance an inherited description). Costs an additional 0.05 generations (or equivalent credits). The expanded text is returned in `enhanced_prompt`.
 	EnhancePrompt bool `json:"enhance_prompt,omitzero"`
-	// A description per direction, for an 8-direction object (`mode='v3'` or `'pixminimax'`): an object with exactly all eight keys (south, south-west, west, north-west, north, north-east, east, south-east), 1-1000 characters each. Each direction is animated from its own text, so a sword swing can read left-to-right in east and right-to-left in west. `animation_description` may then be left out. Works with `directions`, `animation_group_id` and `replace_existing`; the whole set is stored on the animation, so a later call with only `animation_group_id` reuses it for the directions it adds. Not for 1-direction objects (one facing: use `animation_description`), and not with `enhance_prompt`.
+	// A description per direction, for an 8-direction object (`mode='v3'` or `'pixminimax'`), keyed by direction (south, south-west, west, north-west, north, north-east, east, south-east), 1-1000 characters each. Each direction is animated from its own text, so a sword swing can read left-to-right in east and right-to-left in west. A direction left out uses `animation_description`, which is not needed with all eight. Works with `directions`, `animation_group_id` and `replace_existing`; the whole set is stored on the animation, so a later call with only `animation_group_id` reuses it for the directions it adds. Not for 1-direction objects (one facing: use `animation_description`), and not with `enhance_prompt`.
 	DirectionPrompts map[string]string `json:"direction_prompts,omitzero"`
 	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of every frame of every direction (`mode='pro'` only; on an 8-direction object give colors: a max_colors cap alone would pick different colours for each direction) is one of them; max_colors (2-64) caps the colours of every frame of every direction (`mode='pro'` only; on an 8-direction object give colors: a max_colors cap alone would pick different colours for each direction).
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
@@ -2359,7 +2366,7 @@ type CreateTilesProRequest struct {
 	OutlineMode OutlineMode `json:"outline_mode,omitzero"`
 	// Generate a connectable set instead of independent tiles. roads: 18-config path autotiles (square_topdown, isometric). tileset: terrain transition — a 16-tile corner set for square_topdown/isometric/oblique, or a 32-tile coastline for hex/hex_pointy; describe it as a transition ("grass to water"), first terrain is the main one. building: construction kit — floor, connectable walls, doorways, pillar and staircase (square_topdown, isometric, oblique). Connectable sets return per-tile placement rules; see GET /tiles-pro/{tile_id}. Cannot be combined with style_images. Note: for square top-down terrain transitions, /create-tileset is the dedicated tileset model and offers transition width, per-terrain reference images and style matching.
 	TileFeature TileFeature `json:"tile_feature,omitzero"`
-	// Building kits: wall height in tiles (1-3). Defaults to 2.
+	// Building kits: wall height in storeys (1-3). Defaults to 2. Unless an angle is set, a storey is 1/2 of tile_size on isometric and 3/4 on square_topdown: an isometric 64px kit rises 32, 64 or 96px.
 	BuildingWallTiles int `json:"building_wall_tiles,omitzero"`
 	// Building kits: grid paints each shaped piece individually (richer, isometric default); materials paints flat swatches and renders pieces from them (more consistent, default for square_topdown/oblique).
 	BuildingLayout BuildingLayout `json:"building_layout,omitzero"`
@@ -3154,7 +3161,7 @@ type EditImagePixenRequest struct {
 	Image BaseImage `json:"image"`
 	// What to change (e.g. 'give him a red cape', 'make the armor gold')
 	Description string `json:"description"`
-	// Target canvas width, a multiple of 4. Area must be at most 256x256 and each side at most 512. Defaults to the source image's width. The model re-renders at this size — it does not rescale.
+	// Target canvas width, a multiple of 4. Area must be at most 256x256 and each side at most 512. Defaults to the source image's width. The model re-renders at this size — it does not rescale. The subject is redrawn in proportion, so this is how to make it smaller or larger.
 	Width int `json:"width,omitzero"`
 	// Target canvas height, a multiple of 4, at most 512. Defaults to the source image's height.
 	Height int `json:"height,omitzero"`
@@ -4316,9 +4323,9 @@ type ImageToPixelartRequest struct {
 	OutputSize ImageSize `json:"output_size"`
 	// How closely to follow pixel art style
 	TextGuidanceScale float64 `json:"text_guidance_scale,omitzero"`
-	// How strongly to start from the source image (img2img). 0 (recommended) redraws from scratch using the source only as guidance; higher values keep more of the source, including its soft edges. At 300 results are usually softer than at 0, and far above that the model returns your source image rather than pixel art.
+	// Has no effect any more. Kept so that existing calls keep working.
 	InitImageStrength int `json:"init_image_strength,omitzero"`
-	// Faithful mode. Stays closer to the source image instead of re-interpreting it as pixel art. It does not make the pixels cleaner, so leave it off unless the subject must stay close to the source. Use it with init_image_strength at about 50 to 100: at 0, colors can come out far too strong or washed out.
+	// Stays closer to the colors and details of the source. Turn it on when the subject must stay close to the source; small details such as faces can still change.
 	Fixer bool `json:"fixer,omitzero"`
 	// Seed for reproducible generation
 	Seed *int `json:"seed,omitzero"`

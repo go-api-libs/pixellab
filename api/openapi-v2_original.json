@@ -187,6 +187,169 @@
         ]
       }
     },
+    "/create-image-pro-flash": {
+      "post": {
+        "tags": [
+          "Create Image"
+        ],
+        "summary": "Create image (Pro Flash)",
+        "description": "Create one native pixel-art image with an optional left-box style image.\n\nPoll GET /v2/background-jobs/{background_job_id}; completed last_response\ncontains encoded PNGs, image_url, source_image_id and actual billing usage.\nDownload through /mcp/images/{background_job_id}/download. Save the durable\nsource_image_id for later Pro Flash character/object rotations. Five image\ngeneration units provisionally; query /v2/pro-flash/cost for current pricing.\n\nOptional colour palette (`target_palette`, beta): 2-256 hex colours the image\nis drawn for and every result pixel is put on (1-bit, Game Boy, PICO-8, any\nLospec palette as hex), plus an optional `max_colors` cap. The style image\nkeeps lending its look; its colours give way to the palette.",
+        "operationId": "create_image_pro_flash",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateImageProFlashRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProFlashImageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/pro-flash/capabilities": {
+      "get": {
+        "tags": [
+          "Create Image"
+        ],
+        "summary": "Get Pro Flash capabilities",
+        "description": "Get native presets, beta creation dimensions and supported controls.",
+        "operationId": "get_pro_flash_capabilities",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Pro Flash Capabilities"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/pro-flash/cost": {
+      "get": {
+        "tags": [
+          "Create Image"
+        ],
+        "summary": "Estimate Pro Flash generation cost",
+        "description": "Separate provisional first-image and V3 rotation generation units.\n\nThe total includes the first direction and requested rotations in one call. Finishing an\nalready-paid preview only charges the rotations component; a one-direction\nobject finalization is free. Actual billed usage is reported on job completion.",
+        "operationId": "get_pro_flash_cost",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operation",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "create",
+                "edit",
+                "inpaint",
+                "character",
+                "object"
+              ],
+              "type": "string",
+              "title": "Operation"
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Width"
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Height"
+            }
+          },
+          {
+            "name": "n_directions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 8,
+              "title": "N Directions"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Pro Flash Cost"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/create-image-pixflux": {
       "post": {
         "tags": [
@@ -374,7 +537,7 @@
           "Image to Pixel Art"
         ],
         "summary": "Convert image to pixel art",
-        "description": "Convert regular images to pixel art style.\n\nSupported image sizes:\n- Input: Minimum 16x16, maximum 2048x2048\n- Output: Minimum 16x16, maximum 512x512\n\n**Best practices:**\n- For photos, renders and drawings, keep the output at or below about 256x256.\n  Larger outputs often keep soft edges and smooth shading\n- If the source is pixel art that was enlarged, set the output to its original\n  pixel size\n- Within that, 1/4 of the input size is a good starting point\n- Keep the same aspect ratio as the input image\n\n**Staying close to the source:** by default the model reinterprets the image as\npixel art, which gives the cleanest pixels but can change colors and small\ndetails. Set `fixer=true` (faithful mode) to stay closer to the source, and set\n`init_image_strength` to about 50 to 100 with it. At 0, colors can come out far\ntoo strong or washed out; above 100, the source's soft edges stay. Without\n`fixer`, leave `init_image_strength` at 0.\n\nUsing the Python client:\n```python\nimport pixellab\nfrom PIL import Image\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nsource_img = Image.open(\"photo.png\")\n\nresult = client.image_to_pixelart(\n    image=source_img,\n    image_size=dict(width=256, height=256),\n    output_size=dict(width=64, height=64),\n)\nresult.image.pil_image().save(\"pixelart.png\")\n```",
+        "description": "Convert regular images to pixel art style.\n\nSupported image sizes:\n- Input: Minimum 16x16, maximum 2048x2048\n- Output: Minimum 16x16, maximum 512x512\n\n**Best practices:**\n- For photos, renders and drawings, keep the output at or below about 256x256.\n  Larger outputs often keep soft edges and smooth shading\n- If the source is pixel art that was enlarged, set the output to its original\n  pixel size\n- Within that, 1/4 of the input size is a good starting point\n- Keep the same aspect ratio as the input image\n\n**Staying close to the source:** by default the model reinterprets the image as\npixel art, which can change colors and small details. Set `fixer=true` (faithful\nmode) to stay closer to the colors and details of the source.\n`init_image_strength` has no effect any more; it is kept so that existing calls\nkeep working.\n\nUsing the Python client:\n```python\nimport pixellab\nfrom PIL import Image\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nsource_img = Image.open(\"photo.png\")\n\nresult = client.image_to_pixelart(\n    image=source_img,\n    image_size=dict(width=256, height=256),\n    output_size=dict(width=64, height=64),\n)\nresult.image.pil_image().save(\"pixelart.png\")\n```",
         "operationId": "image_to_pixelart_image_to_pixelart_post",
         "requestBody": {
           "content": {
@@ -685,7 +848,7 @@
           "Character Creation"
         ],
         "summary": "Animate character",
-        "description": "Animate an existing character with multiple frames showing movement or action.\n\nThis endpoint creates animation sequences for characters that were previously created using\nthe create-character-with-4-directions or create-character-with-8-directions endpoints.\n\n**Key Features:**\n- Animate existing characters by character_id\n- Support for multiple directions (or all character directions)\n- Flexible frame count (2-12 frames)\n- Template-based animations for consistent motion\n- Asynchronous processing for multiple directions\n- Automatic storage and organization\n\n**Character Requirements:**\n- Character must exist and belong to the authenticated user\n- Character must have been created with 4 or 8 directions\n- Animation will use the same template and settings as the character\n\n**Direction Handling:**\n- Multiple directions per request (specify via directions field)\n- If directions field is None/empty, animates all available directions\n- Each direction creates a separate background job\n- Returns list of job IDs (one per direction)\n\n**Frame Count:**\n- Determined by the animation template (not configurable in request)\n- Typically 4-6 frames for most animations\n\n**Image Size:**\n- Uses the same image size as the original character\n- All frames have consistent dimensions\n- Stored in organized folder structure\n\n**Template clips (`template_animation_id`, skeleton v3 by default):**\n- Drawn on the character's own skeleton, 2-4 generations per direction by the clip's length (3 frames = 2, 4-14 = 3, 15 = 4), ~2-3 min each\n\n**V3 Mode (default when no template):**\nCustom animation. Provide `action_description` and optionally `frame_count` (4-16, default 8).\n- One job per direction, directions independent\n- Directions default to south only if not specified\n- Best for: single-direction animations, frame count control\n\n**PixMiniMax Mode (beta):**\nCustom animation on PixMiniMax. Set `mode=\"pixminimax\"` with `action_description`.\n- `frame_count` a multiple of 4, up to 40, at any size up to 256x256\n- Priced by size and frame count: 64x64 at 4 / 8 / 16 / 40 frames = 1 / 1 / 2 / 6 generations per direction\n- Optional `subject_description` / `initial_pose` describe the first frame; left out, they are read from the image\n- Same custom keyframes, `keep_first_frame` and `enhance_prompt` as v3; one job per direction, ~1-7 min each\n- `direction_prompts` (v3 too): one prompt per direction, all eight, as the website's per-direction enhancement writes them\n\n**Template actions (website \"Powered by V3\" tiles):**\nSet `template_action` (e.g. `\"walking\"`, `\"punch\"`) instead of `action_description`: the motion is written for each direction from the action, on `mode=\"pixminimax\"` (default) or `mode=\"v3\"` (walking, running and full sprinting only). Frame count is the action's own. The valid actions are the `template_action` enum.\n\n**Skeleton v3 motion sliders:**\n`motion_adjustments` (`arm_swing`, `stride`, `posture`, `leg_extension`) with `mode=\"skeleton-v3\"` and `template_animation_id`, same names and ranges as the website's Motion settings.\n\n**Pro Mode (legacy, prefer v3 or PixMiniMax):**\nCustom animation with sequential direction generation. Set `mode=\"pro\"` with `action_description`.\n- Generates directions one-by-one, using completed sides as reference\n- 10-25 generations per direction depending on character size\n- Directions default to south only if not specified",
+        "description": "Animate an existing character with multiple frames showing movement or action.\n\nThis endpoint creates animation sequences for characters that were previously created using\nthe create-character-with-4-directions or create-character-with-8-directions endpoints.\n\n**Key Features:**\n- Animate existing characters by character_id\n- Support for multiple directions (or all character directions)\n- Flexible frame count (2-12 frames)\n- Template-based animations for consistent motion\n- Asynchronous processing for multiple directions\n- Automatic storage and organization\n\n**Character Requirements:**\n- Character must exist and belong to the authenticated user\n- Character must have been created with 4 or 8 directions\n- Animation will use the same template and settings as the character\n\n**Direction Handling:**\n- Multiple directions per request (specify via directions field)\n- If directions field is None/empty, animates all available directions\n- Each direction creates a separate background job\n- Returns list of job IDs (one per direction)\n\n**Frame Count:**\n- Determined by the animation template (not configurable in request)\n- Typically 4-6 frames for most animations\n\n**Image Size:**\n- Uses the same image size as the original character\n- All frames have consistent dimensions\n- Stored in organized folder structure\n\n**Template clips (`template_animation_id`, skeleton v3 by default):**\n- Drawn on the character's own skeleton, 2-4 generations per direction by the clip's length (3 frames = 2, 4-14 = 3, 15 = 4), ~2-3 min each\n\n**V3 Mode (default when no template):**\nCustom animation. Provide `action_description` and optionally `frame_count` (4-16, default 8).\n- One job per direction, directions independent\n- Directions default to south only if not specified\n- Best for: single-direction animations, frame count control\n\n**PixMiniMax Mode (beta):**\nCustom animation on PixMiniMax. Set `mode=\"pixminimax\"` with `action_description`.\n- `frame_count` a multiple of 4, up to 40, at any size up to 256x256\n- Priced by size and frame count: 64x64 at 4 / 8 / 16 / 40 frames = 1 / 1 / 2 / 6 generations per direction\n- Optional `subject_description` / `initial_pose` describe the first frame; left out, they are read from the image\n- Same custom keyframes, `keep_first_frame` and `enhance_prompt` as v3; one job per direction, ~1-7 min each\n- `direction_prompts` (v3 too): a prompt for each direction that needs its own; the rest use `action_description`\n\n**Template actions (website \"Powered by V3\" tiles):**\nSet `template_action` (e.g. `\"walking\"`, `\"punch\"`) instead of `action_description`: the motion is written for each direction from the action, on `mode=\"pixminimax\"` (default) or `mode=\"v3\"` (walking, running and full sprinting only). Frame count is the action's own. The valid actions are the `template_action` enum.\n\n**Skeleton v3 motion sliders:**\n`motion_adjustments` (`arm_swing`, `stride`, `posture`, `leg_extension`) with `mode=\"skeleton-v3\"` and `template_animation_id`, same names and ranges as the website's Motion settings.\n\n**Pro Mode (legacy, prefer v3 or PixMiniMax):**\nCustom animation with sequential direction generation. Set `mode=\"pro\"` with `action_description`.\n- Generates directions one-by-one, using completed sides as reference\n- 10-25 generations per direction depending on character size\n- Directions default to south only if not specified",
         "operationId": "create_character_animation_animate_character_post",
         "requestBody": {
           "content": {
@@ -792,6 +955,53 @@
           },
           "429": {
             "description": "Concurrent job limit reached"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/create-character-pro-flash": {
+      "post": {
+        "tags": [
+          "Character Creation"
+        ],
+        "summary": "Create character (Pro Flash)",
+        "description": "Generate a south-facing image from description, then create eight V3 views.\n\nFirst-direction generation is included in this one call. Supply image_size\nand optional style_image to guide creation. Alternatively pass source_image_id\nor first_frame to reuse a chosen south-facing image and pay only for rotations.\nPixels are preserved with transparent padding to the square V3 canvas.\n`paperdoll_base` (from text only) draws it bald, in plain underwear and barefoot,\nto dress with swappable equipment (`/characters/{id}/equipment`), as the\nwebsite's Character Creator offers it; same price.\nPoll the job for itemized billing_stages and combined usage, then read\n/v2/characters/{character_id} or download /mcp/characters/{character_id}/download.",
+        "operationId": "create_character_pro_flash",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCharacterProFlashRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCharacterProFlashResponse"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1483,13 +1693,60 @@
         ]
       }
     },
+    "/create-object-pro-flash": {
+      "post": {
+        "tags": [
+          "Object Creation"
+        ],
+        "summary": "Create object (Pro Flash)",
+        "description": "Generate an object from description and optionally add V3 views.\n\nWith n_directions=1 it faces the way the description says, south if it does\nnot say; with n_directions=8 the first image always faces south.\n\nFirst-direction generation is included in this one call. Set image_size and\noptional style_image; n_directions=1 generates one image, n_directions=8 also\ngenerates rotations. Alternatively pass source_image_id or first_frame to\nreuse a chosen image: one-direction finalization is then free and eight views\ncharge only rotations. Objects have no skeleton. The job reports billing_stages.\nPoll the job, then read /v2/objects/{object_id}; download through\n/mcp/objects/{object_id}/download (one-direction PNG or eight-direction ZIP).",
+        "operationId": "create_object_pro_flash",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateObjectProFlashRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateObjectProFlashResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/objects/{object_id}/animations": {
       "post": {
         "tags": [
           "Object Creation"
         ],
         "summary": "Add an animation to an existing object",
-        "description": "**Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). Prefer `mode='v3'` (default) — it usually produces higher quality results and is cheaper.\n\nQueues animation jobs — one per direction submitted. Returns immediately with the animation_group_id and per-direction job ids. For 8-direction objects you can later add more directions to the same animation by passing the returned `animation_group_id`. Pass `replace_existing=true` to regenerate a direction that's already been animated.\n\n**PixMiniMax (`mode='pixminimax'`, beta)**: longer clips — any multiple of 4 frames up to 40 — at any canvas up to 256x256.\n\n**Per-direction descriptions (`mode='v3'` or `'pixminimax'`)**: pass `direction_prompts` with all eight directions to animate each from its own text.\n\n**Interpolation mode (`mode='v3'` or `'pixminimax'`)**: pass `end_frame` to interpolate toward a target pose — the model animates between the start frame and the end frame. The start defaults to the object's idle frame for that direction, but you can override it with `custom_start_frame`. When either frame is provided, exactly one direction must be specified — for 8-direction objects, pass a one-element `directions` list (e.g. `directions=[<cardinal>]`).",
+        "description": "**Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). Prefer `mode='v3'` (default) — it usually produces higher quality results and is cheaper.\n\nQueues animation jobs — one per direction submitted. Returns immediately with the animation_group_id and per-direction job ids. For 8-direction objects you can later add more directions to the same animation by passing the returned `animation_group_id`. Pass `replace_existing=true` to regenerate a direction that's already been animated.\n\n**PixMiniMax (`mode='pixminimax'`, beta)**: longer clips — any multiple of 4 frames up to 40 — at any canvas up to 256x256.\n\n**Per-direction descriptions (`mode='v3'` or `'pixminimax'`)**: pass `direction_prompts` for the directions that need their own text; the rest use `animation_description`.\n\n**Interpolation mode (`mode='v3'` or `'pixminimax'`)**: pass `end_frame` to interpolate toward a target pose — the model animates between the start frame and the end frame. The start defaults to the object's idle frame for that direction, but you can override it with `custom_start_frame`. When either frame is provided, exactly one direction must be specified — for 8-direction objects, pass a one-element `directions` list (e.g. `directions=[<cardinal>]`).",
         "operationId": "animate_object_objects__object_id__animations_post",
         "security": [
           {
@@ -4476,7 +4733,7 @@
           "Edit"
         ],
         "summary": "Edit image (pixen)",
-        "description": "Edit an existing pixel art image with a text instruction, on the Pixen model.\n\nReturns YOUR image edited — pose, composition and pixel style are preserved and\nonly what you asked for changes. Returns immediately with a background job ID;\npoll `GET /v2/background-jobs/{job_id}` to check status and retrieve the result.\n\n### Sizes\nThe two canvases are bounded differently, both enforced here so an oversized\nrequest costs nothing instead of failing on a worker.\n- **Source image**: max **256px per side** (a hard model limit) and area at\n  least 16x16. Crop an oversized source — do not rescale pixel art, it destroys\n  the pixel grid.\n- **Target canvas**: area **16x16 to 256x256** (65,536px) and max\n  **512px per side**, so a long canvas like 128x512 is fine but 592x108 is not.\n  Defaults to the source image's size. The model re-renders at the target size rather than rescaling, so the\n  source and the result may legitimately differ in size.\n- **Both canvases**: every side a **multiple of 4**. A 63x222 sprite is rejected\n  with the aligned size to use (64x224) — pad it with transparent pixels, never\n  rescale pixel art.\n\n### Cost\n1 generation.\n\n### Usage Pattern\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, the edited image is in `last_response`",
+        "description": "Edit an existing pixel art image with a text instruction, on the Pixen model.\n\nReturns YOUR image edited — pose, composition and pixel style are preserved and\nonly what you asked for changes. Returns immediately with a background job ID;\npoll `GET /v2/background-jobs/{job_id}` to check status and retrieve the result.\n\n### Sizes\nThe two canvases are bounded differently, both enforced here so an oversized\nrequest costs nothing instead of failing on a worker.\n- **Source image**: max **256px per side** (a hard model limit) and area at\n  least 16x16. Crop an oversized source — do not rescale pixel art, it destroys\n  the pixel grid.\n- **Target canvas**: area **16x16 to 256x256** (65,536px) and max\n  **512px per side**, so a long canvas like 128x512 is fine but 592x108 is not.\n  Defaults to the source image's size. The model re-renders at the target size rather than rescaling, so the\n  source and the result may legitimately differ in size.\n- **Both canvases**: every side a **multiple of 4**. A 63x222 sprite is rejected\n  with the aligned size to use (64x224) — pad it with transparent pixels, never\n  rescale pixel art.\n\n### Making the subject smaller or larger\nSet `width` and `height`. Words alone (\"redraw him 63px tall\") on an unchanged\ncanvas usually return the old size. The subject follows the canvas: an 80px man on\n96x96 comes out about 63px at 76x76. Pad the result with transparent pixels if you\nneed 96x96 back.\n\n### Cost\n1 generation.\n\n### Usage Pattern\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, the edited image is in `last_response`",
         "operationId": "edit_image_pixen_edit_image_pixen_post",
         "requestBody": {
           "content": {
@@ -4572,6 +4829,53 @@
           },
           "500": {
             "description": "Failed partway: `detail.previous_frames` restores what was there"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/edit-image-pro-flash": {
+      "post": {
+        "tags": [
+          "Edit"
+        ],
+        "summary": "Edit image (Pro Flash)",
+        "description": "Edit one image at a supported native size using an instruction or reference.\n\nQuery /v2/pro-flash/capabilities for exact native shapes. The source canvas\nnever grows or resizes. Reference art must fit the source canvas. Poll\n/v2/background-jobs/{background_job_id}, then use its image_url or download.",
+        "operationId": "edit_image_pro_flash",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditImageProFlashRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProFlashImageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -4686,6 +4990,53 @@
           },
           "429": {
             "description": "Too many concurrent jobs"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/inpaint-image-pro-flash": {
+      "post": {
+        "tags": [
+          "Inpaint"
+        ],
+        "summary": "Inpaint image (Pro Flash)",
+        "description": "Replace only white mask pixels, preserving unmasked RGBA exactly.\n\nSource and mask must have identical supported native dimensions. Mask RGB\nmust be pure black/white; alpha does not change mask meaning. Empty masks\nare rejected. Changes-only outputs are transparent outside the mask;\nModify current layer returns the full composite. Optional native context\nrequires its source bounding_box. Poll the returned background job.",
+        "operationId": "inpaint_image_pro_flash",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InpaintImageProFlashRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProFlashImageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -7624,7 +7975,7 @@
           "Character Equipment"
         ],
         "summary": "Make an equipment item",
-        "description": "Draw a new item on every rotation of the character, cut out as its own layer per direction; it is worn once made. Hair, headwear and back items first get room above the head (the canvas grows about the pivot, nothing scaled). Works best on a paperdoll base (create-character-state with paperdoll_base). Tier 1+; returns a job id and the cost, charged when the item is on the character. Poll GET /background-jobs/{job_id} or GET .../equipment.",
+        "description": "Draw a new item on every rotation of the character, cut out as its own layer per direction; it is worn once made. Hair, headwear and back items first get room above the head (the canvas grows about the pivot, nothing scaled). Works best on a paperdoll base (create-character-state with paperdoll_base). An item whose status is failed is drawn again, under its own id, by the same slot and description. Tier 1+; returns a job id and the cost, charged when the item is on the character. Poll GET /background-jobs/{job_id} or GET .../equipment.",
         "operationId": "make_item_characters__character_id__equipment_items_post",
         "security": [
           {
@@ -7684,18 +8035,11 @@
           "403": {
             "description": "Equipment generation needs a tier 1+ subscription"
           },
+          "422": {
+            "description": "Invalid request, or pictures that don't fit each other"
+          },
           "429": {
             "description": "Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
         }
       }
@@ -8082,18 +8426,11 @@
           "403": {
             "description": "Equipment generation needs a tier 1+ subscription"
           },
+          "422": {
+            "description": "Invalid request, or pictures that don't fit each other"
+          },
           "429": {
             "description": "Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
         }
       }
@@ -8104,7 +8441,7 @@
           "Character Equipment"
         ],
         "summary": "Put equipment on an animation",
-        "description": "Put items (default: every worn item) on every direction of one of the character's animations they are missing from: one dressing picture per item, each item cut out as its own layer per frame. Costs far more than the item did and copies what is wrong with it, so look at each item alone first: GET /characters/{character_id}/spritesheet?outfit=<item_id>. Tier 1+; returns a job id and the cost.",
+        "description": "Put items (default: every worn item) on one of the character's animations, on every direction (or only `directions`) they are missing from: one dressing picture per item, each item cut out as its own layer per frame. Costs far more than the item did and copies what is wrong with it, so look at each item alone first: GET /characters/{character_id}/spritesheet?outfit=<item_id>. Tier 1+; returns a job id and the cost.",
         "operationId": "dress_animation_characters__character_id__equipment_animations__animation_group_id__post",
         "security": [
           {
@@ -8174,18 +8511,11 @@
           "403": {
             "description": "Equipment generation needs a tier 1+ subscription"
           },
+          "422": {
+            "description": "Invalid request, or pictures that don't fit each other"
+          },
           "429": {
             "description": "Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
         }
       }
@@ -8256,18 +8586,11 @@
           "403": {
             "description": "Equipment generation needs a tier 1+ subscription"
           },
+          "422": {
+            "description": "Invalid request, or pictures that don't fit each other"
+          },
           "429": {
             "description": "Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
         }
       }
@@ -10781,357 +11104,6 @@
         }
       }
     },
-    "/create-image-pro-flash": {
-      "post": {
-        "tags": [
-          "Create Image"
-        ],
-        "summary": "Create image (Pro Flash)",
-        "description": "Create one native pixel-art image with an optional left-box style image.\n\nPoll GET /v2/background-jobs/{background_job_id}; completed last_response\ncontains encoded PNGs, image_url, source_image_id and actual billing usage.\nDownload through /mcp/images/{background_job_id}/download. Save the durable\nsource_image_id for later Pro Flash character/object rotations. Five image\ngeneration units provisionally; query /v2/pro-flash/cost for current pricing.\n\nOptional colour palette (`target_palette`, beta): 2-256 hex colours the image\nis drawn for and every result pixel is put on (1-bit, Game Boy, PICO-8, any\nLospec palette as hex), plus an optional `max_colors` cap. The style image\nkeeps lending its look; its colours give way to the palette.",
-        "operationId": "create_image_pro_flash",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateImageProFlashRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProFlashImageResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/edit-image-pro-flash": {
-      "post": {
-        "tags": [
-          "Edit"
-        ],
-        "summary": "Edit image (Pro Flash)",
-        "description": "Edit one image at a supported native size using an instruction or reference.\n\nQuery /v2/pro-flash/capabilities for exact native shapes. The source canvas\nnever grows or resizes. Reference art must fit the source canvas. Poll\n/v2/background-jobs/{background_job_id}, then use its image_url or download.",
-        "operationId": "edit_image_pro_flash",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EditImageProFlashRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProFlashImageResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/inpaint-image-pro-flash": {
-      "post": {
-        "tags": [
-          "Inpaint"
-        ],
-        "summary": "Inpaint image (Pro Flash)",
-        "description": "Replace only white mask pixels, preserving unmasked RGBA exactly.\n\nSource and mask must have identical supported native dimensions. Mask RGB\nmust be pure black/white; alpha does not change mask meaning. Empty masks\nare rejected. Changes-only outputs are transparent outside the mask;\nModify current layer returns the full composite. Optional native context\nrequires its source bounding_box. Poll the returned background job.",
-        "operationId": "inpaint_image_pro_flash",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InpaintImageProFlashRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProFlashImageResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/create-character-pro-flash": {
-      "post": {
-        "tags": [
-          "Character Creation"
-        ],
-        "summary": "Create character (Pro Flash)",
-        "description": "Generate a south-facing image from description, then create eight V3 views.\n\nFirst-direction generation is included in this one call. Supply image_size\nand optional style_image to guide creation. Alternatively pass source_image_id\nor first_frame to reuse a chosen south-facing image and pay only for rotations.\nPixels are preserved with transparent padding to the square V3 canvas.\n`paperdoll_base` (from text only) draws it bald, in plain underwear and barefoot,\nto dress with swappable equipment (`/characters/{id}/equipment`), as the\nwebsite's Character Creator offers it; same price.\nPoll the job for itemized billing_stages and combined usage, then read\n/v2/characters/{character_id} or download /mcp/characters/{character_id}/download.",
-        "operationId": "create_character_pro_flash",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCharacterProFlashRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateCharacterProFlashResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/create-object-pro-flash": {
-      "post": {
-        "tags": [
-          "Object Creation"
-        ],
-        "summary": "Create object (Pro Flash)",
-        "description": "Generate an object from description and optionally add V3 views.\n\nWith n_directions=1 it faces the way the description says, south if it does\nnot say; with n_directions=8 the first image always faces south.\n\nFirst-direction generation is included in this one call. Set image_size and\noptional style_image; n_directions=1 generates one image, n_directions=8 also\ngenerates rotations. Alternatively pass source_image_id or first_frame to\nreuse a chosen image: one-direction finalization is then free and eight views\ncharge only rotations. Objects have no skeleton. The job reports billing_stages.\nPoll the job, then read /v2/objects/{object_id}; download through\n/mcp/objects/{object_id}/download (one-direction PNG or eight-direction ZIP).",
-        "operationId": "create_object_pro_flash",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateObjectProFlashRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateObjectProFlashResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/pro-flash/capabilities": {
-      "get": {
-        "tags": [
-          "Create Image"
-        ],
-        "summary": "Get Pro Flash capabilities",
-        "description": "Get native presets, beta creation dimensions and supported controls.",
-        "operationId": "get_pro_flash_capabilities",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Get Pro Flash Capabilities"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/pro-flash/cost": {
-      "get": {
-        "tags": [
-          "Create Image"
-        ],
-        "summary": "Estimate Pro Flash generation cost",
-        "description": "Separate provisional first-image and V3 rotation generation units.\n\nThe total includes the first direction and requested rotations in one call. Finishing an\nalready-paid preview only charges the rotations component; a one-direction\nobject finalization is free. Actual billed usage is reported on job completion.",
-        "operationId": "get_pro_flash_cost",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "operation",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "enum": [
-                "create",
-                "edit",
-                "inpaint",
-                "character",
-                "object"
-              ],
-              "type": "string",
-              "title": "Operation"
-            }
-          },
-          {
-            "name": "width",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "title": "Width"
-            }
-          },
-          {
-            "name": "height",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "title": "Height"
-            }
-          },
-          {
-            "name": "n_directions",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "default": 8,
-              "title": "N Directions"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Get Pro Flash Cost"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/balance": {
       "get": {
         "tags": [
@@ -11510,7 +11482,7 @@
               }
             ],
             "title": "Direction Prompts",
-            "description": "A description per direction, for an 8-direction object (`mode='v3'` or `'pixminimax'`): an object with exactly all eight keys (south, south-west, west, north-west, north, north-east, east, south-east), 1-1000 characters each. Each direction is animated from its own text, so a sword swing can read left-to-right in east and right-to-left in west. `animation_description` may then be left out. Works with `directions`, `animation_group_id` and `replace_existing`; the whole set is stored on the animation, so a later call with only `animation_group_id` reuses it for the directions it adds. Not for 1-direction objects (one facing: use `animation_description`), and not with `enhance_prompt`."
+            "description": "A description per direction, for an 8-direction object (`mode='v3'` or `'pixminimax'`), keyed by direction (south, south-west, west, north-west, north, north-east, east, south-east), 1-1000 characters each. Each direction is animated from its own text, so a sword swing can read left-to-right in east and right-to-left in west. A direction left out uses `animation_description`, which is not needed with all eight. Works with `directions`, `animation_group_id` and `replace_existing`; the whole set is stored on the animation, so a later call with only `animation_group_id` reuses it for the directions it adds. Not for 1-direction objects (one facing: use `animation_description`), and not with `enhance_prompt`."
           },
           "target_palette": {
             "anyOf": [
@@ -11653,7 +11625,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 1000,
+            "maxLength": 2000,
             "minLength": 1,
             "title": "Description",
             "description": "The motion to generate (e.g. 'walking forward', 'sword slash', 'flame flickering'). Describe movement, not appearance."
@@ -11760,7 +11732,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 300,
+                "maxLength": 1000,
                 "minLength": 1
               },
               {
@@ -12699,6 +12671,12 @@
             "title": "Enhance Prompt",
             "description": "If true, automatically expand `action` into a richer motion description before generating — equivalent to calling /v2/enhance-animation-v3-prompt with these frames first. Uses `first_frame` (and `last_frame` for interpolation) to ground the description. Costs an additional 0.05 generations (or equivalent credits). The expanded text is returned in `enhanced_prompt`.",
             "default": false
+          },
+          "write_out_short_action": {
+            "type": "boolean",
+            "title": "Write Out Short Action",
+            "description": "An `action` of up to 8 words, without a `last_frame`, is written out in full sentences before generating, because the model often stands still on a few words. Free. Set to false to use your exact text.",
+            "default": true
           }
         },
         "additionalProperties": false,
@@ -14658,7 +14636,7 @@
               }
             ],
             "title": "Direction Prompts",
-            "description": "`mode='v3'` or `mode='pixminimax'` custom animations: a prompt for each of the eight directions (south, south-west, west, north-west, north, north-east, east, south-east — all eight), the same motion described as seen from each side. Each direction is generated from its own prompt; `action_description` still names the animation. Kept with the animation, so directions added later with `animation_group_id` reuse the set when it is left out. Not with `enhance_prompt`."
+            "description": "`mode='v3'` or `mode='pixminimax'` custom animations: a prompt for each direction that needs its own (south, south-west, west, north-west, north, north-east, east, south-east), the same motion described as seen from that side. A direction left out uses `action_description`, which also names the animation. Kept with the animation, so directions added later with `animation_group_id` reuse the set when it is left out. Not with `enhance_prompt`."
           },
           "frame_count": {
             "anyOf": [
@@ -15415,7 +15393,7 @@
           },
           "edit_description": {
             "type": "string",
-            "maxLength": 1000,
+            "maxLength": 2000,
             "title": "Edit Description",
             "description": "What the state changes. Leave empty with paperdoll_base.",
             "default": ""
@@ -17850,7 +17828,7 @@
         "properties": {
           "theme": {
             "type": "string",
-            "maxLength": 300,
+            "maxLength": 1000,
             "minLength": 3,
             "title": "Theme",
             "description": "What the room is, in one line: what it is and where decide its walls, floor and furniture (e.g. \"The bridge of a starship.\", \"A blacksmith's forge under a castle.\")"
@@ -18289,7 +18267,7 @@
               }
             ],
             "title": "Building Wall Tiles",
-            "description": "Building kits: wall height in tiles (1-3). Defaults to 2."
+            "description": "Building kits: wall height in storeys (1-3). Defaults to 2. Unless an angle is set, a storey is 1/2 of tile_size on isometric and 3/4 on square_topdown: an isometric 64px kit rises 32, 64 or 96px."
           },
           "building_layout": {
             "anyOf": [
@@ -20566,6 +20544,32 @@
             "title": "Item Ids",
             "description": "The items to put on it (default: every worn item)."
           },
+          "directions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "south",
+                    "south-east",
+                    "east",
+                    "north-east",
+                    "north",
+                    "north-west",
+                    "west",
+                    "south-west"
+                  ]
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Directions",
+            "description": "Only these directions of the animation, e.g. ['east'] for a side view (default: all it has). Fewer cost less, but name all you need in one call: directions share a picture, so one call each costs more in all."
+          },
           "estimate": {
             "type": "boolean",
             "title": "Estimate",
@@ -20766,7 +20770,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 1000,
+            "maxLength": 2000,
             "minLength": 1,
             "title": "Description",
             "description": "What to change (e.g. 'give him a red cape', 'make the armor gold')"
@@ -20782,7 +20786,7 @@
               }
             ],
             "title": "Width",
-            "description": "Target canvas width, a multiple of 4. Area must be at most 256x256 and each side at most 512. Defaults to the source image's width. The model re-renders at this size — it does not rescale."
+            "description": "Target canvas width, a multiple of 4. Area must be at most 256x256 and each side at most 512. Defaults to the source image's width. The model re-renders at this size — it does not rescale. The subject is redrawn in proportion, so this is how to make it smaller or larger."
           },
           "height": {
             "anyOf": [
@@ -23514,13 +23518,13 @@
             "maximum": 999.0,
             "minimum": 0.0,
             "title": "Init Image Strength",
-            "description": "How strongly to start from the source image (img2img). 0 (recommended) redraws from scratch using the source only as guidance; higher values keep more of the source, including its soft edges. At 300 results are usually softer than at 0, and far above that the model returns your source image rather than pixel art.",
+            "description": "Has no effect any more. Kept so that existing calls keep working.",
             "default": 0
           },
           "fixer": {
             "type": "boolean",
             "title": "Fixer",
-            "description": "Faithful mode. Stays closer to the source image instead of re-interpreting it as pixel art. It does not make the pixels cleaner, so leave it off unless the subject must stay close to the source. Use it with init_image_strength at about 50 to 100: at 0, colors can come out far too strong or washed out.",
+            "description": "Stays closer to the colors and details of the source. Turn it on when the subject must stay close to the source; small details such as faces can still change.",
             "default": false
           },
           "seed": {

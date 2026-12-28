@@ -45,12 +45,12 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 - [`POST /generate-image-v2`](https://api.pixellab.ai/v2/redoc#operation/generate_image_v2_generate_image_v2_post): Generate image (Pro)
 - [`POST /create-image-pixen`](https://api.pixellab.ai/v2/redoc#operation/generate_image_pixen_create_image_pixen_post): Create image (pixen)
 - [`POST /generate-with-style-v2`](https://api.pixellab.ai/v2/redoc#operation/generate_with_style_v2_generate_with_style_v2_post): Generate with style (Pro)
-- [`POST /create-image-pixflux`](https://api.pixellab.ai/v2/redoc#operation/generate_image_pixflux_create_image_pixflux_post): Create image (pixflux)
-- [`POST /create-image-pixflux-background`](https://api.pixellab.ai/v2/redoc#operation/create_image_pixflux_background_create_image_pixflux_background_post): Create image (pixflux, background)
-- [`POST /create-image-bitforge`](https://api.pixellab.ai/v2/redoc#operation/generate_image_bitforge_create_image_bitforge_post): Create image (bitforge)
 - [`POST /create-image-pro-flash`](https://api.pixellab.ai/v2/redoc#operation/create_image_pro_flash): Create image (Pro Flash)
 - [`GET /pro-flash/capabilities`](https://api.pixellab.ai/v2/redoc#operation/get_pro_flash_capabilities): Get Pro Flash capabilities
 - [`GET /pro-flash/cost`](https://api.pixellab.ai/v2/redoc#operation/get_pro_flash_cost): Estimate Pro Flash generation cost
+- [`POST /create-image-pixflux`](https://api.pixellab.ai/v2/redoc#operation/generate_image_pixflux_create_image_pixflux_post): Create image (pixflux)
+- [`POST /create-image-pixflux-background`](https://api.pixellab.ai/v2/redoc#operation/create_image_pixflux_background_create_image_pixflux_background_post): Create image (pixflux, background)
+- [`POST /create-image-bitforge`](https://api.pixellab.ai/v2/redoc#operation/generate_image_bitforge_create_image_bitforge_post): Create image (bitforge)
 
 #### Image to Pixel Art
 
@@ -67,8 +67,8 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 - [`POST /characters/animations`](https://api.pixellab.ai/v2/redoc#operation/create_character_animation_characters_animations_post): Create Character Animation
 - [`POST /animate-character`](https://api.pixellab.ai/v2/redoc#operation/create_character_animation_animate_character_post): Animate character
 - [`POST /create-character-state`](https://api.pixellab.ai/v2/redoc#operation/create_character_state_create_character_state_post): Create a state of an existing character
-- [`POST /create-character-with-4-directions`](https://api.pixellab.ai/v2/redoc#operation/create_character_with_4_directions_create_character_with_4_directions_post): Create character with 4 directions
 - [`POST /create-character-pro-flash`](https://api.pixellab.ai/v2/redoc#operation/create_character_pro_flash): Create character (Pro Flash)
+- [`POST /create-character-with-4-directions`](https://api.pixellab.ai/v2/redoc#operation/create_character_with_4_directions_create_character_with_4_directions_post): Create character with 4 directions
 
 #### Character Library
 
@@ -109,13 +109,13 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 
 - [`POST /create-1-direction-object`](https://api.pixellab.ai/v2/redoc#operation/create_1_direction_object_create_1_direction_object_post): Create a 1-direction object
 - [`POST /create-8-direction-object`](https://api.pixellab.ai/v2/redoc#operation/create_8_direction_object_create_8_direction_object_post): Create an 8-direction object
+- [`POST /create-object-pro-flash`](https://api.pixellab.ai/v2/redoc#operation/create_object_pro_flash): Create object (Pro Flash)
 - [`POST /objects/{object_id}/animations`](https://api.pixellab.ai/v2/redoc#operation/animate_object_objects__object_id__animations_post): Add an animation to an existing object
 - [`POST /objects/{object_id}/states`](https://api.pixellab.ai/v2/redoc#operation/create_object_state_objects__object_id__states_post): Create a state of an existing object
 - [`POST /objects/{object_id}/select-frames`](https://api.pixellab.ai/v2/redoc#operation/select_object_frames_objects__object_id__select_frames_post): Keep frames of a review object, or keep an 8-direction expansion
 - [`POST /objects/{object_id}/dismiss-review`](https://api.pixellab.ai/v2/redoc#operation/dismiss_review_objects__object_id__dismiss_review_post): Discard a review: a frame pack, or an 8-direction expansion
 - [`POST /objects/{object_id}/expand-rotations`](https://api.pixellab.ai/v2/redoc#operation/expand_object_rotations_objects__object_id__expand_rotations_post): Expand a 1-direction object into 8 directions
 - [`POST /objects/import`](https://api.pixellab.ai/v2/redoc#operation/import_object_objects_import_post): Import a PNG as an object
-- [`POST /create-object-pro-flash`](https://api.pixellab.ai/v2/redoc#operation/create_object_pro_flash): Create object (Pro Flash)
 
 #### Object Library
 
@@ -175,14 +175,14 @@ Grouped exactly as the [interactive docs](https://api.pixellab.ai/v2/docs) group
 - [`POST /edit-images-v2`](https://api.pixellab.ai/v2/redoc#operation/edit_images_v2_edit_images_v2_post): Edit images (Pro)
 - [`POST /edit-image-pixen`](https://api.pixellab.ai/v2/redoc#operation/edit_image_pixen_edit_image_pixen_post): Edit image (pixen)
 - [`POST /save-to-asset`](https://api.pixellab.ai/v2/redoc#operation/save_to_asset_save_to_asset_post): Save pixels into a stored asset
-- [`POST /edit-image`](https://api.pixellab.ai/v2/redoc#operation/edit_image_edit_image_post): Edit image
 - [`POST /edit-image-pro-flash`](https://api.pixellab.ai/v2/redoc#operation/edit_image_pro_flash): Edit image (Pro Flash)
+- [`POST /edit-image`](https://api.pixellab.ai/v2/redoc#operation/edit_image_edit_image_post): Edit image
 
 #### Inpaint
 
 - [`POST /inpaint-v3`](https://api.pixellab.ai/v2/redoc#operation/inpaint_v3_inpaint_v3_post): Inpaint image (Pro)
-- [`POST /inpaint`](https://api.pixellab.ai/v2/redoc#operation/generate_inpainting_inpaint_post): Inpaint image
 - [`POST /inpaint-image-pro-flash`](https://api.pixellab.ai/v2/redoc#operation/inpaint_image_pro_flash): Inpaint image (Pro Flash)
+- [`POST /inpaint`](https://api.pixellab.ai/v2/redoc#operation/generate_inpainting_inpaint_post): Inpaint image
 
 ### Maps & tiles
 

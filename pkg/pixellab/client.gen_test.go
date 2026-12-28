@@ -822,6 +822,387 @@ func TestClient_Error(t *testing.T) {
 		})
 	})
 
+	t.Run("CreateImageProFlash", func(t *testing.T) {
+		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
+
+		t.Run("transport error", func(t *testing.T) {
+			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
+			)}))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, io.EOF) {
+				t.Fatalf("want: %v, got: %v", io.EOF, err)
+			}
+		})
+
+		t.Run("unknown status code", func(t *testing.T) {
+			srv := apitest.NewServer(t, http.StatusTeapot)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if apiErr.Err != api.ErrUnknownStatusCode {
+				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
+			} else if apiErr.Response.StatusCode != http.StatusTeapot {
+				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+
+		t.Run("unknown content type", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "foo")
+				w.WriteHeader(http.StatusAccepted)
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("decoding error", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusAccepted)
+				_, _ = w.Write([]byte("invalid json"))
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
+				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
+			}
+		})
+
+		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			for range 2 {
+				if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err != nil {
+					t.Fatalf("debug mode decodes leniently: %v", err)
+				}
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
+			}
+		})
+
+		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
+			}
+		})
+
+		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
+			// a file where the debug file's directory would be
+			blocker := filepath.Join(t.TempDir(), "file")
+			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want the *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
+				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
+			}
+		})
+
+		t.Run("422 response", func(t *testing.T) {
+			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
+				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
+			}
+		})
+
+		t.Run("422 response decoding error", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+		})
+
+		t.Run("422 response unknown content type", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
+			}
+		})
+	})
+
+	t.Run("GetProFlashCapabilities", func(t *testing.T) {
+		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
+
+		t.Run("transport error", func(t *testing.T) {
+			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
+			)}))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.GetProFlashCapabilities(t.Context()); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, io.EOF) {
+				t.Fatalf("want: %v, got: %v", io.EOF, err)
+			}
+		})
+
+		t.Run("unknown status code", func(t *testing.T) {
+			srv := apitest.NewServer(t, http.StatusTeapot)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.GetProFlashCapabilities(t.Context()); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if apiErr.Err != api.ErrUnknownStatusCode {
+				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
+			} else if apiErr.Response.StatusCode != http.StatusTeapot {
+				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+	})
+
+	t.Run("GetProFlashCost", func(t *testing.T) {
+		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
+
+		t.Run("transport error", func(t *testing.T) {
+			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
+			)}))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, io.EOF) {
+				t.Fatalf("want: %v, got: %v", io.EOF, err)
+			}
+		})
+
+		t.Run("unknown status code", func(t *testing.T) {
+			srv := apitest.NewServer(t, http.StatusTeapot)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if apiErr.Err != api.ErrUnknownStatusCode {
+				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
+			} else if apiErr.Response.StatusCode != http.StatusTeapot {
+				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+
+		t.Run("422 response", func(t *testing.T) {
+			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
+				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
+			}
+		})
+
+		t.Run("422 response decoding error", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+		})
+
+		t.Run("422 response unknown content type", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
+			}
+		})
+	})
+
 	t.Run("CreateImagePixflux", func(t *testing.T) {
 		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
 
@@ -3716,6 +4097,232 @@ func TestClient_Error(t *testing.T) {
 		})
 	})
 
+	t.Run("CreateCharacterProFlash", func(t *testing.T) {
+		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
+
+		t.Run("transport error", func(t *testing.T) {
+			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
+			)}))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, io.EOF) {
+				t.Fatalf("want: %v, got: %v", io.EOF, err)
+			}
+		})
+
+		t.Run("unknown status code", func(t *testing.T) {
+			srv := apitest.NewServer(t, http.StatusTeapot)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if apiErr.Err != api.ErrUnknownStatusCode {
+				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
+			} else if apiErr.Response.StatusCode != http.StatusTeapot {
+				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+
+		t.Run("unknown content type", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "foo")
+				w.WriteHeader(http.StatusAccepted)
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("decoding error", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusAccepted)
+				_, _ = w.Write([]byte("invalid json"))
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
+				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
+			}
+		})
+
+		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateCharacterProFlashResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			for range 2 {
+				if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err != nil {
+					t.Fatalf("debug mode decodes leniently: %v", err)
+				}
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
+			}
+		})
+
+		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
+			}
+		})
+
+		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
+			// a file where the debug file's directory would be
+			blocker := filepath.Join(t.TempDir(), "file")
+			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want the *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
+				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
+			}
+		})
+
+		t.Run("422 response", func(t *testing.T) {
+			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
+				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
+			}
+		})
+
+		t.Run("422 response decoding error", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+		})
+
+		t.Run("422 response unknown content type", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
+			}
+		})
+	})
+
 	t.Run("CreateCharacterWith4Directions", func(t *testing.T) {
 		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
 
@@ -6104,6 +6711,232 @@ func TestClient_Error(t *testing.T) {
 			var apiErr *api.Error
 			if _, err := c.Create8DirectionObject(t.Context(), Create8DirectionObjectRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusTooManyRequests {
 				t.Fatalf("got: %v, want an api.Error holding the response", err)
+			}
+		})
+	})
+
+	t.Run("CreateObjectProFlash", func(t *testing.T) {
+		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
+
+		t.Run("transport error", func(t *testing.T) {
+			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
+			)}))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, io.EOF) {
+				t.Fatalf("want: %v, got: %v", io.EOF, err)
+			}
+		})
+
+		t.Run("unknown status code", func(t *testing.T) {
+			srv := apitest.NewServer(t, http.StatusTeapot)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if apiErr.Err != api.ErrUnknownStatusCode {
+				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
+			} else if apiErr.Response.StatusCode != http.StatusTeapot {
+				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+
+		t.Run("unknown content type", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "foo")
+				w.WriteHeader(http.StatusAccepted)
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("decoding error", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusAccepted)
+				_, _ = w.Write([]byte("invalid json"))
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
+				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
+			}
+		})
+
+		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateObjectProFlashResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			for range 2 {
+				if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err != nil {
+					t.Fatalf("debug mode decodes leniently: %v", err)
+				}
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
+			}
+		})
+
+		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
+			}
+		})
+
+		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
+			// a file where the debug file's directory would be
+			blocker := filepath.Join(t.TempDir(), "file")
+			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want the *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
+				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
+			}
+		})
+
+		t.Run("422 response", func(t *testing.T) {
+			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
+				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
+			}
+		})
+
+		t.Run("422 response decoding error", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+		})
+
+		t.Run("422 response unknown content type", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
 			}
 		})
 	})
@@ -18952,6 +19785,232 @@ func TestClient_Error(t *testing.T) {
 		})
 	})
 
+	t.Run("EditImageProFlash", func(t *testing.T) {
+		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
+
+		t.Run("transport error", func(t *testing.T) {
+			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
+			)}))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, io.EOF) {
+				t.Fatalf("want: %v, got: %v", io.EOF, err)
+			}
+		})
+
+		t.Run("unknown status code", func(t *testing.T) {
+			srv := apitest.NewServer(t, http.StatusTeapot)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if apiErr.Err != api.ErrUnknownStatusCode {
+				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
+			} else if apiErr.Response.StatusCode != http.StatusTeapot {
+				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+
+		t.Run("unknown content type", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "foo")
+				w.WriteHeader(http.StatusAccepted)
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("decoding error", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusAccepted)
+				_, _ = w.Write([]byte("invalid json"))
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
+				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
+			}
+		})
+
+		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			for range 2 {
+				if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err != nil {
+					t.Fatalf("debug mode decodes leniently: %v", err)
+				}
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
+			}
+		})
+
+		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
+			}
+		})
+
+		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
+			// a file where the debug file's directory would be
+			blocker := filepath.Join(t.TempDir(), "file")
+			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want the *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
+				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
+			}
+		})
+
+		t.Run("422 response", func(t *testing.T) {
+			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
+				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
+			}
+		})
+
+		t.Run("422 response decoding error", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+		})
+
+		t.Run("422 response unknown content type", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
+			}
+		})
+	})
+
 	t.Run("EditImage", func(t *testing.T) {
 		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
 
@@ -19472,6 +20531,232 @@ func TestClient_Error(t *testing.T) {
 			var apiErr *api.Error
 			if _, err := c.InpaintV3(t.Context(), InpaintV3Request{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusTooManyRequests {
 				t.Fatalf("got: %v, want an api.Error holding the response", err)
+			}
+		})
+	})
+
+	t.Run("InpaintImageProFlash", func(t *testing.T) {
+		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
+
+		t.Run("transport error", func(t *testing.T) {
+			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
+			)}))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, io.EOF) {
+				t.Fatalf("want: %v, got: %v", io.EOF, err)
+			}
+		})
+
+		t.Run("unknown status code", func(t *testing.T) {
+			srv := apitest.NewServer(t, http.StatusTeapot)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if apiErr.Err != api.ErrUnknownStatusCode {
+				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
+			} else if apiErr.Response.StatusCode != http.StatusTeapot {
+				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
+			}
+		})
+
+		t.Run("unknown content type", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "foo")
+				w.WriteHeader(http.StatusAccepted)
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("decoding error", func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusAccepted)
+				_, _ = w.Write([]byte("invalid json"))
+			}))
+			t.Cleanup(srv.Close)
+
+			baseURL, err := url.Parse(srv.URL)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(baseURL))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
+				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
+			}
+		})
+
+		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			for range 2 {
+				if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err != nil {
+					t.Fatalf("debug mode decodes leniently: %v", err)
+				}
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
+			}
+		})
+
+		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
+			}
+		})
+
+		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
+			// a file where the debug file's directory would be
+			blocker := filepath.Join(t.TempDir(), "file")
+			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want the *api.DecodingError", err)
+			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
+				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
+			}
+		})
+
+		t.Run("422 response", func(t *testing.T) {
+			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
+				t.Fatalf("got: %T, want: *api.Error", err)
+			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
+				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
+			}
+		})
+
+		t.Run("422 response decoding error", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
+				t.Fatalf("got: %T, want: *api.DecodingError", err)
+			}
+		})
+
+		t.Run("422 response unknown content type", func(t *testing.T) {
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if !errors.Is(err, api.ErrUnknownContentType) {
+				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
+			}
+		})
+
+		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
+				t.Fatal("expected error")
+			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
+				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
 			}
 		})
 	})
@@ -42174,1291 +43459,6 @@ func TestClient_Error(t *testing.T) {
 		})
 	})
 
-	t.Run("CreateImageProFlash", func(t *testing.T) {
-		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
-
-		t.Run("transport error", func(t *testing.T) {
-			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
-				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
-			)}))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, io.EOF) {
-				t.Fatalf("want: %v, got: %v", io.EOF, err)
-			}
-		})
-
-		t.Run("unknown status code", func(t *testing.T) {
-			srv := apitest.NewServer(t, http.StatusTeapot)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if apiErr.Err != api.ErrUnknownStatusCode {
-				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
-			} else if apiErr.Response.StatusCode != http.StatusTeapot {
-				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
-			}
-		})
-
-		t.Run("unknown content type", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "foo")
-				w.WriteHeader(http.StatusAccepted)
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("decoding error", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(http.StatusAccepted)
-				_, _ = w.Write([]byte("invalid json"))
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
-				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
-			}
-		})
-
-		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			for range 2 {
-				if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err != nil {
-					t.Fatalf("debug mode decodes leniently: %v", err)
-				}
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
-			}
-		})
-
-		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-
-		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
-			// a file where the debug file's directory would be
-			blocker := filepath.Join(t.TempDir(), "file")
-			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want the *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
-				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
-			}
-		})
-
-		t.Run("422 response", func(t *testing.T) {
-			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
-				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
-			}
-		})
-
-		t.Run("422 response decoding error", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-		})
-
-		t.Run("422 response unknown content type", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateImageProFlash(t.Context(), CreateImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-	})
-
-	t.Run("EditImageProFlash", func(t *testing.T) {
-		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
-
-		t.Run("transport error", func(t *testing.T) {
-			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
-				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
-			)}))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, io.EOF) {
-				t.Fatalf("want: %v, got: %v", io.EOF, err)
-			}
-		})
-
-		t.Run("unknown status code", func(t *testing.T) {
-			srv := apitest.NewServer(t, http.StatusTeapot)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if apiErr.Err != api.ErrUnknownStatusCode {
-				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
-			} else if apiErr.Response.StatusCode != http.StatusTeapot {
-				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
-			}
-		})
-
-		t.Run("unknown content type", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "foo")
-				w.WriteHeader(http.StatusAccepted)
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("decoding error", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(http.StatusAccepted)
-				_, _ = w.Write([]byte("invalid json"))
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
-				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
-			}
-		})
-
-		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			for range 2 {
-				if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err != nil {
-					t.Fatalf("debug mode decodes leniently: %v", err)
-				}
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
-			}
-		})
-
-		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-
-		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
-			// a file where the debug file's directory would be
-			blocker := filepath.Join(t.TempDir(), "file")
-			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want the *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
-				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
-			}
-		})
-
-		t.Run("422 response", func(t *testing.T) {
-			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
-				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
-			}
-		})
-
-		t.Run("422 response decoding error", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-		})
-
-		t.Run("422 response unknown content type", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.EditImageProFlash(t.Context(), EditImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-	})
-
-	t.Run("InpaintImageProFlash", func(t *testing.T) {
-		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
-
-		t.Run("transport error", func(t *testing.T) {
-			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
-				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
-			)}))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, io.EOF) {
-				t.Fatalf("want: %v, got: %v", io.EOF, err)
-			}
-		})
-
-		t.Run("unknown status code", func(t *testing.T) {
-			srv := apitest.NewServer(t, http.StatusTeapot)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if apiErr.Err != api.ErrUnknownStatusCode {
-				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
-			} else if apiErr.Response.StatusCode != http.StatusTeapot {
-				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
-			}
-		})
-
-		t.Run("unknown content type", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "foo")
-				w.WriteHeader(http.StatusAccepted)
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("decoding error", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(http.StatusAccepted)
-				_, _ = w.Write([]byte("invalid json"))
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
-				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
-			}
-		})
-
-		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, ProFlashImageResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			for range 2 {
-				if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err != nil {
-					t.Fatalf("debug mode decodes leniently: %v", err)
-				}
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
-			}
-		})
-
-		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-
-		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
-			// a file where the debug file's directory would be
-			blocker := filepath.Join(t.TempDir(), "file")
-			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want the *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
-				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
-			}
-		})
-
-		t.Run("422 response", func(t *testing.T) {
-			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
-				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
-			}
-		})
-
-		t.Run("422 response decoding error", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-		})
-
-		t.Run("422 response unknown content type", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.InpaintImageProFlash(t.Context(), InpaintImageProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-	})
-
-	t.Run("CreateCharacterProFlash", func(t *testing.T) {
-		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
-
-		t.Run("transport error", func(t *testing.T) {
-			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
-				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
-			)}))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, io.EOF) {
-				t.Fatalf("want: %v, got: %v", io.EOF, err)
-			}
-		})
-
-		t.Run("unknown status code", func(t *testing.T) {
-			srv := apitest.NewServer(t, http.StatusTeapot)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if apiErr.Err != api.ErrUnknownStatusCode {
-				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
-			} else if apiErr.Response.StatusCode != http.StatusTeapot {
-				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
-			}
-		})
-
-		t.Run("unknown content type", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "foo")
-				w.WriteHeader(http.StatusAccepted)
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("decoding error", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(http.StatusAccepted)
-				_, _ = w.Write([]byte("invalid json"))
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
-				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
-			}
-		})
-
-		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateCharacterProFlashResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			for range 2 {
-				if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err != nil {
-					t.Fatalf("debug mode decodes leniently: %v", err)
-				}
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
-			}
-		})
-
-		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-
-		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
-			// a file where the debug file's directory would be
-			blocker := filepath.Join(t.TempDir(), "file")
-			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want the *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
-				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
-			}
-		})
-
-		t.Run("422 response", func(t *testing.T) {
-			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
-				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
-			}
-		})
-
-		t.Run("422 response decoding error", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-		})
-
-		t.Run("422 response unknown content type", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateCharacterProFlash(t.Context(), CreateCharacterProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-	})
-
-	t.Run("CreateObjectProFlash", func(t *testing.T) {
-		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
-
-		t.Run("transport error", func(t *testing.T) {
-			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
-				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
-			)}))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, io.EOF) {
-				t.Fatalf("want: %v, got: %v", io.EOF, err)
-			}
-		})
-
-		t.Run("unknown status code", func(t *testing.T) {
-			srv := apitest.NewServer(t, http.StatusTeapot)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if apiErr.Err != api.ErrUnknownStatusCode {
-				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
-			} else if apiErr.Response.StatusCode != http.StatusTeapot {
-				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
-			}
-		})
-
-		t.Run("unknown content type", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "foo")
-				w.WriteHeader(http.StatusAccepted)
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("decoding error", func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(http.StatusAccepted)
-				_, _ = w.Write([]byte("invalid json"))
-			}))
-			t.Cleanup(srv.Close)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*jsontext.SyntacticError](decErr.Err); !ok {
-				t.Fatalf("got: %T, want: *jsontext.SyntacticError", decErr.Err)
-			}
-		})
-
-		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", apitest.WithUnknownMember(t, CreateObjectProFlashResponse{Status: JobStatusQueued}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			for range 2 {
-				if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err != nil {
-					t.Fatalf("debug mode decodes leniently: %v", err)
-				}
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
-			}
-		})
-
-		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-
-		t.Run("debug mode reports a debug file it cannot write", func(t *testing.T) {
-			// a file where the debug file's directory would be
-			blocker := filepath.Join(t.TempDir(), "file")
-			if err := os.WriteFile(blocker, nil, 0o600); err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusAccepted, "application/json", []byte("invalid json"))), WithDebugFile(filepath.Join(blocker, "interactions.json")))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want the *api.DecodingError", err)
-			} else if _, ok := errors.AsType[*fs.PathError](err); !ok {
-				t.Fatalf("got: %v, want the failure to write the debug file beside it", err)
-			}
-		})
-
-		t.Run("422 response", func(t *testing.T) {
-			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
-				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
-			}
-		})
-
-		t.Run("422 response decoding error", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-		})
-
-		t.Run("422 response unknown content type", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if _, err := c.CreateObjectProFlash(t.Context(), CreateObjectProFlashRequest{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-	})
-
-	t.Run("GetProFlashCapabilities", func(t *testing.T) {
-		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
-
-		t.Run("transport error", func(t *testing.T) {
-			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
-				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
-			)}))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if err := c.GetProFlashCapabilities(t.Context()); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, io.EOF) {
-				t.Fatalf("want: %v, got: %v", io.EOF, err)
-			}
-		})
-
-		t.Run("unknown status code", func(t *testing.T) {
-			srv := apitest.NewServer(t, http.StatusTeapot)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if err := c.GetProFlashCapabilities(t.Context()); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if apiErr.Err != api.ErrUnknownStatusCode {
-				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
-			} else if apiErr.Response.StatusCode != http.StatusTeapot {
-				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
-			}
-		})
-	})
-
-	t.Run("GetProFlashCost", func(t *testing.T) {
-		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
-
-		t.Run("transport error", func(t *testing.T) {
-			c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
-				func(*http.Request) (*http.Response, error) { return nil, io.EOF },
-			)}))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, io.EOF) {
-				t.Fatalf("want: %v, got: %v", io.EOF, err)
-			}
-		})
-
-		t.Run("unknown status code", func(t *testing.T) {
-			srv := apitest.NewServer(t, http.StatusTeapot)
-
-			baseURL, err := url.Parse(srv.URL)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(baseURL))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if apiErr.Err != api.ErrUnknownStatusCode {
-				t.Fatalf("got: %v, want: %v", apiErr.Err, api.ErrUnknownStatusCode)
-			} else if apiErr.Response.StatusCode != http.StatusTeapot {
-				t.Fatalf("got: %v, want: %v", apiErr.Response.StatusCode, http.StatusTeapot)
-			}
-		})
-
-		t.Run("422 response", func(t *testing.T) {
-			body, err := json.Marshal(HTTPValidationError{}, jsonOpts)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", body)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
-				t.Fatal("expected error")
-			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
-				t.Fatalf("got: %T, want: *api.Error", err)
-			} else if !apiErr.IsCustom || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
-				t.Fatalf("got: custom %t, status %d, want: custom, status %d", apiErr.IsCustom, apiErr.Response.StatusCode, http.StatusUnprocessableEntity)
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want it to be a *HTTPValidationError", err)
-			}
-		})
-
-		t.Run("422 response decoding error", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", []byte("invalid json"))))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
-				t.Fatalf("got: %T, want: *api.DecodingError", err)
-			}
-		})
-
-		t.Run("422 response unknown content type", func(t *testing.T) {
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "foo", nil)))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
-				t.Fatal("expected error")
-			} else if !errors.Is(err, api.ErrUnknownContentType) {
-				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
-			}
-		})
-
-		t.Run("422 response debug mode keeps an unknown member", func(t *testing.T) {
-			file := filepath.Join(t.TempDir(), "interactions.json")
-
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusUnprocessableEntity, "application/json", apitest.WithUnknownMember(t, HTTPValidationError{}, jsonOpts))), WithDebugFile(file))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			if err := c.GetProFlashCost(t.Context(), GetProFlashCostParams{}); err == nil {
-				t.Fatal("expected error")
-			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
-				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
-			}
-
-			if ias, err := cassette.InteractionsReadFile(file); err != nil {
-				t.Fatal(err)
-			} else if len(ias) != 1 {
-				t.Fatalf("the debug file holds %d calls, want the one that failed to decode", len(ias))
-			}
-		})
-	})
-
 	t.Run("GetBalance", func(t *testing.T) {
 		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
 
@@ -44151,6 +44151,46 @@ func TestClient_Error(t *testing.T) {
 // TestClient_Params sets every parameter it can to a value other than its zero value, and finds each in the request,
 // under its name and written as the client must write it.
 func TestClient_Params(t *testing.T) {
+	t.Run("GetProFlashCost", func(t *testing.T) {
+		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
+
+		var got *http.Request
+
+		c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+			func(r *http.Request) (*http.Response, error) {
+				got = r
+
+				return &http.Response{StatusCode: http.StatusTeapot, Header: http.Header{}, Body: http.NoBody, Request: r}, nil
+			},
+		)}))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		_ = c.GetProFlashCost(t.Context(), GetProFlashCostParams{
+			Operation:   OperationObject,
+			Width:       3,
+			Height:      4,
+			NDirections: 5,
+		})
+
+		if got == nil {
+			t.Fatal("no request was sent")
+		}
+
+		if v := got.URL.Query().Get("operation"); v != "object" {
+			t.Errorf("query %s: got %q, want %q", "operation", v, "object")
+		}
+		if v := got.URL.Query().Get("width"); v != "3" {
+			t.Errorf("query %s: got %q, want %q", "width", v, "3")
+		}
+		if v := got.URL.Query().Get("height"); v != "4" {
+			t.Errorf("query %s: got %q, want %q", "height", v, "4")
+		}
+		if v := got.URL.Query().Get("n_directions"); v != "5" {
+			t.Errorf("query %s: got %q, want %q", "n_directions", v, "5")
+		}
+	})
 	t.Run("ListCharacters", func(t *testing.T) {
 		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
 
@@ -44769,46 +44809,6 @@ func TestClient_Params(t *testing.T) {
 		}
 		if v := got.URL.Query().Get("offset"); v != "3" {
 			t.Errorf("query %s: got %q, want %q", "offset", v, "3")
-		}
-	})
-	t.Run("GetProFlashCost", func(t *testing.T) {
-		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
-
-		var got *http.Request
-
-		c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
-			func(r *http.Request) (*http.Response, error) {
-				got = r
-
-				return &http.Response{StatusCode: http.StatusTeapot, Header: http.Header{}, Body: http.NoBody, Request: r}, nil
-			},
-		)}))
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		_ = c.GetProFlashCost(t.Context(), GetProFlashCostParams{
-			Operation:   OperationObject,
-			Width:       3,
-			Height:      4,
-			NDirections: 5,
-		})
-
-		if got == nil {
-			t.Fatal("no request was sent")
-		}
-
-		if v := got.URL.Query().Get("operation"); v != "object" {
-			t.Errorf("query %s: got %q, want %q", "operation", v, "object")
-		}
-		if v := got.URL.Query().Get("width"); v != "3" {
-			t.Errorf("query %s: got %q, want %q", "width", v, "3")
-		}
-		if v := got.URL.Query().Get("height"); v != "4" {
-			t.Errorf("query %s: got %q, want %q", "height", v, "4")
-		}
-		if v := got.URL.Query().Get("n_directions"); v != "5" {
-			t.Errorf("query %s: got %q, want %q", "n_directions", v, "5")
 		}
 	})
 }

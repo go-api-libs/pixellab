@@ -479,6 +479,212 @@ func (c *Client) GenerateWithStyle(ctx context.Context, body GenerateWithStyleRe
 	}
 }
 
+// Create one native pixel-art image with an optional left-box style image.
+//
+// Poll GET /v2/background-jobs/{background_job_id}; completed last_response
+// contains encoded PNGs, image_url, source_image_id and actual billing usage.
+// Download through /mcp/images/{background_job_id}/download. Save the durable
+// source_image_id for later Pro Flash character/object rotations. Five image
+// generation units provisionally; query /v2/pro-flash/cost for current pricing.
+//
+// Optional colour palette (`target_palette`, beta): 2-256 hex colours the image
+// is drawn for and every result pixel is put on (1-bit, Game Boy, PICO-8, any
+// Lospec palette as hex), plus an optional `max_colors` cap. The style image
+// keeps lending its look; its colours give way to the palette.
+//
+//	POST /create-image-pro-flash
+func (c *Client) CreateImageProFlash(ctx context.Context, body CreateImageProFlashRequest) (*ProFlashImageResponse, error) {
+	u := c.baseURL.JoinPath("create-image-pro-flash")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusAccepted:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out ProFlashImageResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Get native presets, beta creation dimensions and supported controls.
+//
+//	GET /pro-flash/capabilities
+func (c *Client) GetProFlashCapabilities(ctx context.Context) error {
+	u := c.baseURL.JoinPath("pro-flash", "capabilities")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Separate provisional first-image and V3 rotation generation units.
+//
+// The total includes the first direction and requested rotations in one call. Finishing an
+// already-paid preview only charges the rotations component; a one-direction
+// object finalization is free. Actual billed usage is reported on job completion.
+//
+//	GET /pro-flash/cost
+func (c *Client) GetProFlashCost(ctx context.Context, params GetProFlashCostParams) error {
+	u := c.baseURL.JoinPath("pro-flash", "cost")
+
+	q := make(url.Values, 4)
+
+	q["operation"] = []string{string(params.Operation)}
+
+	q["width"] = []string{strconv.Itoa(params.Width)}
+
+	q["height"] = []string{strconv.Itoa(params.Height)}
+
+	if params.NDirections != 0 {
+		q["n_directions"] = []string{strconv.Itoa(params.NDirections)}
+	}
+
+	u.RawQuery = q.Encode()
+
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+		},
+		Host:       u.Host,
+		Method:     http.MethodGet,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusOK:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out struct{}
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return nil
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return err
+				}
+			}
+
+			return api.NewErrCustom(rsp, &out)
+		default:
+			return c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
 // Creates a pixel art image based on the provided parameters. Called "Create image (new)" in the plugin.
 //
 // Supported image size:
@@ -790,11 +996,10 @@ func (c *Client) CreateImageBitforge(ctx context.Context, body CreateImageBitfor
 //   - Keep the same aspect ratio as the input image
 //
 // **Staying close to the source:** by default the model reinterprets the image as
-// pixel art, which gives the cleanest pixels but can change colors and small
-// details. Set `fixer=true` (faithful mode) to stay closer to the source, and set
-// `init_image_strength` to about 50 to 100 with it. At 0, colors can come out far
-// too strong or washed out; above 100, the source's soft edges stay. Without
-// `fixer`, leave `init_image_strength` at 0.
+// pixel art, which can change colors and small details. Set `fixer=true` (faithful
+// mode) to stay closer to the colors and details of the source.
+// `init_image_strength` has no effect any more; it is kept so that existing calls
+// keep working.
 //
 // Using the Python client:
 // ```python
@@ -1467,7 +1672,7 @@ func (c *Client) CreateCharacterAnimation(ctx context.Context, body CreateCharac
 // - Priced by size and frame count: 64x64 at 4 / 8 / 16 / 40 frames = 1 / 1 / 2 / 6 generations per direction
 // - Optional `subject_description` / `initial_pose` describe the first frame; left out, they are read from the image
 // - Same custom keyframes, `keep_first_frame` and `enhance_prompt` as v3; one job per direction, ~1-7 min each
-// - `direction_prompts` (v3 too): one prompt per direction, all eight, as the website's per-direction enhancement writes them
+// - `direction_prompts` (v3 too): a prompt for each direction that needs its own; the rest use `action_description`
 //
 // **Template actions (website "Powered by V3" tiles):**
 // Set `template_action` (e.g. `"walking"`, `"punch"`) instead of `action_description`: the motion is written for each direction from the action, on `mode="pixminimax"` (default) or `mode="v3"` (walking, running and full sprinting only). Frame count is the action's own. The valid actions are the `template_action` enum.
@@ -1615,6 +1820,87 @@ func (c *Client) CreateCharacterState(ctx context.Context, body CreateCharacterS
 		// Source character not found
 		// Concurrent job limit reached
 		return nil, api.NewErrStatusCode(rsp)
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Generate a south-facing image from description, then create eight V3 views.
+//
+// First-direction generation is included in this one call. Supply image_size
+// and optional style_image to guide creation. Alternatively pass source_image_id
+// or first_frame to reuse a chosen south-facing image and pay only for rotations.
+// Pixels are preserved with transparent padding to the square V3 canvas.
+// `paperdoll_base` (from text only) draws it bald, in plain underwear and barefoot,
+// to dress with swappable equipment (`/characters/{id}/equipment`), as the
+// website's Character Creator offers it; same price.
+// Poll the job for itemized billing_stages and combined usage, then read
+// /v2/characters/{character_id} or download /mcp/characters/{character_id}/download.
+//
+//	POST /create-character-pro-flash
+func (c *Client) CreateCharacterProFlash(ctx context.Context, body CreateCharacterProFlashRequest) (*CreateCharacterProFlashResponse, error) {
+	u := c.baseURL.JoinPath("create-character-pro-flash")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusAccepted:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out CreateCharacterProFlashResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
 	case http.StatusUnprocessableEntity:
 		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
@@ -2643,13 +2929,95 @@ func (c *Client) Create8DirectionObject(ctx context.Context, body Create8Directi
 	}
 }
 
+// Generate an object from description and optionally add V3 views.
+//
+// With n_directions=1 it faces the way the description says, south if it does
+// not say; with n_directions=8 the first image always faces south.
+//
+// First-direction generation is included in this one call. Set image_size and
+// optional style_image; n_directions=1 generates one image, n_directions=8 also
+// generates rotations. Alternatively pass source_image_id or first_frame to
+// reuse a chosen image: one-direction finalization is then free and eight views
+// charge only rotations. Objects have no skeleton. The job reports billing_stages.
+// Poll the job, then read /v2/objects/{object_id}; download through
+// /mcp/objects/{object_id}/download (one-direction PNG or eight-direction ZIP).
+//
+//	POST /create-object-pro-flash
+func (c *Client) CreateObjectProFlash(ctx context.Context, body CreateObjectProFlashRequest) (*CreateObjectProFlashResponse, error) {
+	u := c.baseURL.JoinPath("create-object-pro-flash")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusAccepted:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out CreateObjectProFlashResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnprocessableEntity:
+		// Validation Error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
 // **Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). Prefer `mode='v3'` (default) — it usually produces higher quality results and is cheaper.
 //
 // Queues animation jobs — one per direction submitted. Returns immediately with the animation_group_id and per-direction job ids. For 8-direction objects you can later add more directions to the same animation by passing the returned `animation_group_id`. Pass `replace_existing=true` to regenerate a direction that's already been animated.
 //
 // **PixMiniMax (`mode='pixminimax'`, beta)**: longer clips — any multiple of 4 frames up to 40 — at any canvas up to 256x256.
 //
-// **Per-direction descriptions (`mode='v3'` or `'pixminimax'`)**: pass `direction_prompts` with all eight directions to animate each from its own text.
+// **Per-direction descriptions (`mode='v3'` or `'pixminimax'`)**: pass `direction_prompts` for the directions that need their own text; the rest use `animation_description`.
 //
 // **Interpolation mode (`mode='v3'` or `'pixminimax'`)**: pass `end_frame` to interpolate toward a target pose — the model animates between the start frame and the end frame. The start defaults to the object's idle frame for that direction, but you can override it with `custom_start_frame`. When either frame is provided, exactly one direction must be specified — for 8-direction objects, pass a one-element `directions` list (e.g. `directions=[<cardinal>]`).
 //
@@ -7117,6 +7485,12 @@ func (c *Client) EditImages(ctx context.Context, body EditImagesRequest) (*JobRe
 //     with the aligned size to use (64x224) — pad it with transparent pixels, never
 //     rescale pixel art.
 //
+// ### Making the subject smaller or larger
+// Set `width` and `height`. Words alone ("redraw him 63px tall") on an unchanged
+// canvas usually return the old size. The subject follows the canvas: an 80px man on
+// 96x96 comes out about 63px at 76x76. Pad the result with transparent pixels if you
+// need 96x96 back.
+//
 // ### Cost
 // 1 generation.
 //
@@ -7278,6 +7652,81 @@ func (c *Client) SaveToAsset(ctx context.Context, body SaveToAssetRequest) (*Sav
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Refused: the detail says what to change
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Edit one image at a supported native size using an instruction or reference.
+//
+// Query /v2/pro-flash/capabilities for exact native shapes. The source canvas
+// never grows or resizes. Reference art must fit the source canvas. Poll
+// /v2/background-jobs/{background_job_id}, then use its image_url or download.
+//
+//	POST /edit-image-pro-flash
+func (c *Client) EditImageProFlash(ctx context.Context, body EditImageProFlashRequest) (*ProFlashImageResponse, error) {
+	u := c.baseURL.JoinPath("edit-image-pro-flash")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusAccepted:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out ProFlashImageResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnprocessableEntity:
+		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out HTTPValidationError
@@ -7494,6 +7943,83 @@ func (c *Client) InpaintV3(ctx context.Context, body InpaintV3Request) (*JobResp
 		return nil, api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
 		// Validation error
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out HTTPValidationError
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	default:
+		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
+	}
+}
+
+// Replace only white mask pixels, preserving unmasked RGBA exactly.
+//
+// Source and mask must have identical supported native dimensions. Mask RGB
+// must be pure black/white; alpha does not change mask meaning. Empty masks
+// are rejected. Changes-only outputs are transparent outside the mask;
+// Modify current layer returns the full composite. Optional native context
+// requires its source bounding_box. Poll the returned background job.
+//
+//	POST /inpaint-image-pro-flash
+func (c *Client) InpaintImageProFlash(ctx context.Context, body InpaintImageProFlashRequest) (*ProFlashImageResponse, error) {
+	u := c.baseURL.JoinPath("inpaint-image-pro-flash")
+	req := (&http.Request{
+		Header: http.Header{
+			"Authorization": []string{c.bearer},
+			"User-Agent":    []string{c.userAgent},
+			"Content-Type":  []string{"application/json"},
+		},
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
+	}).WithContext(ctx)
+
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
+
+	rsp, ia, err := c.do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	switch rsp.StatusCode {
+	case http.StatusAccepted:
+		// Successful Response
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out ProFlashImageResponse
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			// a value of an enum the specification does not list decodes, but is news
+			if ia != nil && out.unknownEnum() {
+				if err := c.keep(ia); err != nil {
+					return nil, fmt.Errorf("recording the call: %w", err)
+				}
+			}
+
+			return &out, nil
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
+	case http.StatusUnprocessableEntity:
+		// Validation Error
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out HTTPValidationError
@@ -11287,7 +11813,7 @@ func (c *Client) GetCharacterEquipment(ctx context.Context, characterID uuid.UUI
 	}
 }
 
-// Draw a new item on every rotation of the character, cut out as its own layer per direction; it is worn once made. Hair, headwear and back items first get room above the head (the canvas grows about the pivot, nothing scaled). Works best on a paperdoll base (create-character-state with paperdoll_base). Tier 1+; returns a job id and the cost, charged when the item is on the character. Poll GET /background-jobs/{job_id} or GET .../equipment.
+// Draw a new item on every rotation of the character, cut out as its own layer per direction; it is worn once made. Hair, headwear and back items first get room above the head (the canvas grows about the pivot, nothing scaled). Works best on a paperdoll base (create-character-state with paperdoll_base). An item whose status is failed is drawn again, under its own id, by the same slot and description. Tier 1+; returns a job id and the cost, charged when the item is on the character. Poll GET /background-jobs/{job_id} or GET .../equipment.
 //
 //	POST /characters/{character_id}/equipment/items
 func (c *Client) CreateCharacterEquipmentItem(ctx context.Context, characterID uuid.UUID, body CreateCharacterEquipmentItemRequest) error {
@@ -11341,7 +11867,7 @@ func (c *Client) CreateCharacterEquipmentItem(ctx context.Context, characterID u
 		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
-		// Validation Error
+		// Invalid request, or pictures that don't fit each other
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out HTTPValidationError
@@ -11690,7 +12216,7 @@ func (c *Client) FitCharacterEquipmentHair(ctx context.Context, characterID uuid
 		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
-		// Validation Error
+		// Invalid request, or pictures that don't fit each other
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out HTTPValidationError
@@ -11709,7 +12235,7 @@ func (c *Client) FitCharacterEquipmentHair(ctx context.Context, characterID uuid
 	}
 }
 
-// Put items (default: every worn item) on every direction of one of the character's animations they are missing from: one dressing picture per item, each item cut out as its own layer per frame. Costs far more than the item did and copies what is wrong with it, so look at each item alone first: GET /characters/{character_id}/spritesheet?outfit=<item_id>. Tier 1+; returns a job id and the cost.
+// Put items (default: every worn item) on one of the character's animations, on every direction (or only `directions`) they are missing from: one dressing picture per item, each item cut out as its own layer per frame. Costs far more than the item did and copies what is wrong with it, so look at each item alone first: GET /characters/{character_id}/spritesheet?outfit=<item_id>. Tier 1+; returns a job id and the cost.
 //
 //	POST /characters/{character_id}/equipment/animations/{animation_group_id}
 func (c *Client) CharacterEquipmentAnimation(ctx context.Context, characterID uuid.UUID, animationGroupID uuid.UUID, body CharacterEquipmentAnimationRequest) error {
@@ -11763,7 +12289,7 @@ func (c *Client) CharacterEquipmentAnimation(ctx context.Context, characterID uu
 		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
-		// Validation Error
+		// Invalid request, or pictures that don't fit each other
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out HTTPValidationError
@@ -11836,7 +12362,7 @@ func (c *Client) TakeCharacterEquipmentApart(ctx context.Context, characterID uu
 		// Every background slot of the plan is in use. A running equipment job uses several: its drawing steps run side by side in free slots
 		return api.NewErrStatusCode(rsp)
 	case http.StatusUnprocessableEntity:
-		// Validation Error
+		// Invalid request, or pictures that don't fit each other
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out HTTPValidationError
@@ -15509,527 +16035,6 @@ func (c *Client) CancelBackgroundJob(ctx context.Context, jobID uuid.UUID) (*Can
 		}
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
-	}
-}
-
-// Create one native pixel-art image with an optional left-box style image.
-//
-// Poll GET /v2/background-jobs/{background_job_id}; completed last_response
-// contains encoded PNGs, image_url, source_image_id and actual billing usage.
-// Download through /mcp/images/{background_job_id}/download. Save the durable
-// source_image_id for later Pro Flash character/object rotations. Five image
-// generation units provisionally; query /v2/pro-flash/cost for current pricing.
-//
-// Optional colour palette (`target_palette`, beta): 2-256 hex colours the image
-// is drawn for and every result pixel is put on (1-bit, Game Boy, PICO-8, any
-// Lospec palette as hex), plus an optional `max_colors` cap. The style image
-// keeps lending its look; its colours give way to the palette.
-//
-//	POST /create-image-pro-flash
-func (c *Client) CreateImageProFlash(ctx context.Context, body CreateImageProFlashRequest) (*ProFlashImageResponse, error) {
-	u := c.baseURL.JoinPath("create-image-pro-flash")
-	req := (&http.Request{
-		Header: http.Header{
-			"Authorization": []string{c.bearer},
-			"User-Agent":    []string{c.userAgent},
-			"Content-Type":  []string{"application/json"},
-		},
-		Host:       u.Host,
-		Method:     http.MethodPost,
-		Proto:      "HTTP/1.1",
-		ProtoMajor: 1,
-		ProtoMinor: 1,
-		URL:        u,
-	}).WithContext(ctx)
-
-	send.JSON(req, body, jsonOptsRequest)
-	defer req.Body.Close()
-
-	rsp, ia, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer rsp.Body.Close()
-
-	switch rsp.StatusCode {
-	case http.StatusAccepted:
-		// Successful Response
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out ProFlashImageResponse
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			// a value of an enum the specification does not list decodes, but is news
-			if ia != nil && out.unknownEnum() {
-				if err := c.keep(ia); err != nil {
-					return nil, fmt.Errorf("recording the call: %w", err)
-				}
-			}
-
-			return &out, nil
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	case http.StatusUnprocessableEntity:
-		// Validation Error
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out HTTPValidationError
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			return nil, api.NewErrCustom(rsp, &out)
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	default:
-		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
-	}
-}
-
-// Edit one image at a supported native size using an instruction or reference.
-//
-// Query /v2/pro-flash/capabilities for exact native shapes. The source canvas
-// never grows or resizes. Reference art must fit the source canvas. Poll
-// /v2/background-jobs/{background_job_id}, then use its image_url or download.
-//
-//	POST /edit-image-pro-flash
-func (c *Client) EditImageProFlash(ctx context.Context, body EditImageProFlashRequest) (*ProFlashImageResponse, error) {
-	u := c.baseURL.JoinPath("edit-image-pro-flash")
-	req := (&http.Request{
-		Header: http.Header{
-			"Authorization": []string{c.bearer},
-			"User-Agent":    []string{c.userAgent},
-			"Content-Type":  []string{"application/json"},
-		},
-		Host:       u.Host,
-		Method:     http.MethodPost,
-		Proto:      "HTTP/1.1",
-		ProtoMajor: 1,
-		ProtoMinor: 1,
-		URL:        u,
-	}).WithContext(ctx)
-
-	send.JSON(req, body, jsonOptsRequest)
-	defer req.Body.Close()
-
-	rsp, ia, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer rsp.Body.Close()
-
-	switch rsp.StatusCode {
-	case http.StatusAccepted:
-		// Successful Response
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out ProFlashImageResponse
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			// a value of an enum the specification does not list decodes, but is news
-			if ia != nil && out.unknownEnum() {
-				if err := c.keep(ia); err != nil {
-					return nil, fmt.Errorf("recording the call: %w", err)
-				}
-			}
-
-			return &out, nil
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	case http.StatusUnprocessableEntity:
-		// Validation Error
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out HTTPValidationError
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			return nil, api.NewErrCustom(rsp, &out)
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	default:
-		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
-	}
-}
-
-// Replace only white mask pixels, preserving unmasked RGBA exactly.
-//
-// Source and mask must have identical supported native dimensions. Mask RGB
-// must be pure black/white; alpha does not change mask meaning. Empty masks
-// are rejected. Changes-only outputs are transparent outside the mask;
-// Modify current layer returns the full composite. Optional native context
-// requires its source bounding_box. Poll the returned background job.
-//
-//	POST /inpaint-image-pro-flash
-func (c *Client) InpaintImageProFlash(ctx context.Context, body InpaintImageProFlashRequest) (*ProFlashImageResponse, error) {
-	u := c.baseURL.JoinPath("inpaint-image-pro-flash")
-	req := (&http.Request{
-		Header: http.Header{
-			"Authorization": []string{c.bearer},
-			"User-Agent":    []string{c.userAgent},
-			"Content-Type":  []string{"application/json"},
-		},
-		Host:       u.Host,
-		Method:     http.MethodPost,
-		Proto:      "HTTP/1.1",
-		ProtoMajor: 1,
-		ProtoMinor: 1,
-		URL:        u,
-	}).WithContext(ctx)
-
-	send.JSON(req, body, jsonOptsRequest)
-	defer req.Body.Close()
-
-	rsp, ia, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer rsp.Body.Close()
-
-	switch rsp.StatusCode {
-	case http.StatusAccepted:
-		// Successful Response
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out ProFlashImageResponse
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			// a value of an enum the specification does not list decodes, but is news
-			if ia != nil && out.unknownEnum() {
-				if err := c.keep(ia); err != nil {
-					return nil, fmt.Errorf("recording the call: %w", err)
-				}
-			}
-
-			return &out, nil
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	case http.StatusUnprocessableEntity:
-		// Validation Error
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out HTTPValidationError
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			return nil, api.NewErrCustom(rsp, &out)
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	default:
-		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
-	}
-}
-
-// Generate a south-facing image from description, then create eight V3 views.
-//
-// First-direction generation is included in this one call. Supply image_size
-// and optional style_image to guide creation. Alternatively pass source_image_id
-// or first_frame to reuse a chosen south-facing image and pay only for rotations.
-// Pixels are preserved with transparent padding to the square V3 canvas.
-// `paperdoll_base` (from text only) draws it bald, in plain underwear and barefoot,
-// to dress with swappable equipment (`/characters/{id}/equipment`), as the
-// website's Character Creator offers it; same price.
-// Poll the job for itemized billing_stages and combined usage, then read
-// /v2/characters/{character_id} or download /mcp/characters/{character_id}/download.
-//
-//	POST /create-character-pro-flash
-func (c *Client) CreateCharacterProFlash(ctx context.Context, body CreateCharacterProFlashRequest) (*CreateCharacterProFlashResponse, error) {
-	u := c.baseURL.JoinPath("create-character-pro-flash")
-	req := (&http.Request{
-		Header: http.Header{
-			"Authorization": []string{c.bearer},
-			"User-Agent":    []string{c.userAgent},
-			"Content-Type":  []string{"application/json"},
-		},
-		Host:       u.Host,
-		Method:     http.MethodPost,
-		Proto:      "HTTP/1.1",
-		ProtoMajor: 1,
-		ProtoMinor: 1,
-		URL:        u,
-	}).WithContext(ctx)
-
-	send.JSON(req, body, jsonOptsRequest)
-	defer req.Body.Close()
-
-	rsp, ia, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer rsp.Body.Close()
-
-	switch rsp.StatusCode {
-	case http.StatusAccepted:
-		// Successful Response
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out CreateCharacterProFlashResponse
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			// a value of an enum the specification does not list decodes, but is news
-			if ia != nil && out.unknownEnum() {
-				if err := c.keep(ia); err != nil {
-					return nil, fmt.Errorf("recording the call: %w", err)
-				}
-			}
-
-			return &out, nil
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	case http.StatusUnprocessableEntity:
-		// Validation Error
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out HTTPValidationError
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			return nil, api.NewErrCustom(rsp, &out)
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	default:
-		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
-	}
-}
-
-// Generate an object from description and optionally add V3 views.
-//
-// With n_directions=1 it faces the way the description says, south if it does
-// not say; with n_directions=8 the first image always faces south.
-//
-// First-direction generation is included in this one call. Set image_size and
-// optional style_image; n_directions=1 generates one image, n_directions=8 also
-// generates rotations. Alternatively pass source_image_id or first_frame to
-// reuse a chosen image: one-direction finalization is then free and eight views
-// charge only rotations. Objects have no skeleton. The job reports billing_stages.
-// Poll the job, then read /v2/objects/{object_id}; download through
-// /mcp/objects/{object_id}/download (one-direction PNG or eight-direction ZIP).
-//
-//	POST /create-object-pro-flash
-func (c *Client) CreateObjectProFlash(ctx context.Context, body CreateObjectProFlashRequest) (*CreateObjectProFlashResponse, error) {
-	u := c.baseURL.JoinPath("create-object-pro-flash")
-	req := (&http.Request{
-		Header: http.Header{
-			"Authorization": []string{c.bearer},
-			"User-Agent":    []string{c.userAgent},
-			"Content-Type":  []string{"application/json"},
-		},
-		Host:       u.Host,
-		Method:     http.MethodPost,
-		Proto:      "HTTP/1.1",
-		ProtoMajor: 1,
-		ProtoMinor: 1,
-		URL:        u,
-	}).WithContext(ctx)
-
-	send.JSON(req, body, jsonOptsRequest)
-	defer req.Body.Close()
-
-	rsp, ia, err := c.do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer rsp.Body.Close()
-
-	switch rsp.StatusCode {
-	case http.StatusAccepted:
-		// Successful Response
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out CreateObjectProFlashResponse
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			// a value of an enum the specification does not list decodes, but is news
-			if ia != nil && out.unknownEnum() {
-				if err := c.keep(ia); err != nil {
-					return nil, fmt.Errorf("recording the call: %w", err)
-				}
-			}
-
-			return &out, nil
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	case http.StatusUnprocessableEntity:
-		// Validation Error
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out HTTPValidationError
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			return nil, api.NewErrCustom(rsp, &out)
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	default:
-		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
-	}
-}
-
-// Get native presets, beta creation dimensions and supported controls.
-//
-//	GET /pro-flash/capabilities
-func (c *Client) GetProFlashCapabilities(ctx context.Context) error {
-	u := c.baseURL.JoinPath("pro-flash", "capabilities")
-	req := (&http.Request{
-		Header: http.Header{
-			"Authorization": []string{c.bearer},
-			"User-Agent":    []string{c.userAgent},
-		},
-		Host:       u.Host,
-		Method:     http.MethodGet,
-		Proto:      "HTTP/1.1",
-		ProtoMajor: 1,
-		ProtoMinor: 1,
-		URL:        u,
-	}).WithContext(ctx)
-
-	rsp, ia, err := c.do(req)
-	if err != nil {
-		return err
-	}
-	defer rsp.Body.Close()
-
-	switch rsp.StatusCode {
-	case http.StatusOK:
-		// Successful Response
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out struct{}
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return err
-				}
-			}
-
-			return nil
-		default:
-			return c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	default:
-		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
-	}
-}
-
-// Separate provisional first-image and V3 rotation generation units.
-//
-// The total includes the first direction and requested rotations in one call. Finishing an
-// already-paid preview only charges the rotations component; a one-direction
-// object finalization is free. Actual billed usage is reported on job completion.
-//
-//	GET /pro-flash/cost
-func (c *Client) GetProFlashCost(ctx context.Context, params GetProFlashCostParams) error {
-	u := c.baseURL.JoinPath("pro-flash", "cost")
-
-	q := make(url.Values, 4)
-
-	q["operation"] = []string{string(params.Operation)}
-
-	q["width"] = []string{strconv.Itoa(params.Width)}
-
-	q["height"] = []string{strconv.Itoa(params.Height)}
-
-	if params.NDirections != 0 {
-		q["n_directions"] = []string{strconv.Itoa(params.NDirections)}
-	}
-
-	u.RawQuery = q.Encode()
-
-	req := (&http.Request{
-		Header: http.Header{
-			"Authorization": []string{c.bearer},
-			"User-Agent":    []string{c.userAgent},
-		},
-		Host:       u.Host,
-		Method:     http.MethodGet,
-		Proto:      "HTTP/1.1",
-		ProtoMajor: 1,
-		ProtoMinor: 1,
-		URL:        u,
-	}).WithContext(ctx)
-
-	rsp, ia, err := c.do(req)
-	if err != nil {
-		return err
-	}
-	defer rsp.Body.Close()
-
-	switch rsp.StatusCode {
-	case http.StatusOK:
-		// Successful Response
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out struct{}
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return err
-				}
-			}
-
-			return nil
-		default:
-			return c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	case http.StatusUnprocessableEntity:
-		// Validation Error
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out HTTPValidationError
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return err
-				}
-			}
-
-			return api.NewErrCustom(rsp, &out)
-		default:
-			return c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	default:
-		return c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
 }
 
