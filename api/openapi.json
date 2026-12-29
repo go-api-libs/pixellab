@@ -3798,7 +3798,7 @@
           "Rooms"
         ],
         "summary": "Create room",
-        "description": "Paint one room (a 7 x 6 grid of 32 px floor cells; top-down\n256x256 px, isometric or oblique) as pixel art, built and furnished for its theme, its doorways\nwhere `doors` puts them so rooms join up; the rock round its walls is transparent. A top-down\nroom's building kit can also come as a 16, 24, 48 or 64 px tileset, and an isometric or oblique\nroom can be drawn at those tile sizes (`tile_size`).\n\nReturns at once with a `room_id`; the room takes ~4 minutes, 1 in 10 over 8 (~8-11 with\n`pieces`). Poll `GET /rooms/{room_id}` until `status` is `completed`.\n\nCosts 20 generations (or $0.16 of credits) when the room is ready,\n25 ($0.20) with `tile_size` 48 or 64, and\n10 more for its pieces. Nothing is charged if it fails. Needs Tier 1 (Pixel\nApprentice) or higher.",
+        "description": "Paint one room (a 7 x 6 grid of 32 px floor cells; top-down\n256x256 px, isometric or oblique) as pixel art, built and furnished for its theme, its doorways\nwhere `doors` puts them so rooms join up; the rock round its walls is transparent. A top-down\nroom's building kit can also come as a 16, 24, 48 or 64 px tileset, and an isometric or oblique\nroom can be drawn at those tile sizes (`tile_size`).\n\nReturns at once with a `room_id`; the room takes ~2-4 minutes, a few over 8 (~4-7 with\n`pieces`). Poll `GET /rooms/{room_id}` until `status` is `completed`.\n\nCosts 20 generations (or $0.16 of credits) when the room is ready,\n25 ($0.20) with `tile_size` 48 or 64, and\n10 more for its pieces. Nothing is charged if it fails. Needs Tier 1 (Pixel\nApprentice) or higher.",
         "operationId": "CreateRoom",
         "requestBody": {
           "$ref": "#/components/requestBodies/CreateRoom"
@@ -3847,7 +3847,7 @@
           "Rooms"
         ],
         "summary": "Cut out a room's furniture",
-        "description": "Cut a painted room's furniture out as movable pieces, each with its own\nshadow, to move, remove or reuse in the website's room editor. Only when the furniture is to be\nrearranged: the painted room is complete without it. Oblique rooms have no furniture to cut yet.\n\nTakes ~5-8 minutes; poll `GET /rooms/{room_id}` until `pieces_status` is `completed`. Costs\n10 generations (or $0.08 of credits) when the pieces are\nready. Needs Tier 1 (Pixel Apprentice) or higher.",
+        "description": "Cut a painted room's furniture out as movable pieces, each with its own\nshadow, to move, remove or reuse in the website's room editor. Only when the furniture is to be\nrearranged: the painted room is complete without it. Oblique rooms have no furniture to cut yet.\n\nTakes ~2-4 minutes; poll `GET /rooms/{room_id}` until `pieces_status` is `completed`. Costs\n10 generations (or $0.08 of credits) when the pieces are\nready. Needs Tier 1 (Pixel Apprentice) or higher.",
         "operationId": "CutRoomOutFurniture",
         "responses": {
           "202": {
@@ -8411,7 +8411,7 @@
           },
           "item_descriptions": {
             "title": "Item Descriptions",
-            "description": "Per-object descriptions when the effective size produces multiple objects. Length must not exceed the object count derived from size. Supplying FEWER is allowed and does not shrink the grid: the remaining slots are generated from `description` instead, so they come back as extra objects in the same style rather than as variations of the items you listed.",
+            "description": "Per-object descriptions when the effective size produces multiple objects. Length must not exceed the object count derived from size. Supplying FEWER is allowed and does not shrink the grid: the remaining slots are generated from `description` instead, so they come back as extra objects in the same style rather than as variations of the items you listed. Name an item several times to get that many versions of it.",
             "anyOf": [
               {
                 "type": "array",
@@ -12141,7 +12141,7 @@
           },
           "pieces": {
             "title": "Pieces",
-            "description": "Also cut the furniture out as movable pieces, each with its own shadow, once the room is painted (~5-8 more minutes, charged on its own). Only when the furniture is to be rearranged: the painted room is complete without it, and POST /rooms/{room_id}/cut-out-furniture does it later",
+            "description": "Also cut the furniture out as movable pieces, each with its own shadow, once the room is painted (~2-4 more minutes, charged on its own). Only when the furniture is to be rearranged: the painted room is complete without it, and POST /rooms/{room_id}/cut-out-furniture does it later",
             "type": "boolean",
             "default": false
           },
@@ -12880,7 +12880,7 @@
           },
           "elevation": {
             "title": "Elevation",
-            "description": "tile_feature='tileset' on square_topdown, isometric or oblique only. Terrain height in pixels: raises the first terrain into a plateau with a cliff face down to the second. 0 = flat (default), at most 12; the cap is what fits the tile's top face and wall at this size and view, and a larger value is refused with it.",
+            "description": "tile_feature='tileset' on square_topdown, isometric or oblique only. Terrain height in pixels: raises the first terrain into a plateau with a cliff face down to the second. 0 = flat (default). At most an eighth of tile_size (32px: 4, 64px: 8, 96px: 12), on oblique a twelfth (32px: 3, 64px: 5, 96px: 8), and less when a small tile_depth_ratio makes the walls thinner than that.",
             "type": "integer",
             "minimum": 0,
             "maximum": 12,

@@ -10284,7 +10284,7 @@ func (c *Client) GetMapObject(ctx context.Context, objectID uuid.UUID) (*GetMapO
 // room's building kit can also come as a 16, 24, 48 or 64 px tileset, and an isometric or oblique
 // room can be drawn at those tile sizes (`tile_size`).
 //
-// Returns at once with a `room_id`; the room takes ~4 minutes, 1 in 10 over 8 (~8-11 with
+// Returns at once with a `room_id`; the room takes ~2-4 minutes, a few over 8 (~4-7 with
 // `pieces`). Poll `GET /rooms/{room_id}` until `status` is `completed`.
 //
 // Costs 20 generations (or $0.16 of credits) when the room is ready,
@@ -10373,7 +10373,7 @@ func (c *Client) CreateRoom(ctx context.Context, body CreateRoomRequest) (*RoomQ
 // shadow, to move, remove or reuse in the website's room editor. Only when the furniture is to be
 // rearranged: the painted room is complete without it. Oblique rooms have no furniture to cut yet.
 //
-// Takes ~5-8 minutes; poll `GET /rooms/{room_id}` until `pieces_status` is `completed`. Costs
+// Takes ~2-4 minutes; poll `GET /rooms/{room_id}` until `pieces_status` is `completed`. Costs
 // 10 generations (or $0.08 of credits) when the pieces are
 // ready. Needs Tier 1 (Pixel Apprentice) or higher.
 //

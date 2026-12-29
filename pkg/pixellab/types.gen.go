@@ -1024,7 +1024,7 @@ type Create1DirectionObjectRequest struct {
 	View CameraView `json:"view,omitzero"`
 	// Style reference images, PNG/JPEG base64 (max 256x256 px each). The output size is derived from the largest of these images and determines the max count: ≤85 → 8, ≤170 → 4, else → 1. When empty, a default style is used based on `view`.
 	StyleImages BaseImages `json:"style_images,omitzero"`
-	// Per-object descriptions when the effective size produces multiple objects. Length must not exceed the object count derived from size. Supplying FEWER is allowed and does not shrink the grid: the remaining slots are generated from `description` instead, so they come back as extra objects in the same style rather than as variations of the items you listed.
+	// Per-object descriptions when the effective size produces multiple objects. Length must not exceed the object count derived from size. Supplying FEWER is allowed and does not shrink the grid: the remaining slots are generated from `description` instead, so they come back as extra objects in the same style rather than as variations of the items you listed. Name an item several times to get that many versions of it.
 	ItemDescriptions []string `json:"item_descriptions,omitzero"`
 	// Colours the result must use and/or a colour cap: {"colors": ["#081820", "#346856", "#88c070", "#e0f8d0"], "name": "Game Boy", "max_colors": 4}. With colors every pixel of every object is one of them; max_colors (2-64) caps the colours of every object.
 	TargetPalette *TargetPalette `json:"target_palette,omitzero"`
@@ -2214,7 +2214,7 @@ type CreateRoomRequest struct {
 	Cells []string `json:"cells,omitzero"`
 	// Optional name; named from the theme when left out
 	Name string `json:"name,omitzero"`
-	// Also cut the furniture out as movable pieces, each with its own shadow, once the room is painted (~5-8 more minutes, charged on its own). Only when the furniture is to be rearranged: the painted room is complete without it, and POST /rooms/{room_id}/cut-out-furniture does it later
+	// Also cut the furniture out as movable pieces, each with its own shadow, once the room is painted (~2-4 more minutes, charged on its own). Only when the furniture is to be rearranged: the painted room is complete without it, and POST /rooms/{room_id}/cut-out-furniture does it later
 	Pieces bool `json:"pieces,omitzero"`
 	// A style room: another of your finished rooms, in the same view, whose look the new room takes (its walls, wall tops, floor, door, wall lights and hanging), so rooms of one building join up. The shape and the furniture are the new room's own; `theme` then says what this room is ("its kitchen")
 	StyleRoomID uuid.UUID `json:"style_room_id,omitzero"`
@@ -2386,7 +2386,7 @@ type CreateTilesProRequest struct {
 	BoundaryAmplitude float64 `json:"boundary_amplitude,omitzero"`
 	// Boundary shape for boundary_amplitude (the website's Reshuffle): another number gives a different coastline at the same amount.
 	BoundarySeed int `json:"boundary_seed,omitzero"`
-	// tile_feature='tileset' on square_topdown, isometric or oblique only. Terrain height in pixels: raises the first terrain into a plateau with a cliff face down to the second. 0 = flat (default), at most 12; the cap is what fits the tile's top face and wall at this size and view, and a larger value is refused with it.
+	// tile_feature='tileset' on square_topdown, isometric or oblique only. Terrain height in pixels: raises the first terrain into a plateau with a cliff face down to the second. 0 = flat (default). At most an eighth of tile_size (32px: 4, 64px: 8, 96px: 12), on oblique a twelfth (32px: 3, 64px: 5, 96px: 8), and less when a small tile_depth_ratio makes the walls thinner than that.
 	Elevation int `json:"elevation,omitzero"`
 	// Edge steepness, with elevation above 0: how far the drop spreads sideways. 0 = a cliff straight down (default), up to 2 = a gentle slope over more ground (the website steps it by 0.25).
 	StepSlope float64 `json:"step_slope,omitzero"`
