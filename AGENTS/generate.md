@@ -25,7 +25,8 @@ way a rule no longer fits, `go generate` fails and names the one to update:
   entry needs evidence that the API holds it to that format, which its comment
   gives.
 
-Where PixelLab refuses the fetch of its specification or `api/llms.txt` with
-403 Forbidden, as a host may refuse the server devtool's scheduled runs use,
-`go generate` keeps the committed copy and logs that it did; any other answer
-but 200 fails.
+In Claude Code and CI, `go generate` uses the committed copies of the
+specification and `api/llms.txt`, so `make verify` compares against them.
+Where PixelLab refuses the fetch with 403 Forbidden, as a host may refuse the
+server devtool's scheduled runs use, it keeps the committed copy and logs that
+it did; any other answer but 200 fails.

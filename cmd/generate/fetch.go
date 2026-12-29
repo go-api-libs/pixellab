@@ -18,14 +18,18 @@ const (
 	llmsPath    = "api/llms.txt"
 )
 
-// isClaudeCode is set in a Claude Code session, whose sandbox may not reach PixelLab: the copies in api/ are used as
+// isClaudeCode is set in a Claude Code session, whose sandbox may not reach PixelLab, and isCI in CI, where a change
+// upstream would fail make verify on a pull request that has nothing to do with it: both use the copies in api/ as
 // they are.
-var isClaudeCode = os.Getenv("CLAUDECODE") != ""
+var (
+	isClaudeCode = os.Getenv("CLAUDECODE") != ""
+	isCI         = os.Getenv("CI") != ""
+)
 
 // fetchUpstream replaces the copies of PixelLab's specification and LLM documentation in api/ with their newest
 // versions. The specification is indented, so that a diff of it shows what changed upstream.
 func fetchUpstream(ctx context.Context) error {
-	if isClaudeCode {
+	if isClaudeCode || isCI {
 		return nil
 	}
 
