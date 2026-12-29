@@ -624,8 +624,8 @@ func (c *Client) GetProFlashCost(ctx context.Context, params GetProFlashCostPara
 
 	q["height"] = []string{strconv.Itoa(params.Height)}
 
-	if params.NDirections != 0 {
-		q["n_directions"] = []string{strconv.Itoa(params.NDirections)}
+	if params.NDirections != nil {
+		q["n_directions"] = []string{strconv.Itoa(*params.NDirections)}
 	}
 
 	u.RawQuery = q.Encode()

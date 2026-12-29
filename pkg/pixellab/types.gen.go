@@ -94,7 +94,7 @@ type GetProFlashCostParams struct {
 	// The height of the image, in pixels.
 	Height int
 	// The number of directions of the character or object.
-	NDirections int
+	NDirections *int
 }
 
 // ListCharactersParams holds the query parameters for ListCharacters.
@@ -1077,7 +1077,7 @@ type CreateCanvaResponse struct {
 	Canvas         ImageSize `json:"canvas"`
 	RotationsMoved int       `json:"rotations_moved"`
 	// Objects only: map placements moved to the new canvas
-	PlacementsMoved int `json:"placements_moved,omitzero"`
+	PlacementsMoved *int `json:"placements_moved,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -2386,7 +2386,7 @@ type CreateTilesProRequest struct {
 	BoundaryAmplitude float64 `json:"boundary_amplitude,omitzero"`
 	// Boundary shape for boundary_amplitude (the website's Reshuffle): another number gives a different coastline at the same amount.
 	BoundarySeed int `json:"boundary_seed,omitzero"`
-	// tile_feature='tileset' on square_topdown, isometric or oblique only. Terrain height in pixels: raises the first terrain into a plateau with a cliff face down to the second. 0 = flat (default). At most an eighth of tile_size (32px: 4, 64px: 8, 96px: 12), on oblique a twelfth (32px: 3, 64px: 5, 96px: 8), and less when a small tile_depth_ratio makes the walls thinner than that.
+	// tile_feature='tileset' on square_topdown, isometric or oblique. Raises the first terrain this many px above the second (a trench's floor is the second). Max an eighth of tile_size (32px: 4, 64px: 8, 96px: 12), on oblique a twelfth (32px: 3, 64px: 5, 96px: 8). Isometric goes deeper with tile_depth_ratio=1 (32px: 16, 64px: 32).
 	Elevation int `json:"elevation,omitzero"`
 	// Edge steepness, with elevation above 0: how far the drop spreads sideways. 0 = a cliff straight down (default), up to 2 = a gentle slope over more ground (the website steps it by 0.25).
 	StepSlope float64 `json:"step_slope,omitzero"`
@@ -2864,9 +2864,9 @@ type DeleteCharacterResponse struct {
 	// ID of the deleted character
 	CharacterID uuid.UUID `json:"character_id,omitzero"`
 	// Number of storage files deleted
-	FilesDeleted int `json:"files_deleted,omitzero"`
+	FilesDeleted *int `json:"files_deleted,omitzero"`
 	// Number of animations deleted
-	AnimationsDeleted int `json:"animations_deleted,omitzero"`
+	AnimationsDeleted *int `json:"animations_deleted,omitzero"`
 	// Group (character) the deleted state belonged to
 	GroupID uuid.UUID `json:"group_id,omitzero"`
 	// Most recently updated remaining state in the group. Null when the deleted state was the last one and the group was removed too.
@@ -3722,9 +3722,9 @@ type GetCharacterResponse struct {
 	// Style settings used during generation
 	StyleSettings StyleSettings `json:"style_settings,omitzero"`
 	// Text guidance scale used
-	Guidance float64 `json:"guidance,omitzero"`
+	Guidance *float64 `json:"guidance,omitzero"`
 	// AI freedom parameter used
-	AiFreedom int `json:"ai_freedom,omitzero"`
+	AiFreedom *int `json:"ai_freedom,omitzero"`
 	// User-defined tags for filtering
 	Tags []string `json:"tags,omitzero"`
 	// Shared ID grouping sibling state characters (None if not part of a group)
@@ -3819,7 +3819,7 @@ type GetGenerateFontProJobResponse struct {
 	// Job status: processing, stalled, finalizing, failed, completed
 	Status  JobStatus `json:"status"`
 	JobID   uuid.UUID `json:"job_id"`
-	GlyphPx int       `json:"glyph_px,omitzero"`
+	GlyphPx *int      `json:"glyph_px,omitzero"`
 	// No-auth URL for the glyph-atlas PNG. Only present when status=completed.
 	DownloadAtlasURL string `json:"download_atlas_url,omitzero"`
 	// No-auth URL for the .ttf font file. Only present when status=completed.
@@ -3840,8 +3840,8 @@ type GetMapObjectResponse struct {
 	Status      JobStatus  `json:"status"`
 	ObjectID    uuid.UUID  `json:"object_id"`
 	Description string     `json:"description,omitzero"`
-	Width       int        `json:"width,omitzero"`
-	Height      int        `json:"height,omitzero"`
+	Width       *int       `json:"width,omitzero"`
+	Height      *int       `json:"height,omitzero"`
 	View        CameraView `json:"view,omitzero"`
 	CreatedAt   string     `json:"created_at,omitzero"`
 	// No-auth download URL for the PNG. Only present when status=completed. Warning: map objects auto-delete after 8 hours.
@@ -3892,9 +3892,9 @@ type GetObjectResponse struct {
 	// State group this object belongs to
 	GroupID uuid.UUID `json:"group_id,omitzero"`
 	// Progress percentage when not yet completed (None when status='completed')
-	ProgressPercent int `json:"progress_percent,omitzero"`
+	ProgressPercent *int `json:"progress_percent,omitzero"`
 	// Estimated seconds remaining when not yet completed
-	EtaSeconds int `json:"eta_seconds,omitzero"`
+	EtaSeconds *int `json:"eta_seconds,omitzero"`
 	// Animations on this object, grouped by animation_group_id
 	Animations ObjectAnimationGroups `json:"animations,omitzero"`
 }
@@ -3919,7 +3919,7 @@ type GetParallaxBackgroundResponse struct {
 	// While processing
 	Step string `json:"step,omitzero"`
 	// While processing
-	ProgressPercent int `json:"progress_percent,omitzero"`
+	ProgressPercent *int `json:"progress_percent,omitzero"`
 	// Why it failed (nothing was charged)
 	Err string `json:"error,omitzero"`
 	// The whole picture before it was made into layers. A failed background made from a description has it too when it was painted: send it as `image` to try the layers again
@@ -3971,9 +3971,9 @@ type GetPortraitCharacterProJobResponse struct {
 	// Job status: processing, stalled, finalizing, failed, completed
 	Status JobStatus `json:"status"`
 	JobID  uuid.UUID `json:"job_id"`
-	Width  int       `json:"width,omitzero"`
-	Height int       `json:"height,omitzero"`
-	Seed   int       `json:"seed,omitzero"`
+	Width  *int      `json:"width,omitzero"`
+	Height *int      `json:"height,omitzero"`
+	Seed   *int      `json:"seed,omitzero"`
 	// No-auth download URL for the sprite PNG. Only present when status=completed.
 	DownloadURL string `json:"download_url,omitzero"`
 }
@@ -3996,7 +3996,7 @@ type GetRoomResponse struct {
 	// While processing (GET /rooms/{room_id} only)
 	Stage string `json:"stage,omitzero"`
 	// While processing (GET /rooms/{room_id} only)
-	ProgressPercent int `json:"progress_percent,omitzero"`
+	ProgressPercent *int `json:"progress_percent,omitzero"`
 	// Why it failed (nothing was charged)
 	Err string `json:"error,omitzero"`
 	// The floor plan ('#' floor, '.' rock); null for rooms made before floor plans
@@ -4557,7 +4557,7 @@ type IsometricTileSummary struct {
 	// Tile description
 	Description string `json:"description"`
 	// Tile size in pixels
-	Size int `json:"size,omitzero"`
+	Size *int `json:"size,omitzero"`
 	// Tile shape (thin tile, thick tile, block)
 	TileShape IsometricTileShape `json:"tile_shape,omitzero"`
 	// ISO timestamp of tile creation
@@ -5046,9 +5046,9 @@ type LipSyncResponse struct {
 	// Spritesheet to read frames from (character form only).
 	GridURL string `json:"grid_url,omitzero"`
 	// Row of `mood` in the spritesheet (character form only).
-	Row int `json:"row,omitzero"`
+	Row *int `json:"row,omitzero"`
 	// Total rows in the spritesheet (character form only).
-	Rows int `json:"rows,omitzero"`
+	Rows *int `json:"rows,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -6168,7 +6168,7 @@ type SelectObjectFramesResponse struct {
 	// New objects made from the selected frames (empty when an expansion was kept)
 	CreatedObjectIDs []string `json:"created_object_ids"`
 	// Set when an 8-direction expansion was kept: the object's direction count, 8
-	Directions int `json:"directions,omitzero"`
+	Directions *int `json:"directions,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -6513,7 +6513,7 @@ type Song struct {
 	// The MP3, once completed (no auth needed)
 	AudioURL string `json:"audio_url"`
 	// Its length, once completed
-	DurationMs int `json:"duration_ms"`
+	DurationMs *int `json:"duration_ms"`
 	// The style text it was made from
 	Style        string `json:"style"`
 	Instrumental bool   `json:"instrumental"`
@@ -6522,9 +6522,9 @@ type Song struct {
 	AutoLyrics bool   `json:"auto_lyrics"`
 	About      string `json:"about"`
 	// The length asked for; null = auto
-	LengthS     int     `json:"length_s"`
-	Exclude     string  `json:"exclude"`
-	StyleWeight float64 `json:"style_weight"`
+	LengthS     *int     `json:"length_s"`
+	Exclude     string   `json:"exclude"`
+	StyleWeight *float64 `json:"style_weight"`
 	// 1 or 2: a request makes two takes
 	Take int `json:"take"`
 	// Shared by the two takes of a request (take 1's id)
@@ -6534,9 +6534,9 @@ type Song struct {
 	// A loop: the song it loops
 	LoopOf string `json:"loop_of"`
 	// A loop: where playback jumps back to, in seconds
-	LoopStartS float64 `json:"loop_start_s"`
+	LoopStartS *float64 `json:"loop_start_s"`
 	// A loop: where playback jumps back from, in seconds
-	LoopEndS float64 `json:"loop_end_s"`
+	LoopEndS *float64 `json:"loop_end_s"`
 	// A completed loop: a zip with its intro, loop and outro as .ogg files, where the loop file repeats without a gap on its own (no auth needed; cut when fetched, a few seconds). Null when the song is not a loop
 	LoopFilesURL string `json:"loop_files_url"`
 	CreatedAt    string `json:"created_at"`
@@ -6569,7 +6569,7 @@ type SoundEffect struct {
 	// The WAV, once completed (no auth needed)
 	AudioURL string `json:"audio_url"`
 	// Its length, once completed
-	DurationMs int    `json:"duration_ms"`
+	DurationMs *int   `json:"duration_ms"`
 	Prompt     string `json:"prompt"`
 	// The length asked for
 	Seconds   float64 `json:"seconds"`
@@ -7114,8 +7114,8 @@ type TilesProSummary struct {
 	Name        string      `json:"name"`
 	Description string      `json:"description"`
 	TileType    TileType    `json:"tile_type"`
-	TileSize    int         `json:"tile_size"`
-	NTiles      int         `json:"n_tiles"`
+	TileSize    *int        `json:"tile_size"`
+	NTiles      *int        `json:"n_tiles"`
 	TileView    TileView    `json:"tile_view"`
 	CreatedAt   string      `json:"created_at"`
 	Status      AssetStatus `json:"status"`
@@ -7299,9 +7299,9 @@ type UIAssetDetail struct {
 	// ISO timestamp
 	CreatedAt string `json:"created_at"`
 	// Progress when processing (null when completed)
-	ProgressPercent int `json:"progress_percent,omitzero"`
+	ProgressPercent *int `json:"progress_percent,omitzero"`
 	// Estimated seconds remaining when processing
-	EtaSeconds int `json:"eta_seconds,omitzero"`
+	EtaSeconds *int `json:"eta_seconds,omitzero"`
 	// template (a generated panel) | element (split from a template) | state (an element's hover/pressed/... variant); null while processing
 	Kind UIAssetKind `json:"kind,omitzero"`
 	// Elements and states: the template they belong to
@@ -7761,9 +7761,9 @@ type UploadedImage struct {
 // Usage defines a model
 type Usage struct {
 	Type UsageType `json:"type,omitzero"`
-	Usd  float64   `json:"usd,omitzero"`
+	Usd  *float64  `json:"usd,omitzero"`
 	// Number of subscription generations charged (only set when type is 'generations')
-	Generations float64 `json:"generations,omitzero"`
+	Generations *float64 `json:"generations,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode

@@ -44171,7 +44171,7 @@ func TestClient_Params(t *testing.T) {
 			Operation:   OperationObject,
 			Width:       3,
 			Height:      4,
-			NDirections: 5,
+			NDirections: new(5),
 		})
 
 		if got == nil {
