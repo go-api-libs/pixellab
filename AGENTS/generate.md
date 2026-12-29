@@ -24,3 +24,8 @@ way a rule no longer fits, `go generate` fails and names the one to update:
 - `formats` in `formats.go`: the format of a string upstream leaves bare. An
   entry needs evidence that the API holds it to that format, which its comment
   gives.
+
+Where PixelLab refuses the fetch of its specification or `api/llms.txt` with
+403 Forbidden, as a host may refuse the server devtool's scheduled runs use,
+`go generate` keeps the committed copy and logs that it did; any other answer
+but 200 fails.
