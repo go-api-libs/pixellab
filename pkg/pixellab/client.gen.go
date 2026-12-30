@@ -5666,7 +5666,8 @@ func (c *Client) AnimateWithSkeleton(ctx context.Context, body AnimateWithSkelet
 // your agent's own model, free for subscribers, and your agent sees every frame.
 //
 // ### Result
-// Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds (usually 30-90 s).
+// Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds (usually 30-90 s;
+// ultra 1-4 minutes).
 // When `status` is `completed`, `last_response` has:
 // - `files`: download links (no auth needed): `<name>.gif`, the spritesheet `<name>.png`
 //   - `<name>.json` (frames, durations, `pivot` and `meta.anchor`: where the effect's
@@ -5682,17 +5683,18 @@ func (c *Client) AnimateWithSkeleton(ctx context.Context, body AnimateWithSkelet
 // delivered: the quote, or more when the effect took much longer (the overrun past 25% of
 // the quote), never more than 2x the quote.
 //
-// | | lite | pro |
-// |---|---|---|
-// | new effect, no sprite or up to 128 px | 1 | 6 (8 with a sprite) |
-// | change (with `conversation`) | 1 | 4 |
-// | sprite up to 256 px | 3 (change 2) | 14 (change 5) |
-// | sprite up to 512 px | 5 (change 2) | 28 (change 8) |
+// | | lite | pro | ultra |
+// |---|---|---|---|
+// | new effect, no sprite or up to 128 px | 1 | 6 (8 with a sprite) | 35 |
+// | change (with `conversation`) | 1 | 4 | 25 |
+// | sprite up to 256 px | 3 (change 2) | 14 (change 5) | 50 (change 28) |
+// | sprite up to 512 px | 5 (change 2) | 28 (change 8) | 55 (change 35) |
 //
-// An animated sprite adds a little per frame. A longer `prompt` costs pro more: from 400
-// characters its quote is 1.25x, from 1,000 characters 1.5x, rounded up (a new effect with
-// no sprite: 6, then 8, then 9). Changing a bigger effect costs pro more too: 3 more for
-// every 16 layers past 8, rounded up with the rest (a 24-layer effect's change: 7). From
+// An animated sprite adds a little per frame. A longer `prompt` costs pro and ultra more: from
+// 400 characters the quote is 1.25x, from 1,000 characters 1.5x, rounded up (a new effect with
+// no sprite: 6, then 8, then 9). Changing a bigger effect costs them more too: 3 (ultra:
+// 4) more for every 16 layers past 8, rounded up with the rest (a 24-layer effect's change:
+// 7 on pro, 29 on ultra). From
 // 700 characters lite's quote is 2x (a new effect with no sprite: 2); the effect's size
 // never changes it.
 //
@@ -10454,7 +10456,7 @@ func (c *Client) CutRoomOutFurniture(ctx context.Context, roomID uuid.UUID) (*Ro
 // Objects as 1-direction objects, each over its shadow, as the website's Add to Objects makes them
 // and linked to the room the same way: any or all of them in one call. From there the object tools
 // take them (rotate to 8 directions, animate, new states, edit). Free. A piece already in Objects
-// gives the object it became; one too big for Objects with its shadow (over 256 px) is named with
+// gives the object it became; one too big for Objects with its shadow (over 400 px) is named with
 // its size instead (the room pack has every piece). Open to every plan: they stay yours after a
 // downgrade.
 //
@@ -12969,7 +12971,7 @@ func (c *Client) GetObjectZip(ctx context.Context, objectID uuid.UUID) (io.ReadC
 	}
 }
 
-// Add your own pixel art to your object library as a completed 1-direction object, the same as uploading it on the website. It can then be animated, given states, exported and placed on maps like a generated one. PNG only, up to 256x256. Free.
+// Add your own pixel art to your object library as a completed 1-direction object, the same as uploading it on the website. It can then be animated, given states, exported and placed on maps like a generated one. PNG only, up to 400x400. Free.
 //
 //	POST /objects/import
 func (c *Client) SetObjectImport(ctx context.Context, body SetObjectImportRequest) (*SetObjectImportResponse, error) {

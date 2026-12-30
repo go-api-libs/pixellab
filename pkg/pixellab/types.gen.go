@@ -51,6 +51,7 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 	json.MarshalToFunc(api.KnownEnum[CreatePortraitCharacterProRequestDirection]),
 	json.MarshalToFunc(api.KnownEnum[CreateTilesProRequestQuality]),
 	json.MarshalToFunc(api.KnownEnum[CreateTilesetMode]),
+	json.MarshalToFunc(api.KnownEnum[CreateVfxRequestArtist]),
 	json.MarshalToFunc(api.KnownEnum[CreateVocalAnimationEngine]),
 	json.MarshalToFunc(api.KnownEnum[Detail]),
 	json.MarshalToFunc(api.KnownEnum[Direction]),
@@ -64,9 +65,9 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 	json.MarshalToFunc(api.KnownEnum[IsometricTileShape]),
 	json.MarshalToFunc(api.KnownEnum[KeepTerrain]),
 	json.MarshalToFunc(api.KnownEnum[Mood]),
-	json.MarshalToFunc(api.KnownEnum[NormalMapMode]),
 	json.MarshalToFunc(api.KnownEnum[NormalMapRequestConvention]),
 	json.MarshalToFunc(api.KnownEnum[NormalMapRequestKind]),
+	json.MarshalToFunc(api.KnownEnum[NormalMapRequestMode]),
 	json.MarshalToFunc(api.KnownEnum[Outline]),
 	json.MarshalToFunc(api.KnownEnum[OutlineMode]),
 	json.MarshalToFunc(api.KnownEnum[OutputMethod]),
@@ -1017,7 +1018,7 @@ type CorrectPixelartRequest struct {
 // Request to create a 1-direction object.
 type Create1DirectionObjectRequest struct {
 	Description string `json:"description"`
-	// Square image size in pixels (16-256). Defaults to 64 when omitted. Cannot be set together with `style_images` — when style_images are provided, the largest style image determines the output size. The effective size also determines how many candidate objects the generator produces in one shot (≤42→64, ≤85→16, ≤170→4, else 1). When >1, the resulting object enters 'review' status — call POST /v2/objects/{id}/select-frames (or use the review UI) to pick which to keep.
+	// Square image size in pixels (16-256). Defaults to 64 when omitted. Leave it out with `style_images`: the largest style image determines the output size, and another size is refused. The effective size also determines how many candidate objects the generator produces in one shot (≤42→64, ≤85→16, ≤170→4, else 1). When >1, the resulting object enters 'review' status — call POST /v2/objects/{id}/select-frames (or use the review UI) to pick which to keep.
 	Size int `json:"size,omitzero"`
 	// View.
 	// One of: top-down, sidescroller. Defaults to "top-down".
@@ -1050,7 +1051,7 @@ func (v *Create1DirectionObjectResponse) unknownEnum() bool {
 // Request to create an 8-direction object.
 type Create8DirectionObjectRequest struct {
 	Description string `json:"description"`
-	// Square image size in pixels (24-168 — below 24 the eight angles stop being distinguishable, above 168 the pipeline rejects it; use the 1-direction endpoint for 16px). Defaults to 64 when omitted. Cannot be set together with `reference_image` or `style_image` — in those cases the image dimensions determine the output size. The finished canvas is padded to fit the generation grid, so it can be larger than requested (34x34 for 32, 85x85 for 69); GET /objects/{id} reports the final size once completed.
+	// Square image size in pixels (24-168 — below 24 the eight angles stop being distinguishable, above 168 the pipeline rejects it; use the 1-direction endpoint for 16px). Defaults to 64 when omitted. Leave it out with `reference_image` or `style_image`: the image determines the output size, and another size is refused. The finished canvas is padded to fit the generation grid, so it can be larger than requested (34x34 for 32, 85x85 for 69); GET /objects/{id} reports the final size once completed.
 	Size int `json:"size,omitzero"`
 	// Camera angle.
 	// One of: low top-down, high top-down, side. Defaults to "low top-down".
@@ -2708,8 +2709,8 @@ type CreateVfxRequest struct {
 	SpriteFrames int `json:"sprite_frames,omitzero"`
 	// How fast the sprite's animation plays. Default: a GIF's own timing, else 12.
 	SpriteFps int `json:"sprite_fps,omitzero"`
-	// lite (recommended): good for most effects, and cheap (1 generation for most). pro: for very detailed effects, at a higher price (see Cost).
-	Artist NormalMapMode `json:"artist,omitzero"`
+	// lite (recommended): good for most effects, and cheap (1 generation for most). pro: for very detailed effects, at a higher price (see Cost). ultra: the best-looking effects, at the highest price (usually 1-4 minutes).
+	Artist CreateVfxRequestArtist `json:"artist,omitzero"`
 	// Change one of your saved effects (a previous result's `effect_id`, or one from the website's My effects). It is saved over in place and keeps its own sprite.
 	EffectID uuid.UUID `json:"effect_id,omitzero"`
 	// The `conversation` of the previous result, with its `effect_id`: the change is then priced as a change, not a new effect.
@@ -2718,6 +2719,25 @@ type CreateVfxRequest struct {
 	Name string `json:"name,omitzero"`
 	// Also make the game pack ZIP: one spritesheet per piece (the whole effect, behind and in front of the sprite, each part) + manifest.json with where each goes. Adds a few seconds.
 	GamePack bool `json:"game_pack,omitzero"`
+}
+
+// lite (recommended): good for most effects, and cheap (1 generation for most). pro: for very detailed effects, at a higher price (see Cost). ultra: the best-looking effects, at the highest price (usually 1-4 minutes).
+type CreateVfxRequestArtist string
+
+const (
+	CreateVfxRequestArtistLite  CreateVfxRequestArtist = "lite"
+	CreateVfxRequestArtistPro   CreateVfxRequestArtist = "pro"
+	CreateVfxRequestArtistUltra CreateVfxRequestArtist = "ultra"
+)
+
+// Valid indicates whether the value is a known member of the CreateVfxRequestArtist enum.
+func (e CreateVfxRequestArtist) Valid() bool {
+	switch e {
+	case CreateVfxRequestArtistLite, CreateVfxRequestArtistPro, CreateVfxRequestArtistUltra:
+		return true
+	default:
+		return false
+	}
 }
 
 // CreateVfxResponse defines a model
@@ -3450,7 +3470,7 @@ type FurnitureObject struct {
 	ObjectID uuid.UUID `json:"object_id"`
 	// Made by this call; false: it was in Objects already, or is too big
 	Added bool `json:"added"`
-	// Its size with its shadow (WxH) when over Objects' 256 px: it is in the room pack instead
+	// Its size with its shadow (WxH) when over Objects' 400 px: it is in the room pack instead
 	TooBig string `json:"too_big,omitzero"`
 }
 
@@ -5283,24 +5303,6 @@ type MotionSliders struct {
 	LegExtension float64 `json:"leg_extension,omitzero"`
 }
 
-// NormalMapMode defines a model
-type NormalMapMode string
-
-const (
-	NormalMapModeLite NormalMapMode = "lite"
-	NormalMapModePro  NormalMapMode = "pro"
-)
-
-// Valid indicates whether the value is a known member of the NormalMapMode enum.
-func (e NormalMapMode) Valid() bool {
-	switch e {
-	case NormalMapModeLite, NormalMapModePro:
-		return true
-	default:
-		return false
-	}
-}
-
 // NormalMapRequest defines a model
 type NormalMapRequest struct {
 	// The sprite as base64 PNG, 8 to 512 px per side. An animation is a horizontal strip of `frames` equal frames.
@@ -5310,7 +5312,7 @@ type NormalMapRequest struct {
 	// opengl: green = up (Godot, Unity, Phaser); directx: green = down (Unreal).
 	Convention NormalMapRequestConvention `json:"convention,omitzero"`
 	// lite (0.1 generation, recommended): from the art alone, in about a second, and almost always as good; set kind with it for isometric, sidescroller and UI art. pro (0.5 generation): each part of the picture is planned, its shape, what is in front, what is sunk into it.
-	Mode NormalMapMode `json:"mode,omitzero"`
+	Mode NormalMapRequestMode `json:"mode,omitzero"`
 	// What the picture is: character (a character, creature or portrait), object (an item or effect), topdown (a map, scene or tileset seen from above), side (a side view: sidescroller tiles, a landscape), iso (isometric tiles and objects) or ui (panels, buttons, frames). Left out, it is read from the picture; set it when you know, above all for sidescroller, isometric and UI art.
 	Kind NormalMapRequestKind `json:"kind,omitzero"`
 	// How far every pixel tilts away from facing the viewer.
@@ -5359,6 +5361,24 @@ const (
 func (e NormalMapRequestKind) Valid() bool {
 	switch e {
 	case NormalMapRequestKindCharacter, NormalMapRequestKindObject, NormalMapRequestKindTopdown, NormalMapRequestKindSide, NormalMapRequestKindIso, NormalMapRequestKindUI:
+		return true
+	default:
+		return false
+	}
+}
+
+// lite (0.1 generation, recommended): from the art alone, in about a second, and almost always as good; set kind with it for isometric, sidescroller and UI art. pro (0.5 generation): each part of the picture is planned, its shape, what is in front, what is sunk into it.
+type NormalMapRequestMode string
+
+const (
+	NormalMapRequestModeLite NormalMapRequestMode = "lite"
+	NormalMapRequestModePro  NormalMapRequestMode = "pro"
+)
+
+// Valid indicates whether the value is a known member of the NormalMapRequestMode enum.
+func (e NormalMapRequestMode) Valid() bool {
+	switch e {
+	case NormalMapRequestModeLite, NormalMapRequestModePro:
 		return true
 	default:
 		return false
@@ -6238,7 +6258,7 @@ func (v *SetCharacterPortraitResponse) unknownEnum() bool {
 
 // SetObjectImportRequest defines a model
 type SetObjectImportRequest struct {
-	// The PNG to import, at most 256x256. Stored exactly as sent. JPEG is refused: its compression artifacts ruin pixel art.
+	// The PNG to import, at most 400x400. Stored exactly as sent. JPEG is refused: its compression artifacts ruin pixel art.
 	Image BaseImage `json:"image"`
 	// Object name (optional)
 	Name string `json:"name,omitzero"`

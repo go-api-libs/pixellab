@@ -3559,7 +3559,7 @@
           "VFX"
         ],
         "summary": "Create VFX",
-        "description": "Our effects artist makes an animated pixel art effect from your\ndescription: explosions, slashes, auras, spells, fire, smoke, lightning, hits, pickups.\n\nThe same artist as the website's VFX creator. It builds the effect from parts, renders\nit and checks its own work, around your sprite when you send one. The effect is saved\nto your My effects, so you can open it on the website (`edit_url`) and tweak it with\nsliders, or change it here with `effect_id`.\n\n**Using an AI agent? We recommend the MCP** ([pixellab.ai/mcp](https://pixellab.ai/mcp)):\nthere your agent is the artist. `vfx_workbench` builds, renders and saves the effect with\nyour agent's own model, free for subscribers, and your agent sees every frame.\n\n### Result\nPoll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds (usually 30-90 s).\nWhen `status` is `completed`, `last_response` has:\n- `files`: download links (no auth needed): `<name>.gif`, the spritesheet `<name>.png`\n  + `<name>.json` (frames, durations, `pivot` and `meta.anchor`: where the effect's\n  anchor is), `<name>-game.zip` with `game_pack`, and `<name>-normals.png` when a light\n  made your sprite's normal map\n- `effect_id`, `name`, `edit_url`, `message` (what the artist made)\n- `canvas` {w, h}, `frames`, `fps`, `loop`, `anchor` {kind, x, y}, `parts`\n- `conversation`: pass it back with `effect_id` to change this effect at the change price\n\n### Cost\nQuoted when you submit (`quoted_generations`) and charged only when the effect is\ndelivered: the quote, or more when the effect took much longer (the overrun past 25% of\nthe quote), never more than 2x the quote.\n\n| | lite | pro |\n|---|---|---|\n| new effect, no sprite or up to 128 px | 1 | 6 (8 with a sprite) |\n| change (with `conversation`) | 1 | 4 |\n| sprite up to 256 px | 3 (change 2) | 14 (change 5) |\n| sprite up to 512 px | 5 (change 2) | 28 (change 8) |\n\nAn animated sprite adds a little per frame. A longer `prompt` costs pro more: from 400\ncharacters its quote is 1.25x, from 1,000 characters 1.5x, rounded up (a new effect with\nno sprite: 6, then 8, then 9). Changing a bigger effect costs pro more too: 3 more for\nevery 16 layers past 8, rounded up with the rest (a 24-layer effect's change: 7). From\n700 characters lite's quote is 2x (a new effect with no sprite: 2); the effect's size\nnever changes it.\n\n### Sprites\nPNG or GIF, up to 512x512 per frame, up to 32 frames. Never rescale pixel art to fit:\ncrop it or pad it.",
+        "description": "Our effects artist makes an animated pixel art effect from your\ndescription: explosions, slashes, auras, spells, fire, smoke, lightning, hits, pickups.\n\nThe same artist as the website's VFX creator. It builds the effect from parts, renders\nit and checks its own work, around your sprite when you send one. The effect is saved\nto your My effects, so you can open it on the website (`edit_url`) and tweak it with\nsliders, or change it here with `effect_id`.\n\n**Using an AI agent? We recommend the MCP** ([pixellab.ai/mcp](https://pixellab.ai/mcp)):\nthere your agent is the artist. `vfx_workbench` builds, renders and saves the effect with\nyour agent's own model, free for subscribers, and your agent sees every frame.\n\n### Result\nPoll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds (usually 30-90 s;\nultra 1-4 minutes).\nWhen `status` is `completed`, `last_response` has:\n- `files`: download links (no auth needed): `<name>.gif`, the spritesheet `<name>.png`\n  + `<name>.json` (frames, durations, `pivot` and `meta.anchor`: where the effect's\n  anchor is), `<name>-game.zip` with `game_pack`, and `<name>-normals.png` when a light\n  made your sprite's normal map\n- `effect_id`, `name`, `edit_url`, `message` (what the artist made)\n- `canvas` {w, h}, `frames`, `fps`, `loop`, `anchor` {kind, x, y}, `parts`\n- `conversation`: pass it back with `effect_id` to change this effect at the change price\n\n### Cost\nQuoted when you submit (`quoted_generations`) and charged only when the effect is\ndelivered: the quote, or more when the effect took much longer (the overrun past 25% of\nthe quote), never more than 2x the quote.\n\n| | lite | pro | ultra |\n|---|---|---|---|\n| new effect, no sprite or up to 128 px | 1 | 6 (8 with a sprite) | 35 |\n| change (with `conversation`) | 1 | 4 | 25 |\n| sprite up to 256 px | 3 (change 2) | 14 (change 5) | 50 (change 28) |\n| sprite up to 512 px | 5 (change 2) | 28 (change 8) | 55 (change 35) |\n\nAn animated sprite adds a little per frame. A longer `prompt` costs pro and ultra more: from\n400 characters the quote is 1.25x, from 1,000 characters 1.5x, rounded up (a new effect with\nno sprite: 6, then 8, then 9). Changing a bigger effect costs them more too: 3 (ultra:\n4) more for every 16 layers past 8, rounded up with the rest (a 24-layer effect's change:\n7 on pro, 29 on ultra). From\n700 characters lite's quote is 2x (a new effect with no sprite: 2); the effect's size\nnever changes it.\n\n### Sprites\nPNG or GIF, up to 512x512 per frame, up to 32 frames. Never rescale pixel art to fit:\ncrop it or pad it.",
         "operationId": "create_vfx_vfx_post",
         "requestBody": {
           "content": {
@@ -6883,7 +6883,7 @@
           "Rooms"
         ],
         "summary": "Put a room's furniture in Objects",
-        "description": "Put a room's cut-out pieces (POST /rooms/{room_id}/cut-out-furniture) in your\nObjects as 1-direction objects, each over its shadow, as the website's Add to Objects makes them\nand linked to the room the same way: any or all of them in one call. From there the object tools\ntake them (rotate to 8 directions, animate, new states, edit). Free. A piece already in Objects\ngives the object it became; one too big for Objects with its shadow (over 256 px) is named with\nits size instead (the room pack has every piece). Open to every plan: they stay yours after a\ndowngrade.",
+        "description": "Put a room's cut-out pieces (POST /rooms/{room_id}/cut-out-furniture) in your\nObjects as 1-direction objects, each over its shadow, as the website's Add to Objects makes them\nand linked to the room the same way: any or all of them in one call. From there the object tools\ntake them (rotate to 8 directions, animate, new states, edit). Free. A piece already in Objects\ngives the object it became; one too big for Objects with its shadow (over 400 px) is named with\nits size instead (the room pack has every piece). Open to every plan: they stay yours after a\ndowngrade.",
         "operationId": "add_furniture_to_objects_rooms__room_id__add_furniture_to_objects_post",
         "security": [
           {
@@ -9194,7 +9194,7 @@
           "Object Creation"
         ],
         "summary": "Import a PNG as an object",
-        "description": "Add your own pixel art to your object library as a completed 1-direction object, the same as uploading it on the website. It can then be animated, given states, exported and placed on maps like a generated one. PNG only, up to 256x256. Free.",
+        "description": "Add your own pixel art to your object library as a completed 1-direction object, the same as uploading it on the website. It can then be animated, given states, exported and placed on maps like a generated one. PNG only, up to 400x400. Free.",
         "operationId": "import_object_objects_import_post",
         "requestBody": {
           "content": {
@@ -14233,7 +14233,7 @@
               }
             ],
             "title": "Size",
-            "description": "Square image size in pixels (16-256). Defaults to 64 when omitted. Cannot be set together with `style_images` — when style_images are provided, the largest style image determines the output size. The effective size also determines how many candidate objects the generator produces in one shot (≤42→64, ≤85→16, ≤170→4, else 1). When >1, the resulting object enters 'review' status — call POST /v2/objects/{id}/select-frames (or use the review UI) to pick which to keep."
+            "description": "Square image size in pixels (16-256). Defaults to 64 when omitted. Leave it out with `style_images`: the largest style image determines the output size, and another size is refused. The effective size also determines how many candidate objects the generator produces in one shot (≤42→64, ≤85→16, ≤170→4, else 1). When >1, the resulting object enters 'review' status — call POST /v2/objects/{id}/select-frames (or use the review UI) to pick which to keep."
           },
           "view": {
             "type": "string",
@@ -14361,7 +14361,7 @@
               }
             ],
             "title": "Size",
-            "description": "Square image size in pixels (24-168 — below 24 the eight angles stop being distinguishable, above 168 the pipeline rejects it; use the 1-direction endpoint for 16px). Defaults to 64 when omitted. Cannot be set together with `reference_image` or `style_image` — in those cases the image dimensions determine the output size. The finished canvas is padded to fit the generation grid, so it can be larger than requested (34x34 for 32, 85x85 for 69); GET /objects/{id} reports the final size once completed."
+            "description": "Square image size in pixels (24-168 — below 24 the eight angles stop being distinguishable, above 168 the pipeline rejects it; use the 1-direction endpoint for 16px). Defaults to 64 when omitted. Leave it out with `reference_image` or `style_image`: the image determines the output size, and another size is refused. The finished canvas is padded to fit the generation grid, so it can be larger than requested (34x34 for 32, 85x85 for 69); GET /objects/{id} reports the final size once completed."
           },
           "view": {
             "type": "string",
@@ -16763,7 +16763,7 @@
         "properties": {
           "description": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 4000,
             "minLength": 1,
             "title": "Description"
           },
@@ -20896,7 +20896,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 2000
+                "maxLength": 4000
               },
               {
                 "type": "null"
@@ -21135,7 +21135,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 2000,
+                "maxLength": 4000,
                 "minLength": 1
               },
               {
@@ -21908,7 +21908,7 @@
               }
             ],
             "title": "Too Big",
-            "description": "Its size with its shadow (WxH) when over Objects' 256 px: it is in the room pack instead"
+            "description": "Its size with its shadow (WxH) when over Objects' 400 px: it is in the room pack instead"
           }
         },
         "type": "object",
@@ -22692,7 +22692,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 4000,
             "minLength": 1,
             "title": "Description",
             "description": "Description of what to generate"
@@ -22701,7 +22701,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 500
+                "maxLength": 2000
               },
               {
                 "type": "null"
@@ -23267,7 +23267,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 2000,
+                "maxLength": 4000,
                 "minLength": 1
               },
               {
@@ -23387,7 +23387,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 2000,
+                "maxLength": 4000,
                 "minLength": 1
               },
               {
@@ -23656,7 +23656,7 @@
         "properties": {
           "image": {
             "$ref": "#/components/schemas/Base64Image",
-            "description": "The PNG to import, at most 256x256. Stored exactly as sent. JPEG is refused: its compression artifacts ruin pixel art."
+            "description": "The PNG to import, at most 400x400. Stored exactly as sent. JPEG is refused: its compression artifacts ruin pixel art."
           },
           "name": {
             "anyOf": [
@@ -24107,7 +24107,7 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 4000,
             "minLength": 1,
             "title": "Description"
           },
@@ -24395,7 +24395,7 @@
         "properties": {
           "description": {
             "type": "string",
-            "maxLength": 2000,
+            "maxLength": 4000,
             "minLength": 1,
             "title": "Description",
             "description": "Description of what to generate in the masked area"
@@ -31829,10 +31829,11 @@
             "type": "string",
             "enum": [
               "lite",
-              "pro"
+              "pro",
+              "ultra"
             ],
             "title": "Artist",
-            "description": "lite (recommended): good for most effects, and cheap (1 generation for most). pro: for very detailed effects, at a higher price (see Cost).",
+            "description": "lite (recommended): good for most effects, and cheap (1 generation for most). pro: for very detailed effects, at a higher price (see Cost). ultra: the best-looking effects, at the highest price (usually 1-4 minutes).",
             "default": "lite"
           },
           "effect_id": {
@@ -32764,7 +32765,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 500
+                "maxLength": 2000
               },
               {
                 "type": "null"
