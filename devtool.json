@@ -1,7 +1,7 @@
 {
 	"description": "Go client for the PixelLab API: generate pixel art images, characters, animations, objects, tilesets and sounds.",
 	"coverage": 87.9,
-	"devtoolVersion": "v0.0.0-20261229235755-2bc2d5f25308",
+	"devtoolVersion": "v0.0.0-20261231171411-6e3309401186",
 	"kind": "apilib",
 	"reviewed": "2026-12-26T12:24:37Z",
 	"tools": {
