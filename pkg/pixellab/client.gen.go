@@ -260,6 +260,9 @@ func (c *Client) GenerateImage(ctx context.Context, body GenerateImageRequest) (
 // - Width and height must be divisible by 4
 // - Must be square when either side is below 32
 //
+// **Cost: by the size of the image** (area, width x height): 1 generation under 192x192,
+// 2 from 192x192, 3 above 448x448.
+//
 // Supported features:
 // - Transparent background
 // - Outline and detail style controls
@@ -690,6 +693,9 @@ func (c *Client) GetProFlashCost(ctx context.Context, params GetProFlashCostPara
 // Supported image size:
 // - Minimum area 32x32 and maximum area 400x400
 //
+// **Cost: by the size of the image** (area, width x height): 1 generation under 256x256,
+// 2 from 256x256.
+//
 // Supported features:
 // - Init image
 // - Forced palette
@@ -792,6 +798,9 @@ func (c *Client) CreateImagePixflux(ctx context.Context, body CreateImagePixflux
 //
 // Supported image size:
 // - Minimum area 32x32 and maximum area 400x400
+//
+// **Cost: by the size of the image** (area, width x height): 1 generation under 256x256,
+// 2 from 256x256.
 //
 // Supported features:
 // - Init image
@@ -1296,7 +1305,7 @@ func (c *Client) ImageToPixelartProFlash(ctx context.Context, body ImageToPixela
 //     rotates it into 8 directional views. Cost: `ceil(w*h*8 / 65536)` generations.
 //
 //  2. **From scratch** — omit `reference_image` and the Pixen model generates a south-facing
-//     sprite from `description`, then v3 rotates it. Cost: 1 (pixen) + `ceil(s*s*8 / 65536)`
+//     sprite from `description`, then v3 rotates it. Cost: the sprite, 1 (2 from 192x192) + `ceil(s*s*8 / 65536)`
 //     where s = max(width, height). Supports `outline` and `detail` style params, and
 //     `paperdoll_base`: the character drawn bald, in plain underwear and barefoot, to dress
 //     with swappable equipment (`/characters/{id}/equipment`), as the website's Character
@@ -1550,7 +1559,7 @@ func (c *Client) CreateCharacterPro(ctx context.Context, body CreateCharacterPro
 // Animate an existing character (background processing).
 //
 // Modes:
-// - **skeleton-v3** (default with template_animation_id): the template clip on the character's own skeleton (2-4 gen/direction).
+// - **skeleton-v3** (default with template_animation_id): the template clip on the character's own skeleton (2-5 gen/direction).
 // - **v3** (default when no template): Custom animation from action text. Supports frame_count (4-16). One job per direction.
 // - **pixminimax**: Custom animation from action text on PixMiniMax (beta). frame_count multiples of 4 up to 40. One job per direction.
 // - **pro** (legacy, prefer v3 or pixminimax): Custom animation that generates directions sequentially, using completed sides as reference (10-25 gen/direction).
@@ -1658,7 +1667,7 @@ func (c *Client) CreateCharacterAnimation(ctx context.Context, body CreateCharac
 // - Stored in organized folder structure
 //
 // **Template clips (`template_animation_id`, skeleton v3 by default):**
-// - Drawn on the character's own skeleton, 2-4 generations per direction by the clip's length (3 frames = 2, 4-14 = 3, 15 = 4), ~2-3 min each
+// - Drawn on the character's own skeleton, 2-5 generations per direction by the clip's length (3 frames = 2, 4-10 = 3, 11-12 = 4, 13-15 = 5; under 48x48 4-14 = 3, 15 = 4), ~2-3 min each
 //
 // **V3 Mode (default when no template):**
 // Custom animation. Provide `action_description` and optionally `frame_count` (4-16, default 8).
@@ -1669,7 +1678,7 @@ func (c *Client) CreateCharacterAnimation(ctx context.Context, body CreateCharac
 // **PixMiniMax Mode (beta):**
 // Custom animation on PixMiniMax. Set `mode="pixminimax"` with `action_description`.
 // - `frame_count` a multiple of 4, up to 40, at any size up to 256x256
-// - Priced by size and frame count: 64x64 at 4 / 8 / 16 / 40 frames = 1 / 1 / 2 / 6 generations per direction
+// - Priced by size and frame count: 64x64 at 4 / 8 / 16 / 40 frames = 2 / 2 / 4 / 12 generations per direction
 // - Optional `subject_description` / `initial_pose` describe the first frame; left out, they are read from the image
 // - Same custom keyframes, `keep_first_frame` and `enhance_prompt` as v3; one job per direction, ~1-7 min each
 // - `direction_prompts` (v3 too): a prompt for each direction that needs its own; the rest use `action_description`
@@ -4346,6 +4355,9 @@ func (c *Client) DeleteCharacterAnimationDirection(ctx context.Context, characte
 // - 8 frames: Standard animations (walk, run)
 // - 16 frames: Complex animations (attack combos)
 //
+// **Cost:** width × height × frame_count / 65,536 generations, rounded up, and at least 1 per
+// 5 frames: 64x64 at 4 / 8 / 16 frames = 1 / 2 / 4, 192x192 at 8 = 5.
+//
 // Typical generation time: 30-180 seconds.
 //
 // Using the Python client:
@@ -4473,7 +4485,7 @@ func (c *Client) AnimateWithTextV3(ctx context.Context, body AnimateWithTextV3Re
 // AI model, which can decline some requests; the job then fails asking you to send
 // them yourself. With all four sent and `enhance_prompt` off, nothing is rewritten.
 //
-// **Cost:** priced by generation time, 6 generations for the longest clip (40 frames). Examples: 64x64 at 4 / 8 / 16 / 40 frames = 1 / 1 / 2 / 6 generations; 80x80 at 8 frames = 1; 32x32 at 4 frames = 1. Use `GET /animate-minimax-h3/cost` semantics: the price depends on size and frame count, and sizes just above 64 or 128 pixels are cheaper than sizes just below them because the model works on an upscaled canvas.
+// **Cost:** priced by generation time, at most 12 generations (40 frames at 64x64, 128x128 or 256x256). Examples: 64x64 at 4 / 8 / 16 / 40 frames = 2 / 2 / 4 / 12 generations; 80x80 at 8 frames = 1; 32x32 at 4 frames = 1. Use `GET /animate-minimax-h3/cost` semantics: the price depends on size and frame count, and sizes just above 64 or 128 pixels are cheaper than sizes just below them because the model works on an upscaled canvas.
 //
 // Typical generation time: 1-5 minutes.
 //
@@ -5460,11 +5472,8 @@ func (c *Client) EstimateCustomSkeleton(ctx context.Context, body EstimateCustom
 // **Limits:** 3-15 frames (1-15 with a
 // `rig`, so a single frame can be redrawn), canvas up to 256x256.
 //
-// **Cost:** by generation time, which depends on frame count and not on canvas size:
-// 3 frames = 2 generations,
-// 8 frames = 3,
-// 15 frames = 4. A longer clip
-// is nearly free, so prefer one long clip to several short ones.
+// **Cost:** by frame count: 1-3 frames = 2 generations, 4-10 = 3, 11-12 = 4, 13-15 = 5
+// (on a canvas under 48x48, 4-14 = 3 and 15 = 4).
 //
 // Typical generation time: 2-3 minutes.
 //
@@ -7348,6 +7357,7 @@ func (c *Client) Rotate(ctx context.Context, body RotateRequest) (*ImageResponse
 // **Output sizes (image_size):**
 // - **Range:** 32x32 to 512x512 pixels. Each returned image has the dimensions you set in `image_size`.
 // - Input images (`edit_images`, `reference_image`) must be at most 512x512 each.
+// - An input larger than `image_size` is redrawn whole at the smaller size.
 //
 // **Key Features:**
 // - Edit multiple images consistently
@@ -14243,7 +14253,8 @@ func (c *Client) DeleteCharacterVocalAnimation(ctx context.Context, characterID 
 //
 // Call once per expression (`mood`). `viseme_count` must match across expressions on
 // one character. `engine="pixminimax"` (PixMiniMax, beta) keeps the rest of the face
-// still while the mouth moves and costs the same at every portrait size.
+// still while the mouth moves and costs far less on a big portrait (7 positions: 3 generations,
+// 6 at 64x64, 128x128 and 256x256).
 //
 // To remove an expression again, `DELETE /v2/characters/{character_id}/vocal-animation/{mood}`.
 //
@@ -15386,8 +15397,8 @@ func (c *Client) NormalMap(ctx context.Context, body NormalMapRequest) (*JobResp
 // - Forced palette
 // - Transparent background
 //
-// **Cost: 1 generation per call, at every supported size** — the price does not
-// scale with the source or target canvas. On credits (pay-as-you-go) the charge is
+// **Cost: by the size it makes** (area, width x height): under 64x64 2 generations, up to
+// 96x96 3, up to 144x144 4, up to 184x184 5, above 6. On credits (pay-as-you-go) the charge is
 // based on GPU time: typically about $0.0096, 9 in 10 calls under $0.013, and up to
 // $0.022.
 //
