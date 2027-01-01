@@ -362,6 +362,16 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("Mood(%v): valid, though no member", "not a member")
 	}
 
+	for _, v := range []NormalMapMode{NormalMapModeLite, NormalMapModePro} {
+		if !v.Valid() {
+			t.Errorf("NormalMapMode %v: not valid", v)
+		}
+	}
+
+	if NormalMapMode("not a member").Valid() {
+		t.Errorf("NormalMapMode(%v): valid, though no member", "not a member")
+	}
+
 	for _, v := range []NormalMapRequestConvention{NormalMapRequestConventionOpengl, NormalMapRequestConventionDirectx} {
 		if !v.Valid() {
 			t.Errorf("NormalMapRequestConvention %v: not valid", v)
@@ -380,16 +390,6 @@ func TestEnums_Valid(t *testing.T) {
 
 	if NormalMapRequestKind("not a member").Valid() {
 		t.Errorf("NormalMapRequestKind(%v): valid, though no member", "not a member")
-	}
-
-	for _, v := range []NormalMapRequestMode{NormalMapRequestModeLite, NormalMapRequestModePro} {
-		if !v.Valid() {
-			t.Errorf("NormalMapRequestMode %v: not valid", v)
-		}
-	}
-
-	if NormalMapRequestMode("not a member").Valid() {
-		t.Errorf("NormalMapRequestMode(%v): valid, though no member", "not a member")
 	}
 
 	for _, v := range []ObjectStatus{ObjectStatusPending, ObjectStatusProcessing, ObjectStatusCompleted, ObjectStatusReview, ObjectStatusFailed, ObjectStatusExpanding, ObjectStatusReviewExpansion} {

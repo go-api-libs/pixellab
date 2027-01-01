@@ -20490,6 +20490,14 @@
         },
         "additionalProperties": false
       },
+      "NormalMapMode": {
+        "title": "NormalMapMode",
+        "type": "string",
+        "enum": [
+          "lite",
+          "pro"
+        ]
+      },
       "NormalMapRequest": {
         "title": "NormalMapRequest",
         "type": "object",
@@ -20509,7 +20517,8 @@
             "$ref": "#/components/schemas/NormalMapRequestConvention"
           },
           "mode": {
-            "$ref": "#/components/schemas/NormalMapRequestMode"
+            "description": "lite (0.1 generation, recommended): from the art alone, in about a second, and almost always as good; set kind with it for isometric, sidescroller and UI art. pro (0.5 generation): each part of the picture is planned, its shape, what is in front, what is sunk into it.",
+            "$ref": "#/components/schemas/NormalMapMode"
           },
           "kind": {
             "title": "Kind",
@@ -20628,16 +20637,6 @@
           "iso",
           "ui"
         ]
-      },
-      "NormalMapRequestMode": {
-        "title": "Mode",
-        "description": "lite (0.1 generation, recommended): from the art alone, in about a second, and almost always as good; set kind with it for isometric, sidescroller and UI art. pro (0.5 generation): each part of the picture is planned, its shape, what is in front, what is sunk into it.",
-        "type": "string",
-        "enum": [
-          "lite",
-          "pro"
-        ],
-        "default": "lite"
       },
       "ObjectAnimationDirection": {
         "title": "ObjectAnimationDirection",
