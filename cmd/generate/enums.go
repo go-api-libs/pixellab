@@ -21,7 +21,9 @@ import (
 // declares in pieces: the values it documents, and where it holds them to them, as "Schema.property" of the original,
 // "path?parameter", or "METHOD path property.property" of what an operation answers, where only a recorded interaction
 // shows it, as what a background job last answered, or every property match picks of the original's schemas. What a
-// recorded interaction shows besides is added to them. An entry, or a match, that names nothing fails the run.
+// recorded interaction shows besides is added to them. An entry, or a match, that names nothing fails the run. An enum
+// upstream declares inline is declared here too where its name is to stay: one that equals another enum is merged with
+// it, and named anew when the two part.
 var declaredEnums = map[string]declaredEnum{
 	// "Animation template ID. Required for template mode. Available: `angry`, ...", the rest cut off: each body
 	// template has animations of its own, which the API names when turned down one it does not have, and the
@@ -154,6 +156,24 @@ var declaredEnums = map[string]declaredEnum{
 	"SubscriptionStatus": {
 		values: []string{"active", "trial", "expired", "none", "enterprise"},
 		at:     []string{"Subscription.status"},
+	},
+
+	// "lite (0.1 generation, recommended): from the art alone, ... pro (0.5 generation): each part of the picture is
+	// planned", how a normal map is made. Upstream declares it inline, as it does the VFX artist, and the two were one enum
+	// under this name while they had the same values; when the artist took "ultra", this one was named NormalMapRequestMode.
+	// Declared, it keeps its name, and no enum that equals it is merged with it.
+	"NormalMapMode": {
+		values: []string{"lite", "pro"},
+		at:     []string{"NormalMapRequest.mode"},
+	},
+
+	// "lite (recommended): good for most effects, and cheap ... pro: for very detailed effects ... ultra: the
+	// best-looking effects", the artist that makes a VFX effect. While it had the same values as a normal map's mode, it
+	// was that enum, and atelier asked for NormalMapModeLite to have a lite artist. Declared, it keeps the name it took
+	// when the two parted.
+	"CreateVfxRequestArtist": {
+		values: []string{"lite", "pro", "ultra"},
+		at:     []string{"VfxRequest.artist"},
 	},
 }
 

@@ -65,9 +65,9 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 	json.MarshalToFunc(api.KnownEnum[IsometricTileShape]),
 	json.MarshalToFunc(api.KnownEnum[KeepTerrain]),
 	json.MarshalToFunc(api.KnownEnum[Mood]),
+	json.MarshalToFunc(api.KnownEnum[NormalMapMode]),
 	json.MarshalToFunc(api.KnownEnum[NormalMapRequestConvention]),
 	json.MarshalToFunc(api.KnownEnum[NormalMapRequestKind]),
-	json.MarshalToFunc(api.KnownEnum[NormalMapRequestMode]),
 	json.MarshalToFunc(api.KnownEnum[Outline]),
 	json.MarshalToFunc(api.KnownEnum[OutlineMode]),
 	json.MarshalToFunc(api.KnownEnum[OutputMethod]),
@@ -2721,7 +2721,7 @@ type CreateVfxRequest struct {
 	GamePack bool `json:"game_pack,omitzero"`
 }
 
-// lite (recommended): good for most effects, and cheap (1 generation for most). pro: for very detailed effects, at a higher price (see Cost). ultra: the best-looking effects, at the highest price (usually 1-4 minutes).
+// CreateVfxRequestArtist defines a model
 type CreateVfxRequestArtist string
 
 const (
@@ -5303,6 +5303,24 @@ type MotionSliders struct {
 	LegExtension float64 `json:"leg_extension,omitzero"`
 }
 
+// NormalMapMode defines a model
+type NormalMapMode string
+
+const (
+	NormalMapModeLite NormalMapMode = "lite"
+	NormalMapModePro  NormalMapMode = "pro"
+)
+
+// Valid indicates whether the value is a known member of the NormalMapMode enum.
+func (e NormalMapMode) Valid() bool {
+	switch e {
+	case NormalMapModeLite, NormalMapModePro:
+		return true
+	default:
+		return false
+	}
+}
+
 // NormalMapRequest defines a model
 type NormalMapRequest struct {
 	// The sprite as base64 PNG, 8 to 512 px per side. An animation is a horizontal strip of `frames` equal frames.
@@ -5312,7 +5330,7 @@ type NormalMapRequest struct {
 	// opengl: green = up (Godot, Unity, Phaser); directx: green = down (Unreal).
 	Convention NormalMapRequestConvention `json:"convention,omitzero"`
 	// lite (0.1 generation, recommended): from the art alone, in about a second, and almost always as good; set kind with it for isometric, sidescroller and UI art. pro (0.5 generation): each part of the picture is planned, its shape, what is in front, what is sunk into it.
-	Mode NormalMapRequestMode `json:"mode,omitzero"`
+	Mode NormalMapMode `json:"mode,omitzero"`
 	// What the picture is: character (a character, creature or portrait), object (an item or effect), topdown (a map, scene or tileset seen from above), side (a side view: sidescroller tiles, a landscape), iso (isometric tiles and objects) or ui (panels, buttons, frames). Left out, it is read from the picture; set it when you know, above all for sidescroller, isometric and UI art.
 	Kind NormalMapRequestKind `json:"kind,omitzero"`
 	// How far every pixel tilts away from facing the viewer.
@@ -5361,24 +5379,6 @@ const (
 func (e NormalMapRequestKind) Valid() bool {
 	switch e {
 	case NormalMapRequestKindCharacter, NormalMapRequestKindObject, NormalMapRequestKindTopdown, NormalMapRequestKindSide, NormalMapRequestKindIso, NormalMapRequestKindUI:
-		return true
-	default:
-		return false
-	}
-}
-
-// lite (0.1 generation, recommended): from the art alone, in about a second, and almost always as good; set kind with it for isometric, sidescroller and UI art. pro (0.5 generation): each part of the picture is planned, its shape, what is in front, what is sunk into it.
-type NormalMapRequestMode string
-
-const (
-	NormalMapRequestModeLite NormalMapRequestMode = "lite"
-	NormalMapRequestModePro  NormalMapRequestMode = "pro"
-)
-
-// Valid indicates whether the value is a known member of the NormalMapRequestMode enum.
-func (e NormalMapRequestMode) Valid() bool {
-	switch e {
-	case NormalMapRequestModeLite, NormalMapRequestModePro:
 		return true
 	default:
 		return false
