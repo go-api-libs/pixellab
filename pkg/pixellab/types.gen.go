@@ -2721,7 +2721,7 @@ type CreateVfxRequest struct {
 	GamePack bool `json:"game_pack,omitzero"`
 }
 
-// lite (recommended): good for most effects, and cheap (1 generation for most). pro: for very detailed effects, at a higher price (see Cost). ultra: the best-looking effects, at the highest price (usually 1-4 minutes).
+// CreateVfxRequestArtist defines a model
 type CreateVfxRequestArtist string
 
 const (

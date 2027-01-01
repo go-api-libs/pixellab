@@ -159,12 +159,21 @@ var declaredEnums = map[string]declaredEnum{
 	},
 
 	// "lite (0.1 generation, recommended): from the art alone, ... pro (0.5 generation): each part of the picture is
-	// planned", how a normal map is made. Upstream declares it inline, and it was one enum with the VFX artist, under this
-	// name, while the two had the same values; the artist took "ultra", the normal map's was named NormalMapRequestMode,
-	// and atelier, which asks for lite, no longer built. Declared, it keeps its name whatever the artist takes.
+	// planned", how a normal map is made. Upstream declares it inline, as it does the VFX artist, and the two were one enum
+	// under this name while they had the same values; when the artist took "ultra", this one was named NormalMapRequestMode.
+	// Declared, it keeps its name, and no enum that equals it is merged with it.
 	"NormalMapMode": {
 		values: []string{"lite", "pro"},
 		at:     []string{"NormalMapRequest.mode"},
+	},
+
+	// "lite (recommended): good for most effects, and cheap ... pro: for very detailed effects ... ultra: the
+	// best-looking effects", the artist that makes a VFX effect. While it had the same values as a normal map's mode, it
+	// was that enum, and atelier asked for NormalMapModeLite to have a lite artist. Declared, it keeps the name it took
+	// when the two parted.
+	"CreateVfxRequestArtist": {
+		values: []string{"lite", "pro", "ultra"},
+		at:     []string{"VfxRequest.artist"},
 	},
 }
 
