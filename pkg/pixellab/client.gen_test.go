@@ -33018,7 +33018,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); err == nil {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -33038,7 +33038,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); err == nil {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -33066,7 +33066,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); err == nil {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -33084,7 +33084,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); err == nil {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -33101,7 +33101,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); err == nil {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -33114,7 +33114,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); err == nil {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -33129,7 +33129,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); err == nil {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*HTTPValidationError](err); !ok {
 				t.Fatalf("got: %v, want the *HTTPValidationError decoded leniently", err)
@@ -33149,7 +33149,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			var apiErr *api.Error
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusUnauthorized {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusUnauthorized {
 				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
@@ -33161,7 +33161,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			var apiErr *api.Error
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusNotFound {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusNotFound {
 				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
@@ -33173,7 +33173,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			var apiErr *api.Error
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusConflict {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusConflict {
 				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
@@ -33185,7 +33185,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			var apiErr *api.Error
-			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusLocked {
+			if _, err := c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), nil); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusLocked {
 				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
@@ -44717,6 +44717,34 @@ func TestClient_Params(t *testing.T) {
 		}
 		if v := got.URL.Query().Get("offset"); v != "3" {
 			t.Errorf("query %s: got %q, want %q", "offset", v, "3")
+		}
+	})
+	t.Run("GetCharacterEquipmentExport", func(t *testing.T) {
+		t.Setenv("PIXEL_LAB_API_TOKEN", "**************************************************")
+
+		var got *http.Request
+
+		c, err := NewClient(WithHTTPClient(&http.Client{Transport: apitest.RoundTripFunc(
+			func(r *http.Request) (*http.Response, error) {
+				got = r
+
+				return &http.Response{StatusCode: http.StatusTeapot, Header: http.Header{}, Body: http.NoBody, Request: r}, nil
+			},
+		)}))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		_, _ = c.GetCharacterEquipmentExport(t.Context(), uuid.Nil(), &GetCharacterEquipmentExportParams{
+			ItemID: "item_id",
+		})
+
+		if got == nil {
+			t.Fatal("no request was sent")
+		}
+
+		if v := got.URL.Query().Get("item_id"); v != "item_id" {
+			t.Errorf("query %s: got %q, want %q", "item_id", v, "item_id")
 		}
 	})
 	t.Run("GetCharacterGif", func(t *testing.T) {

@@ -1003,7 +1003,7 @@
           "Object Creation"
         ],
         "summary": "Add an animation to an existing object",
-        "description": "**Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). Prefer `mode='v3'` (default) — it usually produces higher quality results and is cheaper.\n\nQueues animation jobs — one per direction submitted. Returns immediately with the animation_group_id and per-direction job ids. For 8-direction objects you can later add more directions to the same animation by passing the returned `animation_group_id`. Pass `replace_existing=true` to regenerate a direction that's already been animated.\n\n**PixMiniMax (`mode='pixminimax'`, beta)**: longer clips — any multiple of 4 frames up to 40 — at any canvas up to 256x256.\n\n**Per-direction descriptions (`mode='v3'` or `'pixminimax'`)**: pass `direction_prompts` for the directions that need their own text; the rest use `animation_description`.\n\n**Interpolation mode (`mode='v3'` or `'pixminimax'`)**: pass `end_frame` to interpolate toward a target pose — the model animates between the start frame and the end frame. The start defaults to the object's idle frame for that direction, but you can override it with `custom_start_frame`. When either frame is provided, exactly one direction must be specified — for 8-direction objects, pass a one-element `directions` list (e.g. `directions=[<cardinal>]`).",
+        "description": "**Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). `mode='v3'` (default) usually produces higher quality results than `pro` and is cheaper; `mode='pixminimax'` usually looks best.\n\nQueues animation jobs — one per direction submitted. Returns immediately with the animation_group_id and per-direction job ids. For 8-direction objects you can later add more directions to the same animation by passing the returned `animation_group_id`. Pass `replace_existing=true` to regenerate a direction that's already been animated.\n\n**PixMiniMax (`mode='pixminimax'`, beta)**: longer clips — any multiple of 4 frames up to 40 — at any canvas up to 256x256.\n\n**Per-direction descriptions (`mode='v3'` or `'pixminimax'`)**: pass `direction_prompts` for the directions that need their own text; the rest use `animation_description`.\n\n**Interpolation mode (`mode='v3'` or `'pixminimax'`)**: pass `end_frame` to interpolate toward a target pose — the model animates between the start frame and the end frame. The start defaults to the object's idle frame for that direction, but you can override it with `custom_start_frame`. When either frame is provided, exactly one direction must be specified — for 8-direction objects, pass a one-element `directions` list (e.g. `directions=[<cardinal>]`).",
         "operationId": "CreateObjectAnimation",
         "parameters": [
           {
@@ -1542,7 +1542,7 @@
             "$ref": "#/components/parameters/character_id"
           },
           {
-            "$ref": "#/components/parameters/animation_group_id3"
+            "$ref": "#/components/parameters/animation_group_id10"
           }
         ],
         "responses": {
@@ -1577,7 +1577,7 @@
             "$ref": "#/components/parameters/character_id"
           },
           {
-            "$ref": "#/components/parameters/animation_group_id3"
+            "$ref": "#/components/parameters/animation_group_id10"
           }
         ],
         "requestBody": {
@@ -1610,7 +1610,7 @@
           "$ref": "#/components/parameters/character_id"
         },
         {
-          "$ref": "#/components/parameters/animation_group_id3"
+          "$ref": "#/components/parameters/animation_group_id10"
         },
         {
           "$ref": "#/components/parameters/direction3"
@@ -4246,7 +4246,7 @@
           "$ref": "#/components/parameters/object_id"
         },
         {
-          "$ref": "#/components/parameters/animation_group_id3"
+          "$ref": "#/components/parameters/animation_group_id10"
         }
       ],
       "patch": {
@@ -4843,7 +4843,7 @@
           "$ref": "#/components/parameters/character_id"
         },
         {
-          "$ref": "#/components/parameters/animation_group_id3"
+          "$ref": "#/components/parameters/animation_group_id10"
         }
       ],
       "post": {
@@ -4948,6 +4948,12 @@
       "parameters": [
         {
           "$ref": "#/components/parameters/character_id"
+        },
+        {
+          "$ref": "#/components/parameters/animation_group_id8"
+        },
+        {
+          "$ref": "#/components/parameters/item_id5"
         }
       ],
       "get": {
@@ -4955,7 +4961,7 @@
           "Character Equipment"
         ],
         "summary": "Download a character's equipment as ZIP",
-        "description": "The character dressed (rotations and every animation frame, worn items on), bare, and every item as its own layer, aligned pixel for pixel; outfit.json gives the order to stack them. Free. For sheets, the spritesheet and GIF exports take `outfit`.",
+        "description": "The character dressed (rotations and every animation frame, worn items on), bare, and every item as its own layer, aligned pixel for pixel; outfit.json gives the order to stack them. Free. A very large outfit (over 25,000 pictures) answers 422 with its animation and item ids: download it in parts with animation_group_id and/or item_id. For sheets, the spritesheet and GIF exports take `outfit`.",
         "operationId": "GetCharacterEquipmentExport",
         "responses": {
           "200": {
@@ -4990,7 +4996,7 @@
           "$ref": "#/components/parameters/character_id"
         },
         {
-          "$ref": "#/components/parameters/animation_group_id3"
+          "$ref": "#/components/parameters/animation_group_id10"
         }
       ],
       "post": {
@@ -5033,7 +5039,7 @@
           "$ref": "#/components/parameters/object_id"
         },
         {
-          "$ref": "#/components/parameters/animation_group_id3"
+          "$ref": "#/components/parameters/animation_group_id10"
         }
       ],
       "post": {
@@ -5113,7 +5119,7 @@
           "$ref": "#/components/parameters/character_id"
         },
         {
-          "$ref": "#/components/parameters/animation_group_id10"
+          "$ref": "#/components/parameters/animation_group_id11"
         },
         {
           "$ref": "#/components/parameters/direction4"
@@ -5199,7 +5205,7 @@
           "$ref": "#/components/parameters/object_id"
         },
         {
-          "$ref": "#/components/parameters/animation_group_id10"
+          "$ref": "#/components/parameters/animation_group_id11"
         },
         {
           "$ref": "#/components/parameters/direction4"
@@ -22936,14 +22942,14 @@
         "type": "object",
         "properties": {
           "spritesheet": {
-            "description": "One tileset sheet as PNG, in PixelLab's layout: the 15-tileset sheet the tileset download gives (4x4 tiles, or 4x8 for a tall set) or the 8-wide native sheet (8x8, or 8x16).",
+            "description": "One tileset sheet as PNG, in PixelLab's layout: the 15-tileset sheet the tileset download gives (4x4 tiles, or 4x8 for a tall set) or the 8-wide native sheet (8x8, or 8x16). The 4x4 sheet, row by row, each cell's corners NW NE SW SE (U upper, L lower; sidescroller: U air, L solid): UULU ULUL LULL UULL / LUUL ULLL LLLL LLLU / ULUU LLUU LLUL LULU / UUUU UUUL ULLU LUUU.",
             "$ref": "#/components/schemas/BaseImage"
           },
           "tileset_mode": {
             "$ref": "#/components/schemas/TilesetMode"
           },
           "tile_size": {
-            "description": "Square 16, 24, 32 or 64. Read from the sheet when omitted; give it when a size reads two ways (256x256 is a 64px 4x4 sheet or a 32px 8-wide one - omitted, the 4x4 reading wins). Must match the sheet.\nWidth and height: 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'; any of those for mode='crisp'.\nWidth: any, 16 by default. Height: any, 16 by default.",
+            "description": "Square 16, 24, 32, 48 or 64. Read from the sheet when omitted; give it when a size reads two ways (256x256 is a 64px 4x4 sheet or a 32px 8-wide one - omitted, the 4x4 reading wins). Must match the sheet.\nWidth: any, 16 by default. Height: any, 16 by default.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ImageSize"
@@ -32454,6 +32460,17 @@
       },
       "animation_group_id10": {
         "name": "animation_group_id",
+        "in": "path",
+        "description": "The `animation_group_id` of the animation.",
+        "required": true,
+        "schema": {
+          "title": "Animation Group Id",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "animation_group_id11": {
+        "name": "animation_group_id",
         "in": "query",
         "description": "Export this animation instead of the rotations: its `animation_group_id` from the asset's GET.",
         "schema": {
@@ -32488,15 +32505,22 @@
           ]
         }
       },
-      "animation_group_id3": {
+      "animation_group_id8": {
         "name": "animation_group_id",
-        "in": "path",
-        "description": "The `animation_group_id` of the animation.",
-        "required": true,
+        "in": "query",
+        "description": "Only this animation, with every item.",
         "schema": {
           "title": "Animation Group Id",
-          "type": "string",
-          "format": "uuid"
+          "description": "Only this animation, with every item.",
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "animation_type": {
@@ -32679,6 +32703,23 @@
         "schema": {
           "title": "Item Id",
           "type": "string"
+        }
+      },
+      "item_id5": {
+        "name": "item_id",
+        "in": "query",
+        "description": "Only this item (and the bare character), in every animation or the one asked for.",
+        "schema": {
+          "title": "Item Id",
+          "description": "Only this item (and the bare character), in every animation or the one asked for.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "job_id": {

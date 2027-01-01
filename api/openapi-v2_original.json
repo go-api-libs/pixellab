@@ -1746,7 +1746,7 @@
           "Object Creation"
         ],
         "summary": "Add an animation to an existing object",
-        "description": "**Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). Prefer `mode='v3'` (default) — it usually produces higher quality results and is cheaper.\n\nQueues animation jobs — one per direction submitted. Returns immediately with the animation_group_id and per-direction job ids. For 8-direction objects you can later add more directions to the same animation by passing the returned `animation_group_id`. Pass `replace_existing=true` to regenerate a direction that's already been animated.\n\n**PixMiniMax (`mode='pixminimax'`, beta)**: longer clips — any multiple of 4 frames up to 40 — at any canvas up to 256x256.\n\n**Per-direction descriptions (`mode='v3'` or `'pixminimax'`)**: pass `direction_prompts` for the directions that need their own text; the rest use `animation_description`.\n\n**Interpolation mode (`mode='v3'` or `'pixminimax'`)**: pass `end_frame` to interpolate toward a target pose — the model animates between the start frame and the end frame. The start defaults to the object's idle frame for that direction, but you can override it with `custom_start_frame`. When either frame is provided, exactly one direction must be specified — for 8-direction objects, pass a one-element `directions` list (e.g. `directions=[<cardinal>]`).",
+        "description": "**Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). `mode='v3'` (default) usually produces higher quality results than `pro` and is cheaper; `mode='pixminimax'` usually looks best.\n\nQueues animation jobs — one per direction submitted. Returns immediately with the animation_group_id and per-direction job ids. For 8-direction objects you can later add more directions to the same animation by passing the returned `animation_group_id`. Pass `replace_existing=true` to regenerate a direction that's already been animated.\n\n**PixMiniMax (`mode='pixminimax'`, beta)**: longer clips — any multiple of 4 frames up to 40 — at any canvas up to 256x256.\n\n**Per-direction descriptions (`mode='v3'` or `'pixminimax'`)**: pass `direction_prompts` for the directions that need their own text; the rest use `animation_description`.\n\n**Interpolation mode (`mode='v3'` or `'pixminimax'`)**: pass `end_frame` to interpolate toward a target pose — the model animates between the start frame and the end frame. The start defaults to the object's idle frame for that direction, but you can override it with `custom_start_frame`. When either frame is provided, exactly one direction must be specified — for 8-direction objects, pass a one-element `directions` list (e.g. `directions=[<cardinal>]`).",
         "operationId": "animate_object_objects__object_id__animations_post",
         "security": [
           {
@@ -8601,7 +8601,7 @@
           "Character Equipment"
         ],
         "summary": "Download a character's equipment as ZIP",
-        "description": "The character dressed (rotations and every animation frame, worn items on), bare, and every item as its own layer, aligned pixel for pixel; outfit.json gives the order to stack them. Free. For sheets, the spritesheet and GIF exports take `outfit`.",
+        "description": "The character dressed (rotations and every animation frame, worn items on), bare, and every item as its own layer, aligned pixel for pixel; outfit.json gives the order to stack them. Free. A very large outfit (over 25,000 pictures) answers 422 with its animation and item ids: download it in parts with animation_group_id and/or item_id. For sheets, the spritesheet and GIF exports take `outfit`.",
         "operationId": "export_equipment_characters__character_id__equipment_export_get",
         "security": [
           {
@@ -8618,6 +8618,42 @@
               "format": "uuid",
               "title": "Character Id"
             }
+          },
+          {
+            "name": "animation_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this animation, with every item.",
+              "title": "Animation Group Id"
+            },
+            "description": "Only this animation, with every item."
+          },
+          {
+            "name": "item_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this item (and the bare character), in every animation or the one asked for.",
+              "title": "Item Id"
+            },
+            "description": "Only this item (and the bare character), in every animation or the one asked for."
           }
         ],
         "responses": {
@@ -23733,6 +23769,40 @@
         ],
         "title": "ImportObjectResponse"
       },
+      "ImportTileSize": {
+        "properties": {
+          "width": {
+            "type": "integer",
+            "enum": [
+              16,
+              24,
+              32,
+              48,
+              64
+            ],
+            "title": "Width",
+            "description": "Tile width in pixels",
+            "default": 16
+          },
+          "height": {
+            "type": "integer",
+            "enum": [
+              16,
+              24,
+              32,
+              48,
+              64
+            ],
+            "title": "Height",
+            "description": "Tile height in pixels",
+            "default": 16
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ImportTileSize",
+        "description": "An imported sheet may also be 48 px, which generation (TileSize) is not."
+      },
       "ImportTilesProRequest": {
         "properties": {
           "frames": {
@@ -23863,7 +23933,7 @@
         "properties": {
           "spritesheet": {
             "$ref": "#/components/schemas/Base64Image",
-            "description": "One tileset sheet as PNG, in PixelLab's layout: the 15-tileset sheet the tileset download gives (4x4 tiles, or 4x8 for a tall set) or the 8-wide native sheet (8x8, or 8x16)."
+            "description": "One tileset sheet as PNG, in PixelLab's layout: the 15-tileset sheet the tileset download gives (4x4 tiles, or 4x8 for a tall set) or the 8-wide native sheet (8x8, or 8x16). The 4x4 sheet, row by row, each cell's corners NW NE SW SE (U upper, L lower; sidescroller: U air, L solid): UULU ULUL LULL UULL / LUUL ULLL LLLL LLLU / ULUU LLUU LLUL LULU / UUUU UUUL ULLU LUUU."
           },
           "tileset_mode": {
             "type": "string",
@@ -23878,13 +23948,13 @@
           "tile_size": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/TileSize"
+                "$ref": "#/components/schemas/ImportTileSize"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Square 16, 24, 32 or 64. Read from the sheet when omitted; give it when a size reads two ways (256x256 is a 64px 4x4 sheet or a 32px 8-wide one - omitted, the 4x4 reading wins). Must match the sheet."
+            "description": "Square 16, 24, 32, 48 or 64. Read from the sheet when omitted; give it when a size reads two ways (256x256 is a 64px 4x4 sheet or a 32px 8-wide one - omitted, the 4x4 reading wins). Must match the sheet."
           },
           "lower_description": {
             "anyOf": [

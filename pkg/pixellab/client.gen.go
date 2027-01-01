@@ -3020,7 +3020,7 @@ func (c *Client) CreateObjectProFlash(ctx context.Context, body CreateObjectProF
 	}
 }
 
-// **Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). Prefer `mode='v3'` (default) — it usually produces higher quality results and is cheaper.
+// **Cost warning**: when generating on a subscription, `mode='pro'` costs 10-25 generations per direction (80-200 for a full 8-direction animation). `mode='v3'` (default) usually produces higher quality results than `pro` and is cheaper; `mode='pixminimax'` usually looks best.
 //
 // Queues animation jobs — one per direction submitted. Returns immediately with the animation_group_id and per-direction job ids. For 8-direction objects you can later add more directions to the same animation by passing the returned `animation_group_id`. Pass `replace_existing=true` to regenerate a direction that's already been animated.
 //
@@ -12393,11 +12393,25 @@ func (c *Client) TakeCharacterEquipmentApart(ctx context.Context, characterID uu
 	}
 }
 
-// The character dressed (rotations and every animation frame, worn items on), bare, and every item as its own layer, aligned pixel for pixel; outfit.json gives the order to stack them. Free. For sheets, the spritesheet and GIF exports take `outfit`.
+// The character dressed (rotations and every animation frame, worn items on), bare, and every item as its own layer, aligned pixel for pixel; outfit.json gives the order to stack them. Free. A very large outfit (over 25,000 pictures) answers 422 with its animation and item ids: download it in parts with animation_group_id and/or item_id. For sheets, the spritesheet and GIF exports take `outfit`.
 //
 //	GET /characters/{character_id}/equipment/export
-func (c *Client) GetCharacterEquipmentExport(ctx context.Context, characterID uuid.UUID) (io.ReadCloser, error) {
+func (c *Client) GetCharacterEquipmentExport(ctx context.Context, characterID uuid.UUID, params *GetCharacterEquipmentExportParams) (io.ReadCloser, error) {
 	u := c.baseURL.JoinPath("characters", characterID.String(), "equipment", "export")
+	if params != nil {
+		q := make(url.Values, 2)
+
+		if params.AnimationGroupID != uuid.Nil() {
+			q["animation_group_id"] = []string{params.AnimationGroupID.String()}
+		}
+
+		if params.ItemID != "" {
+			q["item_id"] = []string{params.ItemID}
+		}
+
+		u.RawQuery = q.Encode()
+	}
+
 	req := (&http.Request{
 		Header: http.Header{
 			"Authorization": []string{c.bearer},

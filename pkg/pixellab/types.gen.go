@@ -232,6 +232,14 @@ type ListParallaxBackgroundsParams struct {
 	Offset int
 }
 
+// GetCharacterEquipmentExportParams holds the query parameters for GetCharacterEquipmentExport.
+type GetCharacterEquipmentExportParams struct {
+	// Only this animation, with every item.
+	AnimationGroupID uuid.UUID
+	// Only this item (and the bare character), in every animation or the one asked for.
+	ItemID string
+}
+
 // GetCharacterGifParams holds the query parameters for GetCharacterGif.
 type GetCharacterGifParams struct {
 	// Export this animation instead of the rotations: its `animation_group_id` from the asset's GET.
@@ -6321,12 +6329,11 @@ func (v *SetTilesProImportResponse) unknownEnum() bool {
 
 // Your own Wang spritesheet as one completed tileset (the website's Import).
 type SetTilesetImportRequest struct {
-	// One tileset sheet as PNG, in PixelLab's layout: the 15-tileset sheet the tileset download gives (4x4 tiles, or 4x8 for a tall set) or the 8-wide native sheet (8x8, or 8x16).
+	// One tileset sheet as PNG, in PixelLab's layout: the 15-tileset sheet the tileset download gives (4x4 tiles, or 4x8 for a tall set) or the 8-wide native sheet (8x8, or 8x16). The 4x4 sheet, row by row, each cell's corners NW NE SW SE (U upper, L lower; sidescroller: U air, L solid): UULU ULUL LULL UULL / LUUL ULLL LLLL LLLU / ULUU LLUU LLUL LULU / UUUU UUUL ULLU LUUU.
 	Spritesheet BaseImage `json:"spritesheet"`
 	// A top-down Wang terrain tileset or a sidescroller platform tileset.
 	TilesetMode TilesetMode `json:"tileset_mode,omitzero"`
-	// Square 16, 24, 32 or 64. Read from the sheet when omitted; give it when a size reads two ways (256x256 is a 64px 4x4 sheet or a 32px 8-wide one - omitted, the 4x4 reading wins). Must match the sheet.
-	// Width and height: 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'; any of those for mode='crisp'.
+	// Square 16, 24, 32, 48 or 64. Read from the sheet when omitted; give it when a size reads two ways (256x256 is a 64px 4x4 sheet or a 32px 8-wide one - omitted, the 4x4 reading wins). Must match the sheet.
 	// Width: any, 16 by default. Height: any, 16 by default.
 	TileSize ImageSize `json:"tile_size,omitzero"`
 	// The lower terrain (sidescroller: the platform). 'Lower' when omitted.
