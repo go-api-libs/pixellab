@@ -44852,6 +44852,8 @@ func TestClient_Interactions(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	c.strict = true // a recording may hold nothing the specification does not know
+
 	if out, err := c.GetBackgroundJob(ctx, uuid.MustParse("0a54f3a8-4d32-415d-8d34-2a1a222bca19")); err != nil {
 		t.Fatalf("GetBackgroundJob: %v", err)
 	} else {

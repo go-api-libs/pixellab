@@ -34,6 +34,10 @@ var jsonOpts = json.JoinOptions(
 // decoding failed.
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
 
+// jsonOptsIgnoring is jsonOpts ignoring the members the specification does not know, and forgiving nothing else, as a
+// client not in debug mode decodes.
+var jsonOptsIgnoring = json.JoinOptions(jsonOpts, union.IgnoreUnknown())
+
 // JSONOptions are the options this package reads and writes its types with, in the forms the API uses, such as a URL
 // as a string. Pass them to json.Marshal and json.Unmarshal to read or write one of its types outside the client and
 // the server, as in a test.
@@ -4184,8 +4188,8 @@ func (v *HTTPValidationErrorDetail) UnmarshalJSONFrom(dec *jsontext.Decoder) err
 		return err
 	}
 
-	opts := jsonOptsOf(dec)
 	strict := union.Strict(dec)
+	exact := union.Exact(dec) // forgiving unknown members at most
 
 	raw, err := dec.ReadValue()
 	if err != nil {
@@ -4194,21 +4198,33 @@ func (v *HTTPValidationErrorDetail) UnmarshalJSONFrom(dec *jsontext.Decoder) err
 
 	var matched int
 
-	// leniently, more than one may match, and the first does
-	if strict || matched == 0 {
-		var vv string
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.String = vv
-			matched++
+	// leniently, any object fits an alternative that requires nothing, so those that declare the most are tried first
+	for _, pass := range union.Passes(raw, strict, exact, nil, nil) {
+		opts := jsonOpts
+		if !pass.Strict {
+			opts = jsonOptsOf(dec)
 		}
-	}
 
-	// leniently, more than one may match, and the first does
-	if strict || matched == 0 {
-		var vv ValidationErrors
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.ValidationErrors = vv
-			matched++
+		// leniently, more than one may match, and the first does
+		if pass.Try[0] && (exact || matched == 0) {
+			var vv string
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.String = vv
+				matched++
+			}
+		}
+
+		// leniently, more than one may match, and the first does
+		if pass.Try[1] && (exact || matched == 0) {
+			var vv ValidationErrors
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.ValidationErrors = vv
+				matched++
+			}
+		}
+
+		if matched > 0 {
+			break
 		}
 	}
 
@@ -4625,7 +4641,8 @@ func (v *JSONValue) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 		return err
 	}
 
-	opts := jsonOptsOf(dec)
+	strict := union.Strict(dec)
+	exact := union.Exact(dec) // forgiving unknown members at most
 
 	raw, err := dec.ReadValue()
 	if err != nil {
@@ -4634,43 +4651,55 @@ func (v *JSONValue) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 
 	var matched int
 
-	{
-		var vv string
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.String = vv
-			matched++
+	// leniently, any object fits an alternative that requires nothing, so those that declare the most are tried first
+	for _, pass := range union.Passes(raw, strict, exact, nil, nil, nil, map[string]bool{}, nil) {
+		opts := jsonOpts
+		if !pass.Strict {
+			opts = jsonOptsOf(dec)
 		}
-	}
 
-	{
-		var vv float64
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.Float64 = &vv
-			matched++
+		if pass.Try[0] {
+			var vv string
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.String = vv
+				matched++
+			}
 		}
-	}
 
-	{
-		var vv bool
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.Bool = &vv
-			matched++
+		if pass.Try[1] {
+			var vv float64
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.Float64 = &vv
+				matched++
+			}
 		}
-	}
 
-	{
-		var vv map[string]JSONValue
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.MapOfJSONValue = vv
-			matched++
+		if pass.Try[2] {
+			var vv bool
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.Bool = &vv
+				matched++
+			}
 		}
-	}
 
-	{
-		var vv JSONValues
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.JSONValues = vv
-			matched++
+		if pass.Try[3] {
+			var vv map[string]JSONValue
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.MapOfJSONValue = vv
+				matched++
+			}
+		}
+
+		if pass.Try[4] {
+			var vv JSONValues
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.JSONValues = vv
+				matched++
+			}
+		}
+
+		if matched > 0 {
+			break
 		}
 	}
 
@@ -4719,8 +4748,8 @@ func (v *JobImages) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 		return err
 	}
 
-	opts := jsonOptsOf(dec)
 	strict := union.Strict(dec)
+	exact := union.Exact(dec) // forgiving unknown members at most
 
 	raw, err := dec.ReadValue()
 	if err != nil {
@@ -4729,25 +4758,37 @@ func (v *JobImages) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 
 	var matched int
 
-	// leniently, more than one may match, and the first does
-	if strict || matched == 0 {
-		// decoding checks neither the members the alternative requires nor those it pins to one value
-		required, nullable, pinned := []string{"east", "north", "south", "west"}, map[string]bool{}, map[string]string{}
-		if union.Fits(raw, required, nullable, pinned) {
-			var vv DirectionalImages
+	// leniently, any object fits an alternative that requires nothing, so those that declare the most are tried first
+	for _, pass := range union.Passes(raw, strict, exact, map[string]bool{"east": true, "north": true, "south": true, "west": true}, nil) {
+		opts := jsonOpts
+		if !pass.Strict {
+			opts = jsonOptsOf(dec)
+		}
+
+		// leniently, more than one may match, and the first does
+		if pass.Try[0] && (exact || matched == 0) {
+			// decoding checks neither the members the alternative requires nor those it pins to one value
+			required, nullable, pinned := []string{"east", "north", "south", "west"}, map[string]bool{}, map[string]string{}
+			if union.Fits(raw, required, nullable, pinned) {
+				var vv DirectionalImages
+				if err := json.Unmarshal(raw, &vv, opts); err == nil {
+					v.DirectionalImages = &vv
+					matched++
+				}
+			}
+		}
+
+		// leniently, more than one may match, and the first does
+		if pass.Try[1] && (exact || matched == 0) {
+			var vv Images
 			if err := json.Unmarshal(raw, &vv, opts); err == nil {
-				v.DirectionalImages = &vv
+				v.Images = vv
 				matched++
 			}
 		}
-	}
 
-	// leniently, more than one may match, and the first does
-	if strict || matched == 0 {
-		var vv Images
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.Images = vv
-			matched++
+		if matched > 0 {
+			break
 		}
 	}
 
@@ -7848,7 +7889,8 @@ func (v *ValidationErrorLocItem) UnmarshalJSONFrom(dec *jsontext.Decoder) error 
 		return err
 	}
 
-	opts := jsonOptsOf(dec)
+	strict := union.Strict(dec)
+	exact := union.Exact(dec) // forgiving unknown members at most
 
 	raw, err := dec.ReadValue()
 	if err != nil {
@@ -7857,19 +7899,31 @@ func (v *ValidationErrorLocItem) UnmarshalJSONFrom(dec *jsontext.Decoder) error 
 
 	var matched int
 
-	{
-		var vv string
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.String = vv
-			matched++
+	// leniently, any object fits an alternative that requires nothing, so those that declare the most are tried first
+	for _, pass := range union.Passes(raw, strict, exact, nil, nil) {
+		opts := jsonOpts
+		if !pass.Strict {
+			opts = jsonOptsOf(dec)
 		}
-	}
 
-	{
-		var vv int
-		if err := json.Unmarshal(raw, &vv, opts); err == nil {
-			v.Int = &vv
-			matched++
+		if pass.Try[0] {
+			var vv string
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.String = vv
+				matched++
+			}
+		}
+
+		if pass.Try[1] {
+			var vv int
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.Int = &vv
+				matched++
+			}
+		}
+
+		if matched > 0 {
+			break
 		}
 	}
 
@@ -7938,13 +7992,16 @@ type VfxEffectSummary struct {
 	EditURL string `json:"edit_url"`
 }
 
-// jsonOptsOf is jsonOpts, or jsonOptsLenient where dec accepts members the specification does not know.
+// jsonOptsOf is jsonOpts, or jsonOptsIgnoring or jsonOptsLenient where dec accepts members the specification does not know.
 func jsonOptsOf(dec *jsontext.Decoder) json.Options {
-	if union.Strict(dec) {
+	switch {
+	case union.Strict(dec):
 		return jsonOpts
+	case union.Exact(dec):
+		return jsonOptsIgnoring
+	default:
+		return jsonOptsLenient
 	}
-
-	return jsonOptsLenient
 }
 
 // jsonOptsTo is jsonOpts with the options enc was given beside them, such as the marshalers that leave out what a
